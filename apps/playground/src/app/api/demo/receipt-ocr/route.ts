@@ -6,6 +6,7 @@ import {
 import { getPlaygroundServerConfig, parsePhilippineReceipt } from "@/lib/tingi-server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const DEFAULT_SAMPLE_RECEIPT = [
   "JOLLIBEE FOODS CORPORATION",
