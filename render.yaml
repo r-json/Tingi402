@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: tingi402
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: >-
+      corepack enable &&
+      corepack prepare pnpm@10.34.10 --activate &&
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @tingi402/middleware build &&
+      pnpm --filter @tingi402/playground build
+    startCommand: pnpm --filter @tingi402/playground start
+    healthCheckPath: /api/wallet/status
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.0
+      - key: NEXT_PUBLIC_STELLAR_NETWORK
+        value: stellar:testnet
+      - key: STELLAR_RPC_URL
+        value: https://soroban-testnet.stellar.org
+      - key: X402_FACILITATOR_URL
+        value: https://channels.openzeppelin.com/x402/testnet
+      - key: X402_FACILITATOR_API_KEY
+        sync: false
+      - key: TINGI402_PAY_TO
+        sync: false
+      - key: DEMO_CLIENT_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_TRUSTLESS_WORK_API_URL
+        value: https://dev.api.trustlesswork.com
+      - key: NEXT_PUBLIC_TRUSTLESS_WORK_API_KEY
+        sync: false
+      - key: TRUSTLESS_WORK_ARBITER_SECRET
+        sync: false
+      - key: REFLECTOR_ORACLE_CONTRACT
+        value: CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63
+      - key: REFLECTOR_FX_ORACLE_CONTRACT
+        value: CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W
+      - key: NEXT_PUBLIC_CAVOS_APP_ID
+        sync: false
+      - key: GAIAN_API_KEY
+        sync: false
+      - key: GAIAN_API_SECRET
+        sync: false

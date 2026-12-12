@@ -221,13 +221,25 @@ pnpm tingi402 cashout --amount 5.00 --tamper
 
 ---
 
-## Deploying `apps/playground` to Vercel
+## Deploying `apps/playground` (Render Blueprint or Vercel)
 
-`apps/playground` is 100% stateless (zero persistent daemons or Docker containers) and includes [apps/playground/vercel.json](apps/playground/vercel.json) plus `maxDuration = 60` on all Stellar Testnet settlement routes.
+`apps/playground` is 100% stateless (zero persistent background daemons or Docker containers).
+
+### Option A — Render Free Web Service (Recommended — Zero Serverless Timeout Limits)
+
+Includes [render.yaml](render.yaml) (Node 20, Singapore region, health check on `/api/wallet/status`, no 10s serverless timeout for multi-tx Soroban SLA escrows):
+
+1. Open `https://dashboard.render.com/blueprints` → **New Blueprint Instance** → select `r-json/Tingi402`.
+2. Fill in the prompted `sync: false` secrets from your `.env` (`X402_FACILITATOR_API_KEY`, `TINGI402_PAY_TO`, `DEMO_CLIENT_SECRET`, `NEXT_PUBLIC_TRUSTLESS_WORK_API_KEY`, `TRUSTLESS_WORK_ARBITER_SECRET`, `NEXT_PUBLIC_CAVOS_APP_ID`, `GAIAN_API_KEY`, `GAIAN_API_SECRET`) — all public Testnet defaults are pre-populated.
+3. Click **Apply**, then add your live `https://tingi402.onrender.com` URL under **Cavos Dashboard → App → Settings → Callback URLs**.
+
+### Option B — Vercel
+
+Includes [apps/playground/vercel.json](apps/playground/vercel.json) plus `maxDuration = 60` on all Stellar Testnet settlement routes:
 
 1. Import `https://github.com/r-json/Tingi402` in Vercel and set **Root Directory** to `apps/playground`.
-2. Add the environment variables from [.env.example](.env.example) in Vercel Project Settings (`TINGI402_PAY_TO`, `DEMO_CLIENT_SECRET`, `X402_FACILITATOR_API_KEY`, `NEXT_PUBLIC_TRUSTLESS_WORK_API_KEY`, `TRUSTLESS_WORK_ARBITER_SECRET`, `NEXT_PUBLIC_CAVOS_APP_ID`, `GAIAN_API_KEY`, `GAIAN_API_SECRET`).
-3. Add your live `https://<your-project>.vercel.app` URL under **Cavos Dashboard → App → Settings → Callback URLs** for Google/GitHub embedded wallet sign-in.
+2. Add the environment variables from [.env.example](.env.example) in Vercel Project Settings.
+3. Add your live `https://<your-project>.vercel.app` URL under **Cavos Dashboard → App → Settings → Callback URLs**.
 4. Deploy!
 
 ---
