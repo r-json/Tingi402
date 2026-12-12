@@ -37,6 +37,8 @@ export * from "./reflector.js";
 export * from "./sla-proof.js";
 export * from "./trustless-work-client.js";
 export * from "./sla-escrow-gate.js";
+export * from "./gaian-verifier.js";
+export * from "./gaian-client.js";
 export {
   createTingi402FetchClient,
   createX402Gate,

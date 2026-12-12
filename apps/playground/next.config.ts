@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
     "@x402/core",
     "@x402/fetch",
     "@x402/express",
+    "@gaian-network/sdk",
   ],
 };
 

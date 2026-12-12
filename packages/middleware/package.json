@@ -52,6 +52,7 @@
     "verify:sla": "tsx scripts/verify-sla-escrow-testnet.ts"
   },
   "dependencies": {
+    "@gaian-network/sdk": "^2.0.0",
     "@stellar/stellar-sdk": "^17.5.0",
     "@x402/core": "2.34.0",
     "@x402/express": "2.34.0",

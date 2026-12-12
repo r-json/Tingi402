@@ -13,7 +13,7 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "build": "pnpm --filter @tingi402/middleware build && pnpm --filter @tingi402/playground build",
+    "build": "pnpm --filter @tingi402/middleware build && pnpm --filter @tingi402/cli build && pnpm --filter @tingi402/playground build",
     "dev": "pnpm --filter @tingi402/playground dev",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -21,6 +21,7 @@
     "typecheck": "pnpm --filter @tingi402/middleware build && pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "clean": "pnpm -r --if-present clean",
+    "tingi402": "pnpm --filter @tingi402/cli exec tsx src/index.ts",
     "setup:testnet": "pnpm --filter @tingi402/middleware setup:testnet",
     "verify:x402": "pnpm --filter @tingi402/middleware verify:x402",
     "verify:sla": "pnpm --filter @tingi402/middleware verify:sla"
