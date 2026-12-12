@@ -12,6 +12,7 @@ import {
 } from "@/lib/gaian-server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 interface VerifyXdrBody {
   qrString?: string;

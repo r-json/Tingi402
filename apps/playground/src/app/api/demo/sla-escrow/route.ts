@@ -1,6 +1,7 @@
 import { runLiveSlaEscrowDemo, type SlaScenarioOutcome } from "@/lib/sla-escrow-runner";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(req: Request): Promise<Response> {
   const body = (await req.json().catch(() => ({}))) as {
