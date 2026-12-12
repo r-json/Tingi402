@@ -6,6 +6,7 @@ import {
 import { getPlaygroundServerConfig } from "@/lib/tingi-server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 interface AsyncJobRequestBody {
   batchName?: string;
