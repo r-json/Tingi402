@@ -1,0 +1,28 @@
+{
+  "name": "@tingi402/cli",
+  "version": "0.1.0",
+  "description": "Tingi402 developer CLI — scaffold paid routes, inspect Stellar balances & Reflector rates, auto-pay x402 endpoints, and cash out via Gaian v2 with 6-point XDR verification",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "tingi402": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@tingi402/middleware": "workspace:*",
+    "commander": "^13.1.0",
+    "dotenv": "^16.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.4.0"
+  }
+}
