@@ -10,6 +10,7 @@
     "clean": "rm -rf .next out"
   },
   "dependencies": {
+    "@cavos/kit": "^0.6.2",
     "@stellar/stellar-sdk": "^17.5.0",
     "@tingi402/middleware": "workspace:*",
     "@trustless-work/escrow": "^3.0.5",
