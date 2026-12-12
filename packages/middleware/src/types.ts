@@ -23,6 +23,10 @@ export const STELLAR_NETWORKS = {
 
 export const STELLAR_TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 export const STELLAR_PUBNET_PASSPHRASE = "Public Global Stellar Network ; September 2015";
+export const STELLAR_NETWORK_PASSPHRASES = {
+  "stellar:testnet": STELLAR_TESTNET_PASSPHRASE,
+  "stellar:pubnet": STELLAR_PUBNET_PASSPHRASE,
+} as const;
 
 export const STELLAR_TESTNET_RPC_URL = DEFAULT_TESTNET_RPC_URL;
 export const STELLAR_TESTNET_HORIZON_URL = DEFAULT_TESTNET_HORIZON_URL;

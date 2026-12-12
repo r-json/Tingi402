@@ -97,8 +97,33 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  packages/cli:
+    dependencies:
+      '@stellar/stellar-sdk':
+        specifier: ^17.5.0
+        version: 17.5.0
+      '@tingi402/middleware':
+        specifier: workspace:*
+        version: link:../middleware
+      commander:
+        specifier: ^13.1.0
+        version: 13.1.0
+      dotenv:
+        specifier: ^16.5.0
+        version: 16.6.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.8
+      tsup:
+        specifier: ^8.4.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.15)(typescript@5.9.3)
+
   packages/middleware:
     dependencies:
+      '@gaian-network/sdk':
+        specifier: ^2.0.0
+        version: 2.0.0
       '@stellar/stellar-sdk':
         specifier: ^17.5.0
         version: 17.5.0
@@ -651,6 +676,10 @@ packages:
 
   '@freedomofpress/tuf-browser@0.1.11':
     resolution: {integrity: sha512-d76ohB/AS5+zI+lnbiFMX/BIK3nT18hZ8q3Na6X4vyYaSYjXkeknzhAnbx1da+8ObWLwsaZLue46haEch28qtQ==}
+
+  '@gaian-network/sdk@2.0.0':
+    resolution: {integrity: sha512-d34Gry5QHmo/2adV4ppEDR2aTB+Eqecg8lbJZs6jCQJ71nGzvgeEvlZMp7bZZ2m0gIwfoI9NEGGoOEkjZnquyQ==}
+    engines: {node: '>=18'}
 
   '@hpke/chacha20poly1305@1.8.1':
     resolution: {integrity: sha512-EqIpqvybIQrdMMbVcrF9cr6q8PZWbKQ60428iZyESjGO8j9jJCsILNHaCyWWBwnJYAKT8nZko5sNIkIXmlHsuw==}
@@ -1863,6 +1892,10 @@ packages:
   combined-stream@1.0.8:
     resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
     engines: {node: '>= 0.8'}
+
+  commander@13.1.0:
+    resolution: {integrity: sha512-/rFeCpNJQbhSZjGVwO9RFV3xPqbnERS8MmIQzCtD/zl6gpJuV/bMLuN92oG3F7d8oDEHHRrujSXNUr8fpjntKw==}
+    engines: {node: '>=18'}
 
   commander@14.0.2:
     resolution: {integrity: sha512-TywoWNNRbhoD0BXs1P3ZEScW8W5iKrnbithIl0YH+uCmBd0QpPOA8yc82DS3BIE5Ma6FnBVUsJ7wVUDz4dvOWQ==}
@@ -3724,6 +3757,8 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/curves'
 
+  '@gaian-network/sdk@2.0.0': {}
+
   '@hpke/chacha20poly1305@1.8.1':
     dependencies:
       '@hpke/common': 1.13.0
@@ -4969,6 +5004,8 @@ snapshots:
   combined-stream@1.0.8:
     dependencies:
       delayed-stream: 1.0.0
+
+  commander@13.1.0: {}
 
   commander@14.0.2: {}
 
