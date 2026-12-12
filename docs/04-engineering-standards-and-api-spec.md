@@ -2,7 +2,7 @@
 
 > **Project:** Tingi402 (`https://github.com/r-json/Tingi402`)  
 > **Enforced Tooling:** ESLint 9 (`eslint.config.mjs`), Prettier 3 (`.prettierrc`), TypeScript 5.8 (`tsconfig.base.json`), GitHub Actions (`.github/workflows/ci.yml`)  
-> **Last Updated:** December 13, 2026 (Sprint 2 Complete)
+> **Last Updated:** December 13, 2026 (Sprint 3 Day 5 Complete)
 
 ---
 
@@ -114,7 +114,7 @@ export interface Tingi402PaymentContext {
 
 ## 4. Playground HTTP API Specification (`apps/playground/src/app/api/`)
 
-### 4.1 Live Sprint 1 & Sprint 2 Endpoints
+### 4.1 Live Playground API Endpoints (Sprints 1–3 — All 11 Routes Live)
 
 | Method & Route               | Auth / Gate                                                               | Request Payload / Query                                                     | Response Contract                                                                                                                                                                                                                                                                    |  Status  |
 | :--------------------------- | :------------------------------------------------------------------------ | :-------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------: |
@@ -126,27 +126,23 @@ export interface Tingi402PaymentContext {
 | `GET /api/wallet/status`     | Public read-only Horizon query (never returns secrets)                    | None                                                                        | `{ ok, network, facilitatorUrl, facilitatorConfigured, cavosConfigured, usdcSac, buyer, seller }` with live XLM/USDC balances & trustline booleans.                                                                                                                                  | **Live** |
 | `GET /api/wallet/account`    | Public read-only Horizon lookup for Cavos / Freighter `G...` addresses    | `?address=G...` (StrKey-validated)                                          | `{ ok: true, account }` with live Testnet XLM/USDC balances, trustline status, and Stellar Expert link.                                                                                                                                                                              | **Live** |
 | `POST /api/wallet/faucet`    | Testnet-only Friendbot funding helper for connected Cavos/Freighter keys  | `{ address: "G..." }`                                                       | Calls `https://friendbot.stellar.org/?addr=...` (handles already-funded gracefully) and returns updated Horizon `{ ok, funded, note, account }`.                                                                                                                                     | **Live** |
-
-### 4.2 Planned Sprint 3 Endpoints (Contract Locked)
-
-| Method & Route               |  Sprint  | Purpose & Contract                                                                                                                                                    |
-| :--------------------------- | :------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/gaian/parse-qr`   | Sprint 3 | Calls live Gaian v2 `parseQr({ qrString, country: "PH" })` and returns parsed PH QRPh/GCash merchant details.                                                         |
-| `GET /api/gaian/rate`        | Sprint 3 | Queries live Gaian v2 `USDC -> PHP` exchange rate for Stellar (`chainId: 148`).                                                                                       |
-| `POST /api/gaian/verify-xdr` | Sprint 3 | Runs `verifyGaianStellarTx(unsignedXdr, expectedOrder)` (and optional 1-char memo tamper simulation), returning a structured 6-point pass/fail security audit report. |
+| `POST /api/gaian/parse-qr`   | Server-signed Gaian v2 HMAC (`GAIAN_API_KEY` + `GAIAN_API_SECRET`)        | `{ qrString: string, country?: "PH" }`                                      | Calls live Gaian v2 `parseQr` and returns `{ ok, environment, requestId, qrInfo }` (provider, bank BIN, account, country).                                                                                                                                                           | **Live** |
+| `GET /api/gaian/rate`        | Server-signed Gaian v2 HMAC (`GET /api/v2/exchange-rate`)                 | `?country=PH&amountUsd=5.00`                                                | Returns live indicative `USDC -> PHP` exchange rate, `routeId`, and estimated fiat payout (`Cache-Control: no-store`).                                                                                                                                                               | **Live** |
+| `POST /api/gaian/verify-xdr` | Live Gaian v2 `parseQr` + FX + KYC probe + 6-point XDR verifier           | `{ qrString?, usdcAmount?, country?, tamperMemo?: boolean }`                | Runs live `parseQr` & `exchange-rate`, surfaces honest `gaian_kyc_required` + Verified Offline Replay Mode when unverified, optionally mutates memo 1 char (`tamperMemo: true`), and returns full 6-point `verifyGaianStellarTx` audit report.                                       | **Live** |
 
 ---
 
-## 5. Implemented Sprint 2 & Planned Sprint 3 SDK Contracts
+## 5. Implemented Sprint 2 & Sprint 3 SDK Contracts
 
 - **Trustless Work SLA Escrow (`packages/middleware/src/{sla-proof,trustless-work-client,sla-escrow-gate}.ts`, Implemented in Sprint 2):**
   - `canonicalizeJson(value)` / `computeCanonicalSha256(payload)` / `verifyCanonicalSha256(payload, expectedHex)` — deterministic key-sorted JSON serialization hashed with SHA-256.
   - `evaluateSlaOutcome(input)` — deterministic SLA evaluator classifying `"fulfilled"`, `"breached_timeout"`, `"breached_error"`, or `"breached_missing_proof"`.
   - `createTrustlessWorkClient({ apiUrl, apiKey, network })` — typed REST wrapper over `dev.api.trustlesswork.com` (`deploySingleRelease`, `fundEscrow`, `changeMilestoneStatus`, `approveMilestone`, `releaseFunds`, `startDispute`, `resolveDispute`, `getEscrowBalances`, `signAndSubmit`).
   - `createSlaEscrowGate(config, options)` — enforces `X-Tingi402-Escrow-Id`, funded balance, `slaTimeoutMs` (`504` timeout race), and canonical `SHA-256` proof response headers.
-- **Gaian Non-Blind-Signing XDR Verifier (`packages/middleware/src/gaian-verifier.ts`, Planned Sprint 3):**
-  - `verifyGaianStellarTx(xdrBase64: string, expected: ExpectedGaianOrder): GaianXdrAuditResult`
-  - Returns `{ ok: boolean; checks: Record<GaianCheckName, { passed: boolean; expected: string; actual: string; detail: string }>; failures: string[] }` covering all 6 mandatory invariants (`payerMatch`, `depositAddressMatch`, `assetMatch`, `amountExact`, `memoTextMatch`, `notExpired`).
+- **Gaian v2 Client & Non-Blind-Signing XDR Verifier (`packages/middleware/src/{gaian-verifier,gaian-replay,gaian-client}.ts`, Implemented in Sprint 3):**
+  - `verifyGaianStellarTx(xdrBase64, expected)` — decodes Stellar XDR via `@stellar/stellar-sdk` and enforces all 6 mandatory invariants (`payerMatch`, `depositAddressMatch`, `assetMatch`, `amountExact`, `memoTextMatch`, `notExpired`) plus single-operation, op-source, and non-FeeBump protection.
+  - `buildReplayGaianStellarXdr(params)` & `tamperGaianXdrMemo(xdrBase64)` — builds genuine Stellar Testnet replay XDRs and deterministic 1-character memo mutations.
+  - `createTingiGaianClient({ apiKey, secretKey, environment })` — wraps `@gaian-network/sdk@2.0.0` for live `parseQr`, live `GET /api/v2/exchange-rate`, and honest `gaian_kyc_required` quote probing (`chainId: 148`).
 
 ---
 
