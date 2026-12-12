@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowUpRight, Coins, QrCode, ShieldAlert, ShieldCheck, Zap } from "lucide-react";
+import { ArrowUpRight, Coins, QrCode, ShieldCheck, Zap } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { CodeSnippetPanel, type SnippetMode } from "./CodeSnippetPanel";
+import { GaianCashoutTab } from "./GaianCashoutTab";
 import { InstantX402Tab } from "./InstantX402Tab";
 import { SlaEscrowTab } from "./SlaEscrowTab";
 import { WalletBar, type WalletStatusResponse } from "./WalletBar";
@@ -32,7 +33,7 @@ const TABS = [
     badge: "PH QRPh",
     priceUsd: "5.00",
     icon: QrCode,
-    live: false,
+    live: true,
   },
 ];
 
@@ -119,38 +120,6 @@ function PlaygroundTabSwitcher({
   );
 }
 
-function GaianCashoutPreview() {
-  return (
-    <div className="space-y-4 rounded-xl border border-zinc-800/90 bg-[#111114] p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <QrCode className="h-5 w-5 text-sky-400" />
-          <h2 className="text-base font-semibold text-white">
-            Gaian v2 PH QRPh / GCash (Sprint 3)
-          </h2>
-        </div>
-        <span className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 font-mono text-[11px] text-zinc-300">
-          Scheduled · Day 5
-        </span>
-      </div>
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3.5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
-          <ShieldAlert className="h-4 w-4 text-amber-400" />
-          6-Point Stellar XDR Security Audit (Zero Blind Signing)
-        </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px] text-zinc-400 sm:grid-cols-3">
-          <span>1. Payer Match</span>
-          <span>2. Deposit Address</span>
-          <span>3. Asset (USDC/XLM)</span>
-          <span>4. Exact Amount</span>
-          <span>5. MEMO_TEXT Exact</span>
-          <span>6. Timebounds Valid</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function EcosystemStackCard() {
   return (
     <div className="mt-4 rounded-xl border border-zinc-800/80 bg-[#111114] p-4">
@@ -209,7 +178,7 @@ export function PlaygroundShell() {
           <div className="lg:col-span-7">
             {activeTab === "x402" && <InstantX402Tab onPaymentSettled={wallet.refresh} />}
             {activeTab === "sla-escrow" && <SlaEscrowTab onEscrowSettled={wallet.refresh} />}
-            {activeTab === "cashout" && <GaianCashoutPreview />}
+            {activeTab === "cashout" && <GaianCashoutTab />}
           </div>
           <div className="lg:sticky lg:top-20 lg:col-span-5">
             <CodeSnippetPanel
