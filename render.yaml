@@ -15,7 +15,7 @@ services:
     healthCheckPath: /api/wallet/status
     envVars:
       - key: NODE_VERSION
-        value: 20.19.0
+        value: 24.16.0
       - key: NEXT_PUBLIC_STELLAR_NETWORK
         value: stellar:testnet
       - key: STELLAR_RPC_URL
