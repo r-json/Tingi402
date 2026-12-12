@@ -1,0 +1,39 @@
+{
+  "name": "tingi402-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tingi402 — 5-line Stellar x402 micropayments, Trustless Work SLA escrow, and Gaian QR cash-out SDK & playground",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/r-json/Tingi402.git"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @tingi402/middleware build && pnpm --filter @tingi402/playground build",
+    "dev": "pnpm --filter @tingi402/playground dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter @tingi402/middleware build && pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "clean": "pnpm -r --if-present clean",
+    "setup:testnet": "pnpm --filter @tingi402/middleware setup:testnet",
+    "verify:x402": "pnpm --filter @tingi402/middleware verify:x402",
+    "verify:sla": "pnpm --filter @tingi402/middleware verify:sla"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.1",
+    "eslint": "^9.25.1",
+    "eslint-config-prettier": "^10.1.2",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.0",
+    "vitest": "^3.1.3"
+  }
+}
