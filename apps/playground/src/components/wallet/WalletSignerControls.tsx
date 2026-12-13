@@ -151,7 +151,7 @@ function FreighterActionStrip(props: WalletSignerControlsProps) {
           href="https://www.freighter.app/"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#FA5D19] hover:underline"
         >
           Install Freighter <ExternalLink className="h-4 w-4" />
         </a>

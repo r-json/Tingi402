@@ -33,13 +33,13 @@ const JSON_TOKEN_RE =
   /("(?:[^"\\]|\\.)*")(\s*:)|("(?:[^"\\]|\\.)*")|(-?\b\d+(?:\.\d+)?\b)|\b(true|false|null)\b/g;
 
 const TOKEN_CLASS = {
-  comment: "text-slate-500 italic",
+  comment: "text-neutral-500 italic",
   string: "text-emerald-400",
   number: "text-amber-300",
-  keyword: "text-sky-400",
-  fn: "text-violet-300",
+  keyword: "text-[#FF854F]",
+  fn: "text-sky-300",
   flag: "text-amber-300",
-  key: "text-sky-300",
+  key: "text-orange-300",
   plain: "",
 } as const;
 
@@ -122,12 +122,12 @@ export function HighlightedCode({
   compact?: boolean;
 }) {
   const lines = code.split("\n");
-  const sizeCls = compact ? "text-[11.5px] leading-[1.65]" : "text-[12px] leading-[1.68]";
+  const sizeCls = compact ? "text-[11.5px] leading-[1.68]" : "text-[12.5px] leading-[1.72]";
   return (
-    <pre className={`font-mono text-slate-200 ${sizeCls}`}>
+    <pre className={`font-mono text-neutral-200 ${sizeCls}`}>
       <code>
         {lines.map((line, idx) => (
-          <div key={idx} className="min-h-[1.65em] whitespace-pre">
+          <div key={idx} className="min-h-[1.68em] whitespace-pre">
             {line.length > 0 ? highlightLine(line, lang) : " "}
           </div>
         ))}

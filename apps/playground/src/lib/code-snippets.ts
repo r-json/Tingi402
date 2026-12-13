@@ -10,19 +10,19 @@ export interface SnippetParams {
   slaTimeoutMs: number;
 }
 
-export const INSTALL_CMD = "pnpm add @tingi402/middleware @x402/stellar @x402/core";
+export const INSTALL_CMD = "pnpm add @tingi402/middleware";
 
 export function getSnippetFilename(mode: SnippetMode, target: SnippetTarget): string {
   if (target === "cli") return "terminal";
-  if (mode === "cashout") return "lib/verify-gaian.ts";
+  if (mode === "cashout") return "lib/check-payout.ts";
   if (target === "express") return "src/server.ts";
-  return mode === "sla-escrow" ? "app/api/async-job/route.ts" : "app/api/receipt-ocr/route.ts";
+  return mode === "sla-escrow" ? "app/api/batch-ocr/route.ts" : "app/api/scan-receipt/route.ts";
 }
 
 function buildCashoutSnippet(target: SnippetTarget): string {
   if (target === "cli") {
-    return `# Sweep USDC to PH QRPh / GCash via Gaian v2
-# Enforces 6-point anti-blind-sign XDR guard
+    return `# Withdraw USDC earnings to GCash / QRPh
+# Checks 6 safety rules before confirming
 pnpm tingi402 cashout \\
   --qr "00020101021127..." \\
   --amount 5.00 \\
@@ -33,11 +33,11 @@ pnpm tingi402 cashout \\
   verifyGaianStellarTx,
 } from "@tingi402/middleware";
 
-// Never blind-sign Gaian deposit XDRs
-const audit = verifyGaianStellarTx(
+// Block tampered payouts before signing
+const check = verifyGaianStellarTx(
   order.unsignedXdr,
   {
-    expectedPayer: sellerAddress,
+    expectedPayer: sellerWallet,
     expectedDepositAddress: order.deposit,
     expectedAssetCode: "USDC",
     expectedAmount: "5.0000000",
@@ -45,8 +45,8 @@ const audit = verifyGaianStellarTx(
   }
 );
 
-if (!audit.ok) {
-  throw new Error(audit.failures.join(", "));
+if (!check.ok) {
+  throw new Error(check.failures.join(", "));
 }`;
 }
 
@@ -74,7 +74,7 @@ app.post(
     async (_req, res, ctx) => {
       res.json({
         ok: true,
-        txHash: ctx.payment.txHash,
+        receiptId: ctx.payment.txHash,
       });
     }
   )
@@ -96,7 +96,7 @@ export const POST = withTingi402(
     network: "${params.network}",${slaLine}
   },
   async (_req, ctx) =>
-    // Verified txHash, payer & explorerUrl
+    // Payment verified automatically
     Response.json({
       ok: true,
       txHash: ctx.payment.txHash,
@@ -112,7 +112,7 @@ export function buildCodeSnippet(params: SnippetParams): string {
   const routeName = params.mode === "sla-escrow" ? "/api/demo/async-job" : "/api/demo/receipt-ocr";
 
   if (params.target === "cli") {
-    return `# Auto-pay via CLI or AI agent
+    return `# Auto-pay from CLI or any AI agent
 API="https://tingi402.vercel.app"
 pnpm tingi402 call \\
   --url "$API${routeName}" \\
