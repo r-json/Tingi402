@@ -1,62 +1,89 @@
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+import { ArrowRight, Github } from "lucide-react";
 import Link from "next/link";
 import { TingiLogo } from "../brand/TingiLogo";
 
 const NAV_LINKS = [
-  { href: "#how-it-works", label: "How It Works", external: false },
-  { href: "#who-its-for", label: "Who It's For", external: false },
-  { href: "#code", label: "5-Line Code", external: false },
-  { href: "https://github.com/r-json/Tingi402", label: "GitHub", external: true },
+  { href: "#how-it-works", label: "How It Works" },
+  { href: "#who-its-for", label: "Who It's For" },
+  { href: "#developer-experience", label: "Developer Experience" },
+  { href: "#code", label: "5-Line Code" },
 ] as const;
 
-function NavLinksRow() {
+function TopAnnouncementBar() {
   return (
-    <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-      {NAV_LINKS.map((item) =>
-        item.external ? (
-          <a
-            key={item.label}
-            href={item.href}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-950"
-          >
-            <Github className="h-3.5 w-3.5 text-slate-500" />
-            <span>{item.label}</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" />
-          </a>
-        ) : (
-          <a
-            key={item.label}
-            href={item.href}
-            className="text-sm font-medium text-slate-600 transition hover:text-slate-950"
-          >
-            {item.label}
-          </a>
-        )
-      )}
+    <div className="flex h-9 items-center justify-center bg-black px-4 text-xs text-neutral-300">
+      <div className="flex max-w-5xl items-center gap-3 overflow-hidden">
+        <span className="truncate">
+          <strong className="font-semibold text-white">Stripe for APIs</strong> · Charge $0.01 per
+          call without a US LLC or credit cards
+        </span>
+        <span className="hidden text-neutral-600 sm:inline" aria-hidden>
+          |
+        </span>
+        <Link
+          href="/console"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-[#FA5D19] transition hover:text-[#FF854F]"
+        >
+          <span>Try Interactive Demo</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function CenterNavLinks() {
+  return (
+    <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+      {NAV_LINKS.map((item) => (
+        <a
+          key={item.label}
+          href={item.href}
+          className="whitespace-nowrap text-[13px] font-medium text-[#52525B] transition hover:text-[#0A0A0A]"
+        >
+          {item.label}
+        </a>
+      ))}
     </nav>
+  );
+}
+
+function RightNavActions() {
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <a
+        href="https://github.com/r-json/Tingi402"
+        target="_blank"
+        rel="noreferrer"
+        className="hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#52525B] transition hover:bg-neutral-100 hover:text-[#0A0A0A] sm:inline-flex"
+      >
+        <Github className="h-3.5 w-3.5" />
+        <span>GitHub</span>
+      </a>
+      <Link
+        href="/console"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0A0A0A] px-4 py-1.5 text-[13px] font-semibold text-white transition hover:bg-neutral-800"
+      >
+        <span>Try Live Demo</span>
+        <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
   );
 }
 
 export function LandingNavbar() {
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-slate-900/[0.08] bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 focus:outline-none">
-          <TingiLogo />
-        </Link>
-
-        <NavLinksRow />
-
-        <Link
-          href="/console"
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.28),0_6px_16px_-6px_rgba(37,99,235,0.5)] transition hover:bg-[#1D4ED8]"
-        >
-          <span>Try the Live Demo</span>
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+    <>
+      <TopAnnouncementBar />
+      <div className="sticky top-4 z-50 px-4 pt-4">
+        <header className="shadow-nav-pill mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 rounded-2xl border border-neutral-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-5">
+          <Link href="/" className="shrink-0 focus:outline-none">
+            <TingiLogo compact />
+          </Link>
+          <CenterNavLinks />
+          <RightNavActions />
+        </header>
       </div>
-    </header>
+    </>
   );
 }
