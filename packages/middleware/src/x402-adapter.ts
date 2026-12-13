@@ -35,7 +35,13 @@ export class FetchRequestAdapter implements HTTPAdapter {
   }
 
   getUrl(): string {
-    return this.req.url;
+    const forwardedHost = this.req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = forwardedHost || this.req.headers.get("host")?.trim();
+    if (!host) return this.req.url;
+    const proto =
+      this.req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
+      this.url.protocol.replace(":", "");
+    return `${proto}://${host}${this.url.pathname}${this.url.search}`;
   }
 
   getAcceptHeader(): string {
