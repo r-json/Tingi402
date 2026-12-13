@@ -57,12 +57,12 @@ function FxConversionBanner({
       : "—";
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3.5">
+    <div className="rounded-lg border border-slate-200 bg-[#F5F7FA] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-mono text-sm font-semibold tabular-nums text-slate-900">
-          <span>${Number(usdcAmount || 0).toFixed(2)} USDC</span>
+        <div className="flex items-center gap-2 font-mono text-sm font-semibold tabular-nums text-slate-950">
+          <span className="whitespace-nowrap">${Number(usdcAmount || 0).toFixed(2)} USDC</span>
           <ArrowRight className="h-4 w-4 text-slate-400" />
-          <span className="text-emerald-700">₱{estPhp} PHP</span>
+          <span className="whitespace-nowrap text-[#059669]">₱{estPhp} PHP</span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums text-slate-600">
           <FxRateBadges liveRate={liveRate} loadingRate={loadingRate} />
@@ -168,7 +168,7 @@ function PreviewHeaderRow({ onLoadSampleQr }: { onLoadSampleQr: () => void }) {
 
 export function PayoutPreviewCard(props: PayoutPreviewCardProps) {
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="space-y-4 rounded-xl border border-slate-900/[0.08] bg-white p-5 shadow-card">
       <PreviewHeaderRow onLoadSampleQr={props.onLoadSampleQr} />
       <textarea
         rows={2}

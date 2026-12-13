@@ -107,12 +107,14 @@ export function PricingContextStrip(props: PricingContextStripProps) {
       : "XLM unavailable";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-900/[0.08] bg-white px-4 py-2.5 shadow-card">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
         <span className="font-medium text-slate-500">Endpoint Fee:</span>
-        <span className="font-mono font-semibold tabular-nums text-slate-900">$0.01 USDC</span>
+        <span className="whitespace-nowrap font-mono font-semibold tabular-nums text-slate-950">
+          $0.01 USDC
+        </span>
         <span className="text-slate-300">·</span>
-        <span className="font-mono tabular-nums text-slate-600">{xlmText}</span>
+        <span className="whitespace-nowrap font-mono tabular-nums text-slate-600">{xlmText}</span>
         {props.error && <span className="text-amber-700">({props.error})</span>}
       </div>
       <FxChipStrip

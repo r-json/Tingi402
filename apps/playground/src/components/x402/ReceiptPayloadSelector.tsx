@@ -19,10 +19,10 @@ function SampleReceiptPills({
           key={sample.id}
           type="button"
           onClick={() => onChangeReceipt(sample.text)}
-          className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+          className={`whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium transition ${
             receiptText === sample.text
-              ? "border-slate-900 bg-slate-900 text-white"
-              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+              ? "border-slate-950 bg-slate-950 text-white"
+              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950"
           }`}
         >
           {sample.label}

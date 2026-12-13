@@ -175,7 +175,7 @@ function RunPaymentButton({ busy, onClick }: { busy: boolean; onClick: () => voi
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+      className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.28),0_8px_20px_-8px_rgba(37,99,235,0.5)] transition hover:bg-[#1D4ED8] disabled:opacity-50"
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
       {busy ? "Settling on Stellar..." : "Run Live $0.01 Payment"}
