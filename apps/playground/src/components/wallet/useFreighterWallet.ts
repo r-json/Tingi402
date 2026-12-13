@@ -1,40 +1,53 @@
 "use client";
 
+import { getAddress, isConnected, requestAccess } from "@stellar/freighter-api";
 import { useCallback, useEffect, useState } from "react";
 
-interface FreighterInjectedApi {
-  isConnected?: () => Promise<boolean | { isConnected?: boolean }>;
-  requestAccess?: () => Promise<string | { address?: string; error?: string }>;
-  getAddress?: () => Promise<{ address?: string; error?: string }>;
-  getPublicKey?: () => Promise<string>;
-}
+const DETECT_TIMEOUT_MS = 2000;
 
-declare global {
-  interface Window {
-    freighterApi?: FreighterInjectedApi;
+function extractFreighterError(error: unknown): string | null {
+  if (!error) return null;
+  if (typeof error === "string") return error;
+  if (typeof error === "object" && "message" in error) {
+    const msg = (error as { message?: unknown }).message;
+    if (typeof msg === "string" && msg.trim()) return msg;
   }
+  return "Freighter wallet request failed.";
 }
 
-function parseAddressResult(res: unknown): string | null {
-  if (typeof res === "string") return res.startsWith("G") ? res : null;
-  if (!res || typeof res !== "object") return null;
-  const obj = res as { address?: unknown; error?: unknown };
-  if (typeof obj.error === "string" && obj.error) throw new Error(obj.error);
-  return typeof obj.address === "string" && obj.address.startsWith("G") ? obj.address : null;
+function withTimeout<T>(promise: Promise<T>, fallback: T, ms: number): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
 }
 
-async function resolveFreighterAddress(api: FreighterInjectedApi): Promise<string> {
-  const candidates: Array<(() => Promise<unknown>) | undefined> = [
-    api.requestAccess,
-    api.getAddress,
-    api.getPublicKey,
-  ];
-  for (const getter of candidates) {
-    if (typeof getter !== "function") continue;
-    const address = parseAddressResult(await getter());
-    if (address) return address;
-  }
-  throw new Error("Freighter did not return a Stellar G... address.");
+async function detectFreighterExtension(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const res = await withTimeout(isConnected(), { isConnected: false }, DETECT_TIMEOUT_MS);
+  return Boolean(res.isConnected);
+}
+
+async function resolveFreighterAddress(): Promise<string> {
+  const access = await requestAccess();
+  const accessErr = extractFreighterError(access.error);
+  if (accessErr) throw new Error(accessErr);
+  if (access.address && access.address.startsWith("G")) return access.address;
+
+  const fallback = await getAddress();
+  const fallbackErr = extractFreighterError(fallback.error);
+  if (fallbackErr) throw new Error(fallbackErr);
+  if (fallback.address && fallback.address.startsWith("G")) return fallback.address;
+
+  throw new Error("Freighter did not return a Stellar G... address. Unlock Freighter and retry.");
 }
 
 export interface FreighterWalletState {
@@ -53,19 +66,28 @@ export function useFreighterWallet(): FreighterWalletState {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setDetected(typeof window !== "undefined" && Boolean(window.freighterApi));
+    let active = true;
+    void detectFreighterExtension().then((ok) => {
+      if (active) setDetected(ok);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const connect = useCallback(async () => {
-    const api = typeof window !== "undefined" ? window.freighterApi : undefined;
-    if (!api) {
-      setError("Freighter extension not detected. Install Freighter or use Cavos / Sandbox.");
-      return;
-    }
     setConnecting(true);
     setError(null);
     try {
-      setAddress(await resolveFreighterAddress(api));
+      const available = await detectFreighterExtension();
+      setDetected(available);
+      if (!available) {
+        setError(
+          "Freighter extension not detected. Install or enable Freighter in your browser and reload, or use Sandbox / Cavos."
+        );
+        return;
+      }
+      setAddress(await resolveFreighterAddress());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

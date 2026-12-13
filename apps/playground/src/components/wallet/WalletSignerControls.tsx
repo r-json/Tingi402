@@ -189,7 +189,13 @@ function SignerModeTabs({
 }
 
 export function WalletSignerControls(props: WalletSignerControlsProps) {
-  const activeError = props.actionError || props.cavos.authError || props.freighter.error;
+  const modeError =
+    props.mode === "cavos"
+      ? props.cavos.authError
+      : props.mode === "freighter"
+        ? props.freighter.error
+        : null;
+  const activeError = props.actionError || modeError;
   return (
     <div className="space-y-3">
       <SignerModeTabs mode={props.mode} onSelectMode={props.onSelectMode} />
