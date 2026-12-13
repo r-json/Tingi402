@@ -15,20 +15,20 @@ interface SlaScenarioSelectorProps {
 
 const CHOICE_STYLES = {
   emerald: {
-    active: "border-emerald-300 bg-[#ECFDF5]/80 ring-2 ring-emerald-200/70",
-    badge: "border-emerald-200 bg-white text-[#059669]",
+    active: "border-emerald-300 bg-emerald-50/70 ring-2 ring-emerald-200/70",
+    badge: "border-emerald-200 bg-white text-emerald-700",
   },
   rose: {
-    active: "border-rose-300 bg-[#FFF1F2]/80 ring-2 ring-rose-200/70",
-    badge: "border-rose-200 bg-white text-[#E11D48]",
+    active: "border-rose-300 bg-rose-50/75 ring-2 ring-rose-200/70",
+    badge: "border-rose-200 bg-white text-rose-700",
   },
 } as const;
 
 function ChoiceStatusIcon({ tone }: { tone: "emerald" | "rose" }) {
   return tone === "emerald" ? (
-    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
+    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
   ) : (
-    <ShieldAlert className="h-4 w-4 shrink-0 text-[#E11D48]" />
+    <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />
   );
 }
 
@@ -44,7 +44,7 @@ function ScenarioChoiceCard(props: {
   const s = CHOICE_STYLES[props.tone];
   const frameCls = props.active
     ? s.active
-    : "border-slate-200 bg-[#F8FAFC] hover:border-slate-300 hover:bg-white";
+    : "border-neutral-200 bg-[#FAFAFA] hover:border-neutral-300 hover:bg-white";
 
   return (
     <button
@@ -53,20 +53,20 @@ function ScenarioChoiceCard(props: {
       className={`rounded-xl border p-4 text-left transition ${frameCls}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
           {props.label}
         </span>
         <span
-          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${s.badge}`}
+          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${s.badge}`}
         >
           {props.badge}
         </span>
       </div>
-      <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-950">
+      <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#0A0A0A]">
         <ChoiceStatusIcon tone={props.tone} />
         <span>{props.title}</span>
       </div>
-      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{props.description}</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-[#52525B]">{props.description}</p>
     </button>
   );
 }
@@ -76,7 +76,7 @@ function BatchInputSlot(props: { batchName: string; onChangeBatchName: (next: st
     <div className="flex min-w-0 flex-1 items-center gap-2.5">
       <label
         htmlFor="sla-batch-name"
-        className="whitespace-nowrap text-xs font-medium text-slate-500"
+        className="whitespace-nowrap text-xs font-medium text-[#52525B]"
       >
         Batch Job ID
       </label>
@@ -85,7 +85,7 @@ function BatchInputSlot(props: { batchName: string; onChangeBatchName: (next: st
         type="text"
         value={props.batchName}
         onChange={(e) => props.onChangeBatchName(e.target.value)}
-        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-slate-800 outline-none focus:border-blue-400 focus:bg-white sm:max-w-xs"
+        className="min-w-0 flex-1 rounded-xl border border-neutral-200 bg-[#FAFAFA] px-3 py-2 font-mono text-xs text-[#0A0A0A] outline-none focus:border-[#FA5D19] focus:bg-white"
         placeholder="PH-BIR-Q4-Receipts-Batch"
       />
     </div>
@@ -101,27 +101,27 @@ function RunSimulationBar(props: {
 }) {
   const isHealthy = props.outcome === "healthy";
   const btnCls = isHealthy
-    ? "bg-[#2563EB] shadow-[0_1px_2px_rgba(37,99,235,0.28),0_8px_20px_-8px_rgba(37,99,235,0.5)] hover:bg-[#1D4ED8]"
-    : "bg-[#E11D48] shadow-[0_1px_2px_rgba(225,29,72,0.28),0_8px_20px_-8px_rgba(225,29,72,0.45)] hover:bg-rose-700";
+    ? "bg-[#FA5D19] shadow-[0_1px_2px_rgba(250,93,25,0.35),0_8px_20px_-8px_rgba(250,93,25,0.55)] hover:bg-[#E04D0E]"
+    : "bg-rose-600 shadow-[0_1px_2px_rgba(244,63,94,0.3),0_8px_20px_-8px_rgba(244,63,94,0.45)] hover:bg-rose-700";
   const btnText = props.running
-    ? "Running Live Vault on Stellar (~25s)..."
+    ? "Running Live Safe Vault (~25s)..."
     : isHealthy
-      ? "Run Scenario A: API Works (+$1.00 to You)"
-      : "Run Scenario B: Server Crashes ($1.00 Refund)";
+      ? "Run Scenario A (Get Paid +$1.00)"
+      : "Run Scenario B (Auto-Refund $1.00)";
 
   return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 md:flex-row md:items-center md:justify-between">
+    <div className="mt-4 flex flex-col gap-3 border-t border-dashed border-neutral-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
       <BatchInputSlot batchName={props.batchName} onChangeBatchName={props.onChangeBatchName} />
       <button
         type="button"
         onClick={props.onRun}
         disabled={props.running}
-        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60 ${btnCls}`}
+        className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold text-white transition disabled:opacity-60 ${btnCls}`}
       >
         {props.running ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <Play className="h-4 w-4" />
+          <Play className="h-3.5 w-3.5" />
         )}
         <span>{btnText}</span>
       </button>
@@ -131,15 +131,15 @@ function RunSimulationBar(props: {
 
 export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
   return (
-    <section className="rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-card sm:p-6">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <section className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <ScenarioChoiceCard
           active={props.outcome === "healthy"}
           tone="emerald"
           label="Scenario A"
           title="My API Works (200 OK)"
-          description="Your server finishes the batch job cleanly. The safe vault releases $1.00 directly into your earnings."
-          badge="You get +$1.00"
+          description="Your server finishes the batch cleanly. The neutral vault releases $1.00 directly into your earnings."
+          badge="You get paid $1.00"
           onClick={() => props.onSelectOutcome("healthy")}
         />
         <ScenarioChoiceCard
@@ -147,8 +147,8 @@ export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
           tone="rose"
           label="Scenario B"
           title="My Server Crashes (500 Error)"
-          description="Your server throws a 500 crash mid-job. The vault catches it and auto-refunds $1.00 back to the customer."
-          badge="Customer refunded $1.00"
+          description="Your server throws a 500 crash mid-job. The vault catches it and auto-refunds $1.00 back to the caller."
+          badge="Customer auto-refunded"
           onClick={() => props.onSelectOutcome("crash")}
         />
       </div>
@@ -160,8 +160,8 @@ export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
         onRun={props.onRun}
       />
       {props.error && (
-        <div className="mt-3.5 flex items-start gap-2 rounded-lg border border-rose-200 bg-[#FFF1F2] px-3.5 py-2.5 text-xs text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+        <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{props.error}</span>
         </div>
       )}

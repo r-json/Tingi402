@@ -2,12 +2,14 @@
 
 import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
 import type { GaianRateUi } from "./gaian/types";
 import type { LedgerDeltaEvent } from "./wallet/types";
+import { buildX402WorkbenchEvents } from "./x402/buildX402Events";
 import { buildX402ProofBundle } from "./x402/buildX402Proof";
 import { CustomerReceiptClientCard } from "./x402/CustomerReceiptClientCard";
-import { DeveloperServerPanel } from "./x402/DeveloperServerPanel";
+import { LiveRatesCard } from "./x402/LiveRatesCard";
 import {
   decodeBase64Json,
   SAMPLE_RECEIPTS,
@@ -154,59 +156,85 @@ function useX402Actions(
   return { runProbeOnly, runPayAndUnlock };
 }
 
-function NextStepBar({ onNextStep }: { onNextStep: () => void }) {
+function Step1NextBar({ onNextStep }: { onNextStep: () => void }) {
   return (
-    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-900/[0.08] bg-white px-5 py-4 shadow-card sm:flex-row sm:items-center">
+    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
       <div>
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Next Chapter in Your API Business
+        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+          Next Step in ReceiptAI
         </div>
-        <div className="mt-0.5 text-sm font-semibold text-slate-950">
-          What if a customer pays $1.00 for a bigger job and your server crashes?
+        <div className="mt-0.5 text-sm font-semibold text-[#0A0A0A]">
+          What happens if a client pays $1.00 for a heavy job and your server crashes?
         </div>
       </div>
       <button
         type="button"
         onClick={onNextStep}
-        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800"
       >
-        <span>Next: Step 2 — What if a big $1.00 job crashes?</span>
-        <ArrowRight className="h-4 w-4" />
+        <span>Continue to Step 2</span>
+        <ArrowRight className="h-3.5 w-3.5" />
       </button>
     </div>
   );
 }
 
-function Step1SplitColumns({
-  props,
-  s,
-  actions,
-}: {
-  props: InstantX402TabProps;
+function Step1StageColumn(props: {
+  tabProps: InstantX402TabProps;
   s: ReturnType<typeof useX402State>;
   actions: ReturnType<typeof useX402Actions>;
 }) {
+  const { tabProps, s, actions } = props;
   const busy = s.stage === "probing" || s.stage === "signing" || s.stage === "settling";
+
+  return (
+    <div className="min-w-0 space-y-4 lg:col-span-7">
+      <CustomerReceiptClientCard
+        receiptText={s.receiptText}
+        onChangeReceipt={s.setReceiptText}
+        stage={s.stage}
+        busy={busy}
+        paidResult={s.paidResult}
+        phpRate={tabProps.phpRate}
+        actionError={s.actionError}
+        onPayAndUnlock={() => void actions.runPayAndUnlock()}
+        onTestLockedState={() => void actions.runProbeOnly()}
+        onReset={s.resetView}
+        onNextStep={tabProps.onNextStep}
+      />
+      <LiveRatesCard
+        oracle={tabProps.oracle}
+        phpRate={tabProps.phpRate}
+        oracleLoading={tabProps.oracleLoading}
+        oracleError={tabProps.oracleError}
+        onRefreshOracle={tabProps.onRefreshOracle}
+      />
+      <Step1NextBar onNextStep={tabProps.onNextStep} />
+    </div>
+  );
+}
+
+function Step1WorkspaceGrid(props: {
+  tabProps: InstantX402TabProps;
+  s: ReturnType<typeof useX402State>;
+  actions: ReturnType<typeof useX402Actions>;
+}) {
+  const { tabProps, s } = props;
   const proof = buildX402ProofBundle(s.probeResult, s.paidResult);
+  const events = buildX402WorkbenchEvents(s);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 lg:col-span-6">
-        <CustomerReceiptClientCard
-          receiptText={s.receiptText}
-          onChangeReceipt={s.setReceiptText}
-          stage={s.stage}
-          busy={busy}
-          paidResult={s.paidResult}
-          phpRate={props.phpRate}
-          actionError={s.actionError}
-          onPayAndUnlock={() => void actions.runPayAndUnlock()}
-          onTestLockedState={() => void actions.runProbeOnly()}
-          onReset={s.resetView}
+      <Step1StageColumn {...props} />
+      <div className="min-w-0 lg:col-span-5">
+        <DeveloperWorkbench
+          mode="x402"
+          priceUsd="0.01"
+          payTo={tabProps.payTo}
+          network={tabProps.network}
+          events={events}
+          proof={proof}
         />
-      </div>
-      <div className="min-w-0 lg:col-span-6">
-        <DeveloperServerPanel {...props} paidResult={s.paidResult} proof={proof} />
       </div>
     </div>
   );
@@ -217,15 +245,14 @@ export function InstantX402Tab(props: InstantX402TabProps) {
   const actions = useX402Actions(s, props.onPaymentSettled);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <StepHeaderBanner
         title="1. Charge $0.01 Per API Call"
-        subtitle="Turn any API route into a paid endpoint in 5 lines. No Stripe, no monthly plans, no network fees for your users."
-        contextBanner="Pretend you built an AI Receipt Scanner API. Click below to watch a customer call your API, hit your $0.01 paywall, pay automatically, and put $0.01 into your balance."
+        subtitle="Turn any API route into a paid endpoint in 5 lines. No Stripe, no subscriptions, no network fees for callers."
+        contextBanner="Pretend you built an AI Receipt Scanner API. Click below to watch a customer hit your $0.01 paywall, pay automatically, and add +$0.01 to your earnings."
         poweredBy={["Stellar x402", "Reflector Oracle"]}
       />
-      <Step1SplitColumns props={props} s={s} actions={actions} />
-      <NextStepBar onNextStep={props.onNextStep} />
+      <Step1WorkspaceGrid tabProps={props} s={s} actions={actions} />
     </div>
   );
 }

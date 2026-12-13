@@ -2,9 +2,9 @@
 
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useCallback, useState } from "react";
-import { CodeSnippetPanel } from "./CodeSnippetPanel";
+import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
-import { UnderTheHoodDrawer } from "./console/UnderTheHoodDrawer";
+import { buildGaianWorkbenchEvents } from "./gaian/buildGaianEvents";
 import { buildGaianProofBundle } from "./gaian/buildGaianProof";
 import { PayoutPreviewCard } from "./gaian/PayoutPreviewCard";
 import { SecurityPolicyCard } from "./gaian/SecurityPolicyCard";
@@ -80,58 +80,24 @@ function useGaianAuditModel(
   };
 }
 
-function Step3SplitColumns({
-  props,
-  m,
-}: {
-  props: GaianCashoutTabProps;
-  m: ReturnType<typeof useGaianAuditModel>;
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 lg:col-span-5">
-        <PayoutPreviewCard
-          qrString={m.qrString}
-          onChangeQr={m.setQrString}
-          usdcAmount={m.usdcAmount}
-          onChangeAmount={m.setUsdcAmount}
-          liveRate={props.liveRate}
-          loadingRate={props.loadingRate}
-          result={m.result}
-          error={m.error}
-          onLoadSampleQr={() => m.setQrString(SAMPLE_PH_QR)}
-        />
-      </div>
-      <div className="min-w-0 lg:col-span-7">
-        <SecurityPolicyCard
-          busyMode={m.busyMode}
-          result={m.result}
-          onVerifyClean={() => void m.executeAudit(false)}
-          onSimulateTamper={() => void m.executeAudit(true)}
-        />
-      </div>
-    </div>
-  );
-}
-
 function JourneyFinishBar({ onBackToStep1 }: { onBackToStep1: () => void }) {
   return (
-    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-900/[0.08] bg-white px-5 py-4 shadow-card sm:flex-row sm:items-center">
+    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
       <div className="flex items-start gap-2.5">
-        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#059669]" />
+        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
         <div>
-          <div className="text-sm font-semibold text-slate-950">
-            That&apos;s the entire ReceiptAI business loop — from $0.01 call to safe Pesos.
+          <div className="text-sm font-semibold text-[#0A0A0A]">
+            Complete ReceiptAI business loop — from $0.01 call to safe Pesos.
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Want to test another receipt or replay the crash auto-refund? Jump to any step above.
+          <p className="mt-0.5 text-xs text-[#52525B]">
+            Jump to any step above to test another receipt or replay the crash auto-refund.
           </p>
         </div>
       </div>
       <button
         type="button"
         onClick={onBackToStep1}
-        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-white"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-200 bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-[#0A0A0A] transition hover:border-neutral-300 hover:bg-white"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Replay from Step 1</span>
@@ -140,36 +106,77 @@ function JourneyFinishBar({ onBackToStep1 }: { onBackToStep1: () => void }) {
   );
 }
 
-export function GaianCashoutTab(props: GaianCashoutTabProps) {
-  const m = useGaianAuditModel(props.onRateUpdate, props.onAuditCompleted);
-  const proof = buildGaianProofBundle(m.result);
-  const codeDrawer = (
-    <div className="border-b border-[#1E293B]">
-      <CodeSnippetPanel
-        mode="cashout"
-        priceUsd={m.usdcAmount || "5.00"}
-        payTo={props.payTo}
-        network={props.network}
+function CashoutStageColumn(props: {
+  tabProps: GaianCashoutTabProps;
+  m: ReturnType<typeof useGaianAuditModel>;
+}) {
+  const { tabProps, m } = props;
+  return (
+    <div className="min-w-0 space-y-4 lg:col-span-7">
+      <PayoutPreviewCard
+        qrString={m.qrString}
+        onChangeQr={m.setQrString}
+        usdcAmount={m.usdcAmount}
+        onChangeAmount={m.setUsdcAmount}
+        liveRate={tabProps.liveRate}
+        loadingRate={tabProps.loadingRate}
+        result={m.result}
+        error={m.error}
+        onLoadSampleQr={() => m.setQrString(SAMPLE_PH_QR)}
       />
+      <SecurityPolicyCard
+        busyMode={m.busyMode}
+        result={m.result}
+        onVerifyClean={() => void m.executeAudit(false)}
+        onSimulateTamper={() => void m.executeAudit(true)}
+      />
+      <JourneyFinishBar onBackToStep1={tabProps.onBackToStep1} />
     </div>
   );
+}
+
+function CashoutWorkspaceGrid(props: {
+  tabProps: GaianCashoutTabProps;
+  m: ReturnType<typeof useGaianAuditModel>;
+}) {
+  const { tabProps, m } = props;
+  const proof = buildGaianProofBundle(m.result);
+  const events = buildGaianWorkbenchEvents({
+    usdcAmount: m.usdcAmount,
+    liveRate: tabProps.liveRate,
+    busyMode: m.busyMode,
+    result: m.result,
+  });
 
   return (
-    <div className="space-y-6">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <CashoutStageColumn tabProps={tabProps} m={m} />
+      <div className="min-w-0 lg:col-span-5">
+        <DeveloperWorkbench
+          mode="cashout"
+          priceUsd={m.usdcAmount || "5.00"}
+          payTo={tabProps.payTo}
+          network={tabProps.network}
+          events={events}
+          proof={proof}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function GaianCashoutTab(props: GaianCashoutTabProps) {
+  const m = useGaianAuditModel(props.onRateUpdate, props.onAuditCompleted);
+
+  return (
+    <div className="space-y-5">
       <StepHeaderBanner
-        title="3. Withdraw Earnings to GCash / QRPh"
-        subtitle="Convert your API earnings into Philippine Pesos—and watch Tingi402 automatically catch and block a hacked withdrawal before you confirm."
-        contextBanner="Now take the USDC your API earned and convert it to Philippine Pesos. Before signing any withdrawal, Tingi402 checks 6 safety rules so a hacked app can't swap your payout."
-        poweredBy={["Gaian v2", "6-Point XDR Guard"]}
+        title="3. Cash Out Earnings to GCash / QRPh"
+        subtitle="Convert your API earnings into Philippine Pesos—and test how Tingi402 catches and blocks a tampered payout before you confirm."
+        contextBanner="Convert your API earnings into Philippine Pesos. Before signing any withdrawal, Tingi402 checks 6 safety rules so a hacked app cannot alter your payout."
+        poweredBy={["Gaian v2", "6-Point Safety Guard"]}
       />
-      <Step3SplitColumns props={props} m={m} />
-      <UnderTheHoodDrawer
-        title="Under the Hood (For Judges & Devs) · 5-Line Guard Code & Raw XDR"
-        subtitle="Inspect verifyGaianStellarTx() code, Gaian v2 ParseQR output, and unsigned Stellar XDR"
-        proof={proof}
-        extraContent={codeDrawer}
-      />
-      <JourneyFinishBar onBackToStep1={props.onBackToStep1} />
+      <CashoutWorkspaceGrid tabProps={props} m={m} />
     </div>
   );
 }

@@ -93,7 +93,7 @@ function StepWorkspaces({ m }: { m: ShellModel }) {
   const network = m.ledger.status?.network ?? "stellar:testnet";
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <main className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:py-7">
       <div className={m.ui.activeModule === "x402" ? "block" : "hidden"}>
         <InstantX402Tab
           oracle={m.oracle.oracle}
@@ -134,7 +134,7 @@ export function PlaygroundShell({ initialModule = "x402" }: { initialModule?: Co
   const m = useConsoleShellModel(initialModule);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#09090B]">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#0A0A0A]">
       <TopUtilityBar
         status={m.ledger.status}
         loading={m.ledger.loading}
