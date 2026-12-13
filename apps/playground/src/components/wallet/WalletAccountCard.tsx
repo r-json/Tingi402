@@ -39,7 +39,7 @@ function AccountAddressRow({
         href={account.explorerUrl}
         target="_blank"
         rel="noreferrer"
-        className="text-slate-400 transition hover:text-blue-700"
+        className="text-slate-400 transition hover:text-[#FA5D19]"
         title="View on Stellar Expert"
       >
         <ExternalLink className="h-4 w-4" />

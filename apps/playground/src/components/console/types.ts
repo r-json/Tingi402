@@ -13,6 +13,20 @@ export interface RawProofBundle {
   sections: RawProofSection[];
 }
 
+export interface WorkbenchLogToken {
+  text: string;
+  pill?: boolean;
+}
+
+export interface WorkbenchEventItem {
+  id: string;
+  badge: string;
+  tone: "emerald" | "amber" | "rose" | "neutral";
+  tokens: readonly WorkbenchLogToken[];
+  meta?: string;
+  explorerUrl?: string;
+}
+
 export type CompletedStepsMap = Record<ConsoleModuleId, boolean>;
 
 export interface StoryStepMeta {
@@ -28,21 +42,21 @@ export const STORY_STEPS: readonly StoryStepMeta[] = [
     id: "x402",
     stepNumber: 1,
     shortTitle: "Step 1: Earn $0.01 / Call",
-    tagline: "Lock your API behind a 1-cent paywall",
+    tagline: "See how a customer unlocks your API",
     priceUsd: "0.01",
   },
   {
     id: "sla-escrow",
     stepNumber: 2,
     shortTitle: "Step 2: Protect $1.00 Job",
-    tagline: "Pay on success or auto-refund on crash",
+    tagline: "Test what happens if your server crashes",
     priceUsd: "1.00",
   },
   {
     id: "cashout",
     stepNumber: 3,
     shortTitle: "Step 3: Cash Out to PHP",
-    tagline: "GCash / QRPh payout with hack check",
+    tagline: "Withdraw to QRPh & block a simulated hack",
     priceUsd: "5.00",
   },
 ] as const;

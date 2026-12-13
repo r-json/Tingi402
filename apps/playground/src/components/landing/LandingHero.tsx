@@ -1,77 +1,74 @@
-import { ArrowRight, Code2 } from "lucide-react";
-import Link from "next/link";
-import { HeroVisualSplit } from "./HeroVisualSplit";
+"use client";
 
-function HeroEyebrow() {
+import { motion } from "framer-motion";
+import { ArrowRight, Check, Copy, Terminal } from "lucide-react";
+import { INSTALL_CMD } from "@/lib/code-snippets";
+import { useCopyText } from "../code/DarkCodePanel";
+import { BlueprintHeroGrid } from "./BlueprintHeroGrid";
+import { HeroTryItCard } from "./HeroTryItCard";
+
+function TingiStoryPill() {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.08] bg-white px-3.5 py-1 text-xs font-medium text-slate-700 shadow-2xs">
-      <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+    <a
+      href="#why-it-exists"
+      className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-medium text-[#52525B] shadow-2xs transition hover:border-neutral-300 hover:text-[#0A0A0A]"
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-[#FA5D19]" />
+      <span>
+        Inspired by Philippine <em className="font-medium not-italic text-[#0A0A0A]">tingi</em> ·
+        Pay only for what you use
       </span>
-      <span>Live on Stellar Testnet · Built for Global Indie Devs</span>
-    </div>
+      <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
+    </a>
   );
 }
 
-function HeroCtaRow() {
+function CopyInstallPill() {
+  const { copied, copy } = useCopyText(INSTALL_CMD);
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-3">
-      <Link
-        href="/console"
-        className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.28),0_10px_24px_-8px_rgba(37,99,235,0.5)] transition hover:bg-[#1D4ED8]"
+    <div className="mx-auto mt-6 inline-flex max-w-full items-center gap-3 rounded-full border border-neutral-200 bg-white p-1.5 pl-4 shadow-sm">
+      <Terminal className="h-3.5 w-3.5 shrink-0 text-[#FA5D19]" />
+      <code className="truncate font-mono text-xs text-[#0A0A0A] sm:text-[13px]">
+        {INSTALL_CMD}
+      </code>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
       >
-        <span>Try the 3-Step Live Demo</span>
-        <ArrowRight className="h-4 w-4" />
-      </Link>
-      <a
-        href="#code"
-        className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-900/[0.1] bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
-      >
-        <Code2 className="h-4 w-4 text-slate-500" />
-        <span>See the 5-Line Code</span>
-      </a>
-    </div>
-  );
-}
-
-function TingiMeaningNote() {
-  return (
-    <div className="mt-7 max-w-xl rounded-xl border border-slate-900/[0.07] bg-white/85 px-4 py-3 text-xs leading-relaxed text-slate-600 shadow-2xs">
-      <span className="font-semibold text-slate-900">Why &ldquo;Tingi402&rdquo;?</span> In the
-      Philippines, <span className="italic text-slate-800">tingi</span> means buying only the exact
-      small amount you need instead of a whole bottle. Tingi402 brings{" "}
-      <span className="italic text-slate-800">tingi</span> pricing ($0.01 per request) to APIs over
-      HTTP <code className="font-mono text-slate-900">402</code>.
+        {copied ? (
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
+        ) : (
+          <Copy className="h-3.5 w-3.5 text-neutral-300" />
+        )}
+        <span>{copied ? "Copied" : "Copy install"}</span>
+      </button>
     </div>
   );
 }
 
 export function LandingHero() {
   return (
-    <section className="bg-hero-wash relative overflow-hidden border-b border-slate-900/[0.07]">
-      <div className="bg-arch-grid pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-[1320px] px-5 pb-16 pt-12 sm:px-8 lg:pb-20 lg:pt-16">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
-            <HeroEyebrow />
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.06] tracking-[-0.035em] text-slate-950 sm:text-5xl">
-              Get paid <span className="text-[#2563EB]">$0.01</span> every time someone calls your
-              API.
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]">
-              Stripe doesn&apos;t support every country—and nobody wants a $20 subscription just to
-              try your API. Wrap your route in 5 lines of code to earn per request, auto-refund
-              crashed jobs, and cash out to local QR rails.
-            </p>
-            <HeroCtaRow />
-            <TingiMeaningNote />
-          </div>
-
-          <div className="lg:col-span-6">
-            <HeroVisualSplit />
-          </div>
-        </div>
+    <section className="relative overflow-hidden border-b border-dashed border-neutral-200 bg-white">
+      <BlueprintHeroGrid />
+      <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-12 text-center sm:px-8 sm:pb-20 sm:pt-14">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <TingiStoryPill />
+          <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-[#0A0A0A] sm:text-5xl md:text-6xl">
+            Get paid <span className="tabular-nums">$0.01</span> every time someone calls your{" "}
+            <span className="text-[#FA5D19]">API</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#52525B] sm:text-[17px]">
+            Built for developers in countries where Stripe doesn&apos;t work. Add a 5-line paywall
+            to any API, auto-refund crashed jobs, and cash out earnings to GCash or QRPh.
+          </p>
+          <CopyInstallPill />
+        </motion.div>
+        <HeroTryItCard />
       </div>
     </section>
   );

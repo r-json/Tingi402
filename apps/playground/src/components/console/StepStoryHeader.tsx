@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
-import { Fragment } from "react";
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 import {
   STORY_STEPS,
   type CompletedStepsMap,
@@ -32,8 +32,8 @@ function StepBadgeIcon({
     );
   }
   const cls = active
-    ? "bg-[#2563EB] text-white"
-    : "border border-slate-300 bg-white text-slate-600";
+    ? "bg-[#FA5D19] text-white"
+    : "border border-neutral-300 bg-white text-[#52525B]";
   return (
     <span
       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${cls}`}
@@ -43,29 +43,35 @@ function StepBadgeIcon({
   );
 }
 
-function StoryStepButton(props: {
+function StoryStepPill(props: {
   item: StoryStepMeta;
   active: boolean;
   done: boolean;
   onClick: () => void;
 }) {
-  const cardCls = props.active
-    ? "border-[#2563EB] bg-white shadow-card ring-1 ring-blue-100"
-    : "border-slate-900/[0.08] bg-white/70 hover:border-slate-300 hover:bg-white";
-  const titleCls = props.active ? "text-[#1D4ED8]" : "text-slate-900";
-
   return (
     <button
       type="button"
       onClick={props.onClick}
-      className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${cardCls}`}
+      className={`relative flex min-w-0 flex-1 items-center gap-3 rounded-xl px-4 py-2.5 text-left transition ${
+        props.active ? "text-[#0A0A0A]" : "text-[#52525B] hover:text-[#0A0A0A]"
+      }`}
     >
-      <StepBadgeIcon stepNumber={props.item.stepNumber} active={props.active} done={props.done} />
-      <div className="min-w-0">
-        <div className={`truncate text-xs font-semibold sm:text-sm ${titleCls}`}>
-          {props.item.shortTitle}
+      {props.active && (
+        <motion.span
+          layoutId="console-step-pill"
+          transition={{ type: "spring", stiffness: 430, damping: 32 }}
+          className="absolute inset-0 rounded-xl border border-neutral-200/90 bg-white shadow-xs"
+        />
+      )}
+      <div className="relative z-10 flex min-w-0 items-center gap-3">
+        <StepBadgeIcon stepNumber={props.item.stepNumber} active={props.active} done={props.done} />
+        <div className="min-w-0">
+          <div className="truncate text-xs font-semibold sm:text-[13px]">
+            {props.item.shortTitle}
+          </div>
+          <div className="mt-0.5 truncate text-[11px] text-[#52525B]">{props.item.tagline}</div>
         </div>
-        <div className="mt-0.5 truncate text-[11px] text-slate-500">{props.item.tagline}</div>
       </div>
     </button>
   );
@@ -73,24 +79,20 @@ function StoryStepButton(props: {
 
 export function StepStoryHeader({ activeModule, completed, onSelectModule }: StepStoryHeaderProps) {
   return (
-    <nav aria-label="3-Step Demo Story" className="border-b border-slate-900/[0.07] bg-[#F8FAFC]">
-      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-stretch gap-2.5 md:flex-row md:items-center">
-          {STORY_STEPS.map((item, idx) => (
-            <Fragment key={item.id}>
-              <StoryStepButton
-                item={item}
-                active={activeModule === item.id}
-                done={completed[item.id]}
-                onClick={() => onSelectModule(item.id)}
-              />
-              {idx < STORY_STEPS.length - 1 && (
-                <ArrowRight
-                  className="hidden h-4 w-4 shrink-0 text-slate-300 md:block"
-                  aria-hidden
-                />
-              )}
-            </Fragment>
+    <nav
+      aria-label="3-Step Demo Story"
+      className="border-b border-dashed border-neutral-200 bg-[#FAFAFA]"
+    >
+      <div className="mx-auto max-w-[1360px] px-4 py-3.5 sm:px-6">
+        <div className="flex flex-col items-stretch gap-1.5 rounded-2xl border border-neutral-200/80 bg-[#F2F2F4] p-1.5 md:flex-row">
+          {STORY_STEPS.map((item) => (
+            <StoryStepPill
+              key={item.id}
+              item={item}
+              active={activeModule === item.id}
+              done={completed[item.id]}
+              onClick={() => onSelectModule(item.id)}
+            />
           ))}
         </div>
       </div>
