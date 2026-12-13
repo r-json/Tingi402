@@ -34,21 +34,53 @@ export interface SlaEscrowDemoResponse {
   message?: string;
 }
 
-export const STEP_LABELS: Record<string, { title: string; signer: string }> = {
-  deploy: { title: "1. Deploy Single-Release Escrow", signer: "Caller (Approver)" },
-  fund: { title: "2. Lock $1.00 USDC in Soroban Escrow", signer: "Caller (Approver)" },
+export interface EscrowStepMeta {
+  step: string;
+  title: string;
+  signer: string;
+  tone?: "emerald" | "rose";
+}
+
+export const STEP_LABELS: Record<
+  string,
+  { title: string; signer: string; tone?: "emerald" | "rose" }
+> = {
+  deploy: { title: "Deploy Escrow", signer: "Buyer (Approver)" },
+  fund: { title: "Fund $1.00 USDC", signer: "Buyer (Approver)" },
   "change-milestone-status": {
-    title: "3. Stamp SHA-256 Output Proof on Milestone",
-    signer: "Service Provider",
+    title: "Job Execution & SHA-256 Proof",
+    signer: "API Provider",
   },
-  "approve-milestone": { title: "4. Approve Verified Milestone", signer: "Caller (Approver)" },
+  "approve-milestone": { title: "Approve Verified Milestone", signer: "Buyer (Approver)" },
   "release-funds": {
-    title: "5. Release $1.00 USDC to API Provider",
-    signer: "Caller (Release Signer)",
+    title: "Release $1.00 to API Provider",
+    signer: "Buyer (Release Signer)",
+    tone: "emerald",
   },
-  "start-dispute": { title: "3. Open SLA Breach Dispute", signer: "Caller (Approver)" },
+  "start-dispute": {
+    title: "SLA Breach Detected — Start Dispute",
+    signer: "Buyer (Approver)",
+    tone: "rose",
+  },
   "resolve-dispute": {
-    title: "4. Resolve Dispute → Refund $1.00 USDC",
+    title: "Dispute Resolved — Refund $1.00 to Buyer",
     signer: "Arbiter (Dispute Resolver)",
+    tone: "emerald",
   },
+};
+
+export const PREVIEW_STEPS: Record<SlaDemoOutcome, readonly EscrowStepMeta[]> = {
+  healthy: [
+    { step: "deploy", ...STEP_LABELS.deploy! },
+    { step: "fund", ...STEP_LABELS.fund! },
+    { step: "change-milestone-status", ...STEP_LABELS["change-milestone-status"]! },
+    { step: "approve-milestone", ...STEP_LABELS["approve-milestone"]! },
+    { step: "release-funds", ...STEP_LABELS["release-funds"]! },
+  ],
+  crash: [
+    { step: "deploy", ...STEP_LABELS.deploy! },
+    { step: "fund", ...STEP_LABELS.fund! },
+    { step: "start-dispute", ...STEP_LABELS["start-dispute"]! },
+    { step: "resolve-dispute", ...STEP_LABELS["resolve-dispute"]! },
+  ],
 };

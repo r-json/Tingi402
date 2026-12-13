@@ -1,23 +1,14 @@
 "use client";
 
-import {
-  Droplets,
-  ExternalLink,
-  KeyRound,
-  LogIn,
-  LogOut,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { Droplets, ExternalLink, KeyRound, LogIn, LogOut, ShieldCheck, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CavosBridgeState, CavosProofResult, SignerMode } from "./types";
 import type { FreighterWalletState } from "./useFreighterWallet";
 
 const SIGNER_OPTIONS: Array<{ id: SignerMode; label: string; hint: string }> = [
-  { id: "sandbox", label: "Testnet Sandbox", hint: "1-Click Ready" },
-  { id: "cavos", label: "Cavos Embedded", hint: "0 XLM · G..." },
-  { id: "freighter", label: "Freighter", hint: "Browser Ext" },
+  { id: "sandbox", label: "Sandbox", hint: "1-Click" },
+  { id: "cavos", label: "Cavos", hint: "0 XLM" },
+  { id: "freighter", label: "Freighter", hint: "Browser" },
 ];
 
 export interface WalletSignerControlsProps {
@@ -35,62 +26,71 @@ export interface WalletSignerControlsProps {
   onSignCavosProof: () => void;
 }
 
-function SmallActionBtn(props: {
+function DrawerActionBtn(props: {
   onClick: () => void;
   disabled?: boolean;
   tone?: string;
   children: ReactNode;
 }) {
-  const tone = props.tone ?? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-600";
+  const tone =
+    props.tone ??
+    "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50";
   return (
     <button
       type="button"
       onClick={props.onClick}
       disabled={props.disabled}
-      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium disabled:opacity-50 ${tone}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition disabled:opacity-50 ${tone}`}
     >
       {props.children}
     </button>
   );
 }
 
-function CavosSignedInActions(props: WalletSignerControlsProps) {
+function CavosUtilityButtons(props: WalletSignerControlsProps) {
   const { cavos, busyAction } = props;
   const busy = Boolean(busyAction);
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="rounded bg-violet-500/15 px-2 py-1 text-[11px] font-medium text-violet-200">
-        {cavos.userEmail || cavos.userProvider || "Cavos G... Active"}
-      </span>
+    <div className="flex flex-wrap gap-2">
       {cavos.isUndeployed && (
-        <SmallActionBtn
+        <DrawerActionBtn
           onClick={props.onActivateCavos}
           disabled={busy}
-          tone="border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+          tone="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
         >
-          <Sparkles className="h-3 w-3" />
+          <ShieldCheck className="h-4 w-4" />
           {busyAction === "activate" ? "Activating..." : "Activate (0 XLM)"}
-        </SmallActionBtn>
+        </DrawerActionBtn>
       )}
-      <SmallActionBtn
-        onClick={props.onAddCavosUsdc}
-        disabled={busy}
-        tone="border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
-      >
-        <ShieldCheck className="h-3 w-3" />
-        {busyAction === "trustline" ? "Adding..." : "+ USDC Trustline"}
-      </SmallActionBtn>
-      <SmallActionBtn onClick={() => props.onFundFriendbot(cavos.address!)} disabled={busy}>
-        <Droplets className="h-3 w-3 text-sky-400" />
+      <DrawerActionBtn onClick={props.onAddCavosUsdc} disabled={busy}>
+        <ShieldCheck className="h-4 w-4 text-slate-500" />
+        {busyAction === "trustline" ? "Adding..." : "Add USDC Trustline"}
+      </DrawerActionBtn>
+      <DrawerActionBtn onClick={() => props.onFundFriendbot(cavos.address!)} disabled={busy}>
+        <Droplets className="h-4 w-4 text-sky-600" />
         {busyAction === "faucet" ? "Funding..." : "Friendbot XLM"}
-      </SmallActionBtn>
-      <SmallActionBtn onClick={props.onSignCavosProof} disabled={busy}>
-        <KeyRound className="h-3 w-3 text-emerald-400" />
+      </DrawerActionBtn>
+      <DrawerActionBtn onClick={props.onSignCavosProof} disabled={busy}>
+        <KeyRound className="h-4 w-4 text-slate-500" />
         {busyAction === "proof" ? "Signing..." : "Sign Proof"}
-      </SmallActionBtn>
-      <SmallActionBtn onClick={cavos.logout} tone="border-zinc-800 text-zinc-400 hover:text-white">
-        <LogOut className="h-3 w-3" /> Sign Out
-      </SmallActionBtn>
+      </DrawerActionBtn>
+    </div>
+  );
+}
+
+function CavosSignedInActions(props: WalletSignerControlsProps) {
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="truncate font-medium text-slate-700">
+          {props.cavos.userEmail || props.cavos.userProvider || "Cavos Account Active"}
+        </span>
+        <DrawerActionBtn onClick={props.cavos.logout}>
+          <LogOut className="h-4 w-4 text-slate-500" />
+          Sign Out
+        </DrawerActionBtn>
+      </div>
+      <CavosUtilityButtons {...props} />
     </div>
   );
 }
@@ -99,9 +99,9 @@ function CavosActionStrip(props: WalletSignerControlsProps) {
   const { cavos } = props;
   if (!cavos.enabled) {
     return (
-      <span className="text-xs text-amber-300">
-        Set NEXT_PUBLIC_CAVOS_APP_ID in .env to enable Google / GitHub / Email login.
-      </span>
+      <p className="text-xs text-amber-800">
+        Set <code className="font-mono">NEXT_PUBLIC_CAVOS_APP_ID</code> to enable embedded login.
+      </p>
     );
   }
   if (!cavos.isAuthenticated || !cavos.address) {
@@ -110,77 +110,57 @@ function CavosActionStrip(props: WalletSignerControlsProps) {
         type="button"
         onClick={cavos.openModal}
         disabled={cavos.isLoading}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-400 disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
       >
-        <LogIn className="h-3.5 w-3.5" />
-        {cavos.isLoading ? "Connecting Cavos..." : "Sign in with Cavos (Google / GitHub / Email)"}
+        <LogIn className="h-4 w-4" />
+        {cavos.isLoading ? "Connecting Cavos..." : "Sign in with Cavos (Email / Google / GitHub)"}
       </button>
     );
   }
   return <CavosSignedInActions {...props} />;
 }
 
-function FreighterConnectedStrip({
-  address,
-  busyAction,
-  onFundFriendbot,
-  onDisconnect,
-}: {
-  address: string;
-  busyAction: string | null;
-  onFundFriendbot: (address: string) => void;
-  onDisconnect: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <SmallActionBtn onClick={() => onFundFriendbot(address)} disabled={Boolean(busyAction)}>
-        <Droplets className="h-3 w-3 text-sky-400" />
-        {busyAction === "faucet" ? "Funding..." : "Friendbot XLM"}
-      </SmallActionBtn>
-      <SmallActionBtn onClick={onDisconnect} tone="border-zinc-800 text-zinc-400 hover:text-white">
-        Disconnect
-      </SmallActionBtn>
-    </div>
-  );
-}
-
 function FreighterActionStrip(props: WalletSignerControlsProps) {
   const { freighter } = props;
   if (freighter.address) {
     return (
-      <FreighterConnectedStrip
-        address={freighter.address}
-        busyAction={props.busyAction}
-        onFundFriendbot={props.onFundFriendbot}
-        onDisconnect={freighter.disconnect}
-      />
+      <div className="flex flex-wrap items-center gap-2">
+        <DrawerActionBtn
+          onClick={() => props.onFundFriendbot(freighter.address!)}
+          disabled={Boolean(props.busyAction)}
+        >
+          <Droplets className="h-4 w-4 text-sky-600" />
+          {props.busyAction === "faucet" ? "Funding..." : "Friendbot XLM"}
+        </DrawerActionBtn>
+        <DrawerActionBtn onClick={freighter.disconnect}>Disconnect</DrawerActionBtn>
+      </div>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <SmallActionBtn
+      <DrawerActionBtn
         onClick={() => void freighter.connect()}
         disabled={freighter.connecting}
-        tone="border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
+        tone="border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
       >
-        <Wallet className="h-3.5 w-3.5" />
-        {freighter.connecting ? "Requesting Freighter..." : "Connect Freighter Extension"}
-      </SmallActionBtn>
+        <Wallet className="h-4 w-4" />
+        {freighter.connecting ? "Connecting..." : "Connect Freighter"}
+      </DrawerActionBtn>
       {!freighter.detected && (
         <a
           href="https://www.freighter.app/"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200"
+          className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
         >
-          Install Freighter <ExternalLink className="h-3 w-3" />
+          Install Freighter <ExternalLink className="h-4 w-4" />
         </a>
       )}
     </div>
   );
 }
 
-function SignerModePills({
+function SignerModeTabs({
   mode,
   onSelectMode,
 }: {
@@ -188,20 +168,20 @@ function SignerModePills({
   onSelectMode: (mode: SignerMode) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
       {SIGNER_OPTIONS.map((opt) => (
         <button
           key={opt.id}
           type="button"
           onClick={() => onSelectMode(opt.id)}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
+          className={`rounded-md px-2 py-1.5 text-center text-xs font-medium transition ${
             mode === opt.id
-              ? "border-violet-500/50 bg-violet-500/15 text-white"
-              : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+              ? "bg-white text-slate-900 shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <span>{opt.label}</span>
-          <span className="font-mono text-[10px] text-zinc-400">{opt.hint}</span>
+          <div>{opt.label}</div>
+          <div className="font-mono text-[10px] text-slate-500">{opt.hint}</div>
         </button>
       ))}
     </div>
@@ -211,23 +191,32 @@ function SignerModePills({
 export function WalletSignerControls(props: WalletSignerControlsProps) {
   const activeError = props.actionError || props.cavos.authError || props.freighter.error;
   return (
-    <div className="mt-3 space-y-2 rounded-lg border border-zinc-800/80 bg-zinc-950/50 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SignerModePills mode={props.mode} onSelectMode={props.onSelectMode} />
+    <div className="space-y-3">
+      <SignerModeTabs mode={props.mode} onSelectMode={props.onSelectMode} />
+      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
         {props.mode === "sandbox" && (
-          <span className="text-[11px] text-zinc-400">
-            Pre-funded Testnet key active — zero wallet setup required for x402 &amp; SLA demos.
-          </span>
+          <p className="text-xs leading-relaxed text-slate-600">
+            Pre-funded Stellar Testnet sandbox key is active. Zero wallet setup is required to run
+            live x402 and SLA escrow demos.
+          </p>
         )}
         {props.mode === "cavos" && <CavosActionStrip {...props} />}
         {props.mode === "freighter" && <FreighterActionStrip {...props} />}
       </div>
-      {props.actionNote && <p className="text-[11px] text-emerald-300">{props.actionNote}</p>}
-      {activeError && <p className="text-[11px] text-rose-300">{activeError}</p>}
+      {props.actionNote && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          {props.actionNote}
+        </div>
+      )}
+      {activeError && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          {activeError}
+        </div>
+      )}
       {props.proof && (
-        <div className="rounded border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-1.5 font-mono text-[10px] text-emerald-200">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-mono text-[11px] text-emerald-800">
           Verified {props.proof.curve} signature ({props.proof.publicKey.slice(0, 8)}...):{" "}
-          {props.proof.signatureHex.slice(0, 40)}...
+          {props.proof.signatureHex.slice(0, 32)}...
         </div>
       )}
     </div>

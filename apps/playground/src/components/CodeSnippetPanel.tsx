@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Code2, Copy, Terminal } from "lucide-react";
+import { Check, Copy, Terminal } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { buildCodeSnippet, type SnippetMode, type SnippetTarget } from "@/lib/code-snippets";
 
@@ -15,55 +15,53 @@ interface CodeSnippetPanelProps {
 }
 
 const TARGET_TABS: ReadonlyArray<readonly [SnippetTarget, string]> = [
-  ["nextjs", "Next.js App Router"],
+  ["nextjs", "Next.js"],
   ["express", "Express"],
   ["cli", "CLI"],
 ];
 
-function SnippetHeader({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
+function CopySnippetButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
   return (
-    <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-3">
-      <div className="flex items-center gap-2">
-        <Code2 className="h-4 w-4 text-emerald-400" />
-        <h2 className="text-sm font-semibold text-zinc-100">5-Line SDK Integration</h2>
-      </div>
-      <button
-        type="button"
-        onClick={onCopy}
-        className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-emerald-500/40 hover:text-emerald-300"
-      >
-        {copied ? (
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
-        ) : (
-          <Copy className="h-3.5 w-3.5" />
-        )}
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onCopy}
+      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5 text-emerald-600" />
+      ) : (
+        <Copy className="h-3.5 w-3.5 text-slate-500" />
+      )}
+      {copied ? "Copied" : "Copy"}
+    </button>
   );
 }
 
-function SnippetTargetBar({
-  target,
-  onSelect,
-}: {
+function SnippetTargetBar(props: {
   target: SnippetTarget;
+  copied: boolean;
   onSelect: (next: SnippetTarget) => void;
+  onCopy: () => void;
 }) {
   return (
-    <div className="flex items-center gap-1 border-b border-zinc-800/80 bg-zinc-950/50 px-3 py-2">
-      {TARGET_TABS.map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onSelect(id)}
-          className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-            target === id ? "bg-zinc-800 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
+    <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2">
+      <div className="flex items-center gap-1">
+        {TARGET_TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => props.onSelect(id)}
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              props.target === id
+                ? "bg-slate-900 text-white"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <CopySnippetButton copied={props.copied} onCopy={props.onCopy} />
     </div>
   );
 }
@@ -84,19 +82,16 @@ function SnippetFooter({
       : effectivePayTo;
 
   return (
-    <div className="border-t border-zinc-800/80 bg-zinc-950/70 px-4 py-3">
-      <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-400">
-        <Terminal className="h-3.5 w-3.5 text-zinc-500" />
-        <span>Install SDK</span>
+    <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-3">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <Terminal className="h-3.5 w-3.5 text-slate-400" />
+        <span>Install Middleware</span>
       </div>
-      <div className="mt-1.5 rounded-md border border-zinc-800 bg-[#09090b] px-3 py-2 font-mono text-[11px] text-emerald-300">
+      <div className="mt-1.5 overflow-x-auto rounded-md border border-slate-200 bg-white px-3 py-2 font-mono text-[11px] text-slate-800">
         pnpm add @tingi402/middleware @x402/stellar @x402/core
       </div>
-      <p className="mt-2 text-[11px] text-zinc-500">
-        Mirrors active Playground config:{" "}
-        <span className="font-mono text-zinc-300">mode=&quot;{mode}&quot;</span> ·{" "}
-        <span className="font-mono text-zinc-300">${priceUsd} USDC</span> ·{" "}
-        <span className="font-mono text-zinc-300">{compactPayTo}</span>
+      <p className="mt-2 font-mono text-[11px] text-slate-500">
+        mode=&quot;{mode}&quot; · ${priceUsd} USDC · {compactPayTo}
       </p>
     </div>
   );
@@ -128,15 +123,19 @@ export function CodeSnippetPanel({
   }, [snippet]);
 
   return (
-    <aside className="flex flex-col overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111114]">
-      <SnippetHeader copied={copied} onCopy={handleCopy} />
-      <SnippetTargetBar target={target} onSelect={setTarget} />
-      <div className="relative flex-1 overflow-x-auto bg-[#0c0c0f] p-4">
-        <pre className="font-mono text-xs leading-relaxed text-zinc-200">
+    <div className="flex flex-col">
+      <SnippetTargetBar
+        target={target}
+        copied={copied}
+        onSelect={setTarget}
+        onCopy={() => void handleCopy()}
+      />
+      <div className="overflow-x-auto bg-slate-50/90 p-4">
+        <pre className="font-mono text-xs leading-relaxed text-slate-800">
           <code>{snippet}</code>
         </pre>
       </div>
       <SnippetFooter mode={mode} priceUsd={priceUsd} payTo={payTo} />
-    </aside>
+    </div>
   );
 }

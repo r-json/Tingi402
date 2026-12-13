@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Probe402Inspector } from "./x402/Probe402Inspector";
-import { ReceiptRequestForm } from "./x402/ReceiptRequestForm";
-import { ReflectorOracleCard } from "./x402/ReflectorOracleCard";
-import { SettlementResultCard } from "./x402/SettlementResultCard";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ModuleWorkspaceLayout } from "./console/ModuleWorkspaceLayout";
+import type { RawProofBundle } from "./console/types";
+import type { GaianRateUi } from "./gaian/types";
+import type { LedgerDeltaEvent } from "./wallet/types";
+import { buildX402ProofBundle } from "./x402/buildX402Proof";
+import { PricingContextStrip } from "./x402/PricingContextStrip";
+import { ReceiptSummaryCard } from "./x402/ReceiptSummaryCard";
 import {
   decodeBase64Json,
   SAMPLE_RECEIPTS,
@@ -12,11 +16,28 @@ import {
   type PaidExecutionState,
   type Probe402State,
   type ReflectorOraclePayload,
+  type X402Stage,
 } from "./x402/types";
+import { X402TimelineCard } from "./x402/X402TimelineCard";
 
 interface InstantX402TabProps {
-  onPaymentSettled: () => void;
+  oracle: ReflectorOraclePayload | null;
+  oracleLoading: boolean;
+  oracleError: string | null;
+  phpRate: GaianRateUi | null;
+  onRefreshOracle: () => void;
+  onPaymentSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void;
+  onProofChange: (proof: RawProofBundle | null) => void;
+  onOpenRawProof: () => void;
+  inspector: ReactNode;
 }
+
+const X402_SETTLED_DELTA: Omit<LedgerDeltaEvent, "id"> = {
+  buyerLabel: "-$0.01",
+  buyerTone: "amber",
+  sellerLabel: "+$0.01",
+  sellerTone: "emerald",
+};
 
 async function fetchUnpaidProbe(receiptText: string): Promise<Probe402State> {
   const res = await fetch("/api/demo/receipt-ocr", {
@@ -40,101 +61,165 @@ async function fetchPaidSettlement(receiptText: string): Promise<PaidExecutionSt
   return data;
 }
 
-function useReflectorOracle() {
-  const [oracle, setOracle] = useState<ReflectorOraclePayload | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/oracle/xlm-usd?usd=0.01", { cache: "no-store" });
-      const data = (await res.json()) as ReflectorOraclePayload;
-      if (!res.ok || !data.ok) throw new Error(data.message || `Oracle HTTP ${res.status}`);
-      setOracle(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  return { oracle, loading, error, refresh };
+function toProbeFromChallenge(data: PaidExecutionState): Probe402State | null {
+  if (!data.challenge402) return null;
+  return {
+    status: data.challenge402.status,
+    rawHeader: data.challenge402.rawPaymentRequiredHeader,
+    decodedHeader: data.challenge402.decodedPaymentRequired as DecodedPaymentRequired,
+    body: null,
+  };
 }
 
-function useX402Actions(receiptText: string, onPaymentSettled: () => void) {
-  const [probing, setProbing] = useState(false);
-  const [paying, setPaying] = useState(false);
+function useX402State(onProofChange: (proof: RawProofBundle | null) => void) {
+  const [stage, setStage] = useState<X402Stage>("idle");
   const [probeResult, setProbeResult] = useState<Probe402State | null>(null);
   const [paidResult, setPaidResult] = useState<PaidExecutionState | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleProbe = useCallback(async () => {
-    setProbing(true);
-    setActionError(null);
-    try {
-      setProbeResult(await fetchUnpaidProbe(receiptText));
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setProbing(false);
-    }
-  }, [receiptText]);
+  useEffect(() => {
+    onProofChange(buildX402ProofBundle(probeResult, paidResult));
+  }, [onProofChange, paidResult, probeResult]);
 
-  const handlePayAndRun = useCallback(async () => {
-    setPaying(true);
-    setActionError(null);
-    try {
-      const data = await fetchPaidSettlement(receiptText);
-      setPaidResult(data);
-      if (data.challenge402) {
-        setProbeResult({
-          status: data.challenge402.status,
-          rawHeader: data.challenge402.rawPaymentRequiredHeader,
-          decodedHeader: data.challenge402.decodedPaymentRequired as DecodedPaymentRequired,
-          body: null,
-        });
-      }
-      onPaymentSettled();
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setPaying(false);
-    }
-  }, [onPaymentSettled, receiptText]);
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
 
-  return { probing, paying, probeResult, paidResult, actionError, handleProbe, handlePayAndRun };
+  return {
+    stage,
+    setStage,
+    probeResult,
+    setProbeResult,
+    paidResult,
+    setPaidResult,
+    actionError,
+    setActionError,
+    timerRef,
+    clearTimer,
+  };
 }
 
-export function InstantX402Tab({ onPaymentSettled }: InstantX402TabProps) {
+function useX402Runner(state: ReturnType<typeof useX402State>) {
+  return useCallback(
+    async (fn: () => Promise<void>) => {
+      state.setActionError(null);
+      try {
+        await fn();
+      } catch (err) {
+        state.clearTimer();
+        state.setActionError(err instanceof Error ? err.message : String(err));
+        state.setStage("error");
+      }
+    },
+    [state]
+  );
+}
+
+function useX402Settle(
+  receiptText: string,
+  state: ReturnType<typeof useX402State>,
+  onPaymentSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void
+) {
+  return useCallback(async () => {
+    state.setStage("signing");
+    state.timerRef.current = setTimeout(() => state.setStage("settling"), 1500);
+    const data = await fetchPaidSettlement(receiptText);
+    state.clearTimer();
+    state.setPaidResult(data);
+    const derivedProbe = toProbeFromChallenge(data);
+    if (derivedProbe) state.setProbeResult(derivedProbe);
+    state.setStage("settled");
+    onPaymentSettled(X402_SETTLED_DELTA);
+  }, [onPaymentSettled, receiptText, state]);
+}
+
+function useX402Actions(
+  receiptText: string,
+  state: ReturnType<typeof useX402State>,
+  onPaymentSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void
+) {
+  const runTask = useX402Runner(state);
+  const executeSettle = useX402Settle(receiptText, state, onPaymentSettled);
+
+  const probeStep = useCallback(async () => {
+    state.setPaidResult(null);
+    state.setStage("probing");
+    state.setProbeResult(await fetchUnpaidProbe(receiptText));
+  }, [receiptText, state]);
+
+  const runProbeOnly = useCallback(
+    () =>
+      runTask(async () => {
+        await probeStep();
+        state.setStage("probed");
+      }),
+    [probeStep, runTask, state]
+  );
+  const runPayOnly = useCallback(() => runTask(executeSettle), [executeSettle, runTask]);
+  const runFullPayment = useCallback(
+    () =>
+      runTask(async () => {
+        await probeStep();
+        await executeSettle();
+      }),
+    [executeSettle, probeStep, runTask]
+  );
+
+  return { runProbeOnly, runPayOnly, runFullPayment };
+}
+
+function RunPaymentButton({ busy, onClick }: { busy: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+    >
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+      {busy ? "Settling on Stellar..." : "Run Live $0.01 Payment"}
+    </button>
+  );
+}
+
+export function InstantX402Tab(props: InstantX402TabProps) {
   const [receiptText, setReceiptText] = useState<string>(SAMPLE_RECEIPTS[0].text);
-  const oracleState = useReflectorOracle();
-  const actions = useX402Actions(receiptText, onPaymentSettled);
+  const [stepMode, setStepMode] = useState(false);
+  const state = useX402State(props.onProofChange);
+  const actions = useX402Actions(receiptText, state, props.onPaymentSettled);
+  const busy = state.stage === "probing" || state.stage === "signing" || state.stage === "settling";
 
   return (
-    <div className="space-y-5">
-      <ReflectorOracleCard
-        oracle={oracleState.oracle}
-        loading={oracleState.loading}
-        error={oracleState.error}
-        onRefresh={oracleState.refresh}
+    <ModuleWorkspaceLayout
+      title="Pay-Per-Call (x402)"
+      description="Inspired by Philippine tingi micro-retail, charge $0.01 USDC per API call on Stellar with zero buyer gas—no Stripe or credit cards required."
+      inspector={props.inspector}
+      primaryAction={<RunPaymentButton busy={busy} onClick={() => void actions.runFullPayment()} />}
+    >
+      <PricingContextStrip
+        oracle={props.oracle}
+        phpRate={props.phpRate}
+        loading={props.oracleLoading}
+        error={props.oracleError}
+        onRefresh={props.onRefreshOracle}
       />
-      <ReceiptRequestForm
+      <X402TimelineCard
         receiptText={receiptText}
         onChangeReceipt={setReceiptText}
-        probing={actions.probing}
-        paying={actions.paying}
-        actionError={actions.actionError}
-        onProbe={actions.handleProbe}
-        onPayAndRun={actions.handlePayAndRun}
+        stage={state.stage}
+        stepMode={stepMode}
+        onToggleStepMode={() => setStepMode((v) => !v)}
+        busy={busy}
+        probeResult={state.probeResult}
+        paidResult={state.paidResult}
+        actionError={state.actionError}
+        onProbe={() => void actions.runProbeOnly()}
+        onPayOnly={() => void actions.runPayOnly()}
       />
-      {actions.probeResult && <Probe402Inspector probeResult={actions.probeResult} />}
-      {actions.paidResult && <SettlementResultCard paidResult={actions.paidResult} />}
-    </div>
+      {state.paidResult && (
+        <ReceiptSummaryCard paidResult={state.paidResult} onOpenRawProof={props.onOpenRawProof} />
+      )}
+    </ModuleWorkspaceLayout>
   );
 }
