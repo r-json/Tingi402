@@ -73,12 +73,12 @@ function BatchNameRow({
 
 export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="rounded-xl border border-slate-900/[0.08] bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Select Execution Scenario
         </span>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
+        <span className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-slate-600">
           POST /api/demo/async-job · $1.00 USDC · 15s SLA
         </span>
       </div>

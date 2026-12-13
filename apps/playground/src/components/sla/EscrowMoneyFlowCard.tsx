@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ExternalLink, Lock, RotateCcw, ShieldCheck, Terminal } from "lucide-react";
+import { ExternalLink, Lock, ShieldCheck, Terminal } from "lucide-react";
 import type { SlaDemoOutcome, SlaEscrowDemoResponse } from "./types";
 
 interface EscrowMoneyFlowCardProps {
@@ -10,7 +10,14 @@ interface EscrowMoneyFlowCardProps {
   onOpenRawProof: () => void;
 }
 
+const RAIL_TONES = {
+  cobalt: { pill: "border-blue-200 bg-[#EFF6FF] text-[#1D4ED8]", stroke: "#2563EB" },
+  emerald: { pill: "border-emerald-200 bg-[#ECFDF5] text-[#059669]", stroke: "#059669" },
+  rose: { pill: "border-rose-200 bg-[#FFF1F2] text-[#E11D48]", stroke: "#E11D48" },
+} as const;
+
 function FlowNodeBox(props: {
+  step: string;
   title: string;
   subtitle: string;
   badge: string;
@@ -18,11 +25,14 @@ function FlowNodeBox(props: {
   badgeCls: string;
 }) {
   return (
-    <div className={`rounded-lg border p-3.5 ${props.cardCls}`}>
-      <div className="text-xs font-semibold text-slate-900">{props.title}</div>
-      <div className="mt-0.5 text-[11px] text-slate-500">{props.subtitle}</div>
+    <div className={`min-w-0 rounded-xl border p-3.5 ${props.cardCls}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs font-semibold text-slate-950">{props.title}</span>
+        <span className="shrink-0 font-mono text-[10px] text-slate-400">{props.step}</span>
+      </div>
+      <div className="mt-0.5 truncate text-[11px] text-slate-500">{props.subtitle}</div>
       <div
-        className={`mt-2 inline-flex rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${props.badgeCls}`}
+        className={`mt-2.5 inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${props.badgeCls}`}
       >
         {props.badge}
       </div>
@@ -30,19 +40,44 @@ function FlowNodeBox(props: {
   );
 }
 
-function FlowArrowConnector({
-  label,
-  tone,
-}: {
-  label: string;
-  tone: "slate" | "emerald" | "rose";
-}) {
-  const textCls =
-    tone === "emerald" ? "text-emerald-700" : tone === "rose" ? "text-rose-700" : "text-slate-500";
+function FlowArrowSvg({ stroke, running }: { stroke: string; running: boolean }) {
   return (
-    <div className={`flex flex-row items-center justify-center gap-1 sm:flex-col ${textCls}`}>
-      <span className="whitespace-nowrap font-mono text-[10px] font-semibold">{label}</span>
-      {tone === "rose" ? <RotateCcw className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+    <svg
+      viewBox="0 0 180 18"
+      preserveAspectRatio="none"
+      className="mt-1 h-[18px] w-full"
+      fill="none"
+      aria-hidden
+    >
+      <path
+        d="M4 16V8H172"
+        stroke={stroke}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={running ? "animate-flow-dash" : ""}
+      />
+      <path
+        d="M167 4L174 8L167 12"
+        stroke={stroke}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FlowRailSpan(props: { label: string; tone: keyof typeof RAIL_TONES; running: boolean }) {
+  const styles = RAIL_TONES[props.tone];
+  return (
+    <div className="relative flex flex-col items-center">
+      <span
+        className={`relative z-10 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${styles.pill}`}
+      >
+        {props.label}
+      </span>
+      <FlowArrowSvg stroke={styles.stroke} running={props.running} />
     </div>
   );
 }
@@ -60,7 +95,7 @@ function SettledProofLinks({
         href={escrowViewerUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline"
+        className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
       >
         Trustless Work Viewer
         <ExternalLink className="h-3.5 w-3.5" />
@@ -68,7 +103,7 @@ function SettledProofLinks({
       <button
         type="button"
         onClick={onOpenRawProof}
-        className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900"
+        className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-950"
       >
         <Terminal className="h-3.5 w-3.5" />
         Raw Proof
@@ -86,8 +121,8 @@ function SettledProofStrip({
 }) {
   const breached = result.apiResult.disputeEligible;
   const pillCls = breached
-    ? "border-rose-200 bg-rose-50 text-rose-700"
-    : "border-emerald-200 bg-emerald-50 text-emerald-700";
+    ? "border-rose-200 bg-[#FFF1F2] text-[#E11D48]"
+    : "border-emerald-200 bg-[#ECFDF5] text-[#059669]";
   const pillText = breached
     ? `HTTP ${result.apiResult.httpStatus} · SLA Breached`
     : `HTTP 200 · ${result.apiResult.elapsedMs}ms`;
@@ -96,7 +131,7 @@ function SettledProofStrip({
     <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5 text-xs">
       <div className="flex min-w-0 items-center gap-2">
         <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${pillCls}`}
+          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${pillCls}`}
         >
           <ShieldCheck className="h-3.5 w-3.5" />
           {pillText}
@@ -119,15 +154,15 @@ function resolveFlowStatus(running: boolean, settled: boolean, isHealthy: boolea
   if (running) {
     return {
       label: "Locked in Soroban Escrow",
-      cls: "border-amber-200 bg-amber-50 text-amber-800",
+      cls: "border-amber-200 bg-[#FFFBEB] text-[#D97706]",
     };
   }
   if (!settled) {
     return { label: "Preview Path", cls: "border-slate-200 bg-slate-50 text-slate-600" };
   }
   return isHealthy
-    ? { label: "Released to Provider", cls: "border-emerald-200 bg-emerald-50 text-emerald-700" }
-    : { label: "Dispute Refunded to Buyer", cls: "border-rose-200 bg-rose-50 text-rose-700" };
+    ? { label: "Released to Provider", cls: "border-emerald-200 bg-[#ECFDF5] text-[#059669]" }
+    : { label: "Dispute Refunded", cls: "border-rose-200 bg-[#FFF1F2] text-[#E11D48]" };
 }
 
 function buildOutcomeNodeConfig(isHealthy: boolean) {
@@ -138,19 +173,54 @@ function buildOutcomeNodeConfig(isHealthy: boolean) {
       title: "API Provider",
       subtitle: "Verified SHA-256",
       badge: "+$1.00 USDC",
-      cardCls: "border-emerald-200 bg-emerald-50/70",
-      badgeCls: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      cardCls: "border-emerald-200/90 bg-[#ECFDF5]/70",
+      badgeCls: "border-emerald-200 bg-white text-[#059669]",
     };
   }
   return {
     arrowLabel: "500 Dispute Refund",
     arrowTone: "rose" as const,
-    title: "Refunded to Buyer",
-    subtitle: "Auto Arbiter Resolution",
+    title: "Buyer Refunded",
+    subtitle: "Arbiter Auto-Resolve",
     badge: "+$1.00 Returned",
-    cardCls: "border-rose-200 bg-rose-50/70",
-    badgeCls: "border-rose-200 bg-rose-50 text-rose-700",
+    cardCls: "border-rose-200/90 bg-[#FFF1F2]/70",
+    badgeCls: "border-rose-200 bg-white text-[#E11D48]",
   };
+}
+
+function FlowNodesRow(props: {
+  buyerBadge: string;
+  escrowBadge: string;
+  dest: ReturnType<typeof buildOutcomeNodeConfig>;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <FlowNodeBox
+        step="01"
+        title="Buyer Account"
+        subtitle="API Caller"
+        badge={props.buyerBadge}
+        cardCls="border-slate-200 bg-[#F5F7FA]"
+        badgeCls="border-slate-200 bg-white text-slate-800"
+      />
+      <FlowNodeBox
+        step="02"
+        title="Trustless Work"
+        subtitle="Soroban Escrow"
+        badge={props.escrowBadge}
+        cardCls="border-amber-200/90 bg-[#FFFBEB]/70"
+        badgeCls="border-amber-200 bg-white text-[#D97706]"
+      />
+      <FlowNodeBox
+        step="03"
+        title={props.dest.title}
+        subtitle={props.dest.subtitle}
+        badge={props.dest.badge}
+        cardCls={props.dest.cardCls}
+        badgeCls={props.dest.badgeCls}
+      />
+    </div>
+  );
 }
 
 function FlowDiagramGrid({
@@ -162,35 +232,17 @@ function FlowDiagramGrid({
   settled: boolean;
   isHealthy: boolean;
 }) {
-  const buyerBadge = settled && !isHealthy ? "+$1.00 Refunded" : "$1.00 USDC Deposit";
-  const escrowBadge = running ? "Locked ($1.00)" : settled ? "Finalized ($1.00)" : "$1.00 USDC";
+  const buyerBadge = settled && !isHealthy ? "+$1.00 Refunded" : "$1.00 Deposit";
+  const escrowBadge = running ? "$1.00 Locked" : settled ? "$1.00 Finalized" : "$1.00 Escrow";
   const dest = buildOutcomeNodeConfig(isHealthy);
 
   return (
-    <div className="mt-4 grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1.15fr_auto_1fr]">
-      <FlowNodeBox
-        title="Buyer Account"
-        subtitle="API Caller"
-        badge={buyerBadge}
-        cardCls="border-slate-200 bg-slate-50/70"
-        badgeCls="border-slate-200 bg-white text-slate-700"
-      />
-      <FlowArrowConnector label="Lock $1.00" tone="slate" />
-      <FlowNodeBox
-        title="Trustless Work Escrow"
-        subtitle="Soroban Smart Contract"
-        badge={escrowBadge}
-        cardCls="border-amber-200 bg-amber-50/50"
-        badgeCls="border-amber-200 bg-amber-50 text-amber-800"
-      />
-      <FlowArrowConnector label={dest.arrowLabel} tone={dest.arrowTone} />
-      <FlowNodeBox
-        title={dest.title}
-        subtitle={dest.subtitle}
-        badge={dest.badge}
-        cardCls={dest.cardCls}
-        badgeCls={dest.badgeCls}
-      />
+    <div className="mt-4">
+      <div className="mb-1 hidden grid-cols-2 gap-6 px-[15%] sm:grid">
+        <FlowRailSpan label="Lock $1.00" tone="cobalt" running={running} />
+        <FlowRailSpan label={dest.arrowLabel} tone={dest.arrowTone} running={running} />
+      </div>
+      <FlowNodesRow buyerBadge={buyerBadge} escrowBadge={escrowBadge} dest={dest} />
     </div>
   );
 }
@@ -202,13 +254,15 @@ export function EscrowMoneyFlowCard(props: EscrowMoneyFlowCardProps) {
   const status = resolveFlowStatus(props.running, settled, isHealthy);
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <div className="flex items-center justify-between gap-2">
+    <section className="rounded-xl border border-slate-900/[0.08] bg-white p-5 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <Lock className="h-4 w-4 text-slate-400" />
+          <Lock className="h-4 w-4 text-[#2563EB]" />
           Escrow Money Movement
         </span>
-        <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${status.cls}`}>
+        <span
+          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${status.cls}`}
+        >
           {status.label}
         </span>
       </div>

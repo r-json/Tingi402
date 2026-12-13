@@ -1,6 +1,8 @@
 "use client";
 
-import { RefreshCw, Wallet } from "lucide-react";
+import { ArrowLeft, RefreshCw, Wallet } from "lucide-react";
+import Link from "next/link";
+import { TingiLogo } from "../brand/TingiLogo";
 import type { CavosBridgeState, LedgerDeltaEvent, WalletStatusResponse } from "../wallet/types";
 
 interface TopUtilityBarProps {
@@ -22,28 +24,29 @@ function formatUsdc(raw: string | null | undefined): string {
 }
 
 function deltaToneClass(tone?: "emerald" | "amber" | "slate"): string {
-  if (tone === "emerald") return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  if (tone === "amber") return "border-amber-200 bg-amber-50 text-amber-800";
-  return "border-slate-200 bg-slate-100 text-slate-700";
+  if (tone === "emerald") return "border-emerald-200 bg-[#ECFDF5] text-[#059669]";
+  if (tone === "amber") return "border-amber-200 bg-[#FFFBEB] text-[#D97706]";
+  return "border-rose-200 bg-[#FFF1F2] text-[#E11D48]";
 }
 
 function BrandSection() {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-900 font-mono text-xs font-semibold text-white">
-        402
-      </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold tracking-tight text-slate-900">Tingi402</span>
-          <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-slate-600">
-            TESTNET SANDBOX
-          </span>
-        </div>
-        <p className="hidden truncate text-[11px] text-slate-500 xl:block">
-          Pay-per-call API billing &amp; SLA escrow on Stellar
-        </p>
-      </div>
+      <Link href="/" className="shrink-0 focus:outline-none">
+        <TingiLogo compact />
+      </Link>
+      <span className="hidden h-4 w-px bg-slate-200 sm:block" />
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-900/[0.08] bg-[#F5F7FA] px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>Overview</span>
+      </Link>
+      <span className="hidden whitespace-nowrap rounded-full border border-blue-200/80 bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#1D4ED8] xl:inline-flex xl:items-center xl:gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        TESTNET SANDBOX
+      </span>
     </div>
   );
 }
@@ -57,14 +60,14 @@ function LedgerBalanceItem(props: {
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-slate-500">{props.label}</span>
-      <span className="font-mono font-semibold tabular-nums text-slate-900">
+      <span className="text-[11px] font-medium text-slate-500">{props.label}</span>
+      <span className="whitespace-nowrap font-mono text-xs font-semibold tabular-nums text-slate-950">
         {formatUsdc(props.balance)} USDC
       </span>
       {props.deltaLabel && (
         <span
           key={props.deltaKey}
-          className={`animate-ledger-delta rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${deltaToneClass(props.deltaTone)}`}
+          className={`animate-ledger-delta whitespace-nowrap rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${deltaToneClass(props.deltaTone)}`}
         >
           {props.deltaLabel}
         </span>
@@ -74,13 +77,10 @@ function LedgerBalanceItem(props: {
 }
 
 function extractLedgerSummary(status: WalletStatusResponse | null, delta: LedgerDeltaEvent | null) {
-  const buyerUsdc = status ? status.buyer?.usdcBalance : null;
-  const sellerUsdc = status ? status.seller?.usdcBalance : null;
-  const deltaId = delta ? delta.id : 0;
   return {
-    buyerUsdc,
-    sellerUsdc,
-    deltaId,
+    buyerUsdc: status ? status.buyer?.usdcBalance : null,
+    sellerUsdc: status ? status.seller?.usdcBalance : null,
+    deltaId: delta ? delta.id : 0,
     buyerLabel: delta ? delta.buyerLabel : undefined,
     buyerTone: delta ? delta.buyerTone : undefined,
     sellerLabel: delta ? delta.sellerLabel : undefined,
@@ -96,7 +96,7 @@ function LiveLedgerStrip(props: {
 }) {
   const s = extractLedgerSummary(props.status, props.delta);
   return (
-    <div className="hidden items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs md:flex">
+    <div className="hidden items-center gap-3 rounded-full border border-slate-900/[0.08] bg-[#F5F7FA] px-3.5 py-1.5 shadow-2xs md:flex">
       <LedgerBalanceItem
         label="Buyer"
         balance={s.buyerUsdc}
@@ -104,7 +104,7 @@ function LiveLedgerStrip(props: {
         deltaLabel={s.buyerLabel}
         deltaTone={s.buyerTone}
       />
-      <span className="h-3.5 w-px bg-slate-200" />
+      <span className="h-3.5 w-px bg-slate-300/80" />
       <LedgerBalanceItem
         label="Seller"
         balance={s.sellerUsdc}
@@ -117,7 +117,7 @@ function LiveLedgerStrip(props: {
         onClick={props.onRefresh}
         disabled={props.loading}
         title="Refresh Testnet balances"
-        className="ml-0.5 rounded-full p-0.5 text-slate-400 transition hover:text-slate-700 disabled:opacity-50"
+        className="ml-0.5 rounded-full p-0.5 text-slate-400 transition hover:bg-white hover:text-slate-800 disabled:opacity-50"
       >
         <RefreshCw className={`h-3.5 w-3.5 ${props.loading ? "animate-spin" : ""}`} />
       </button>
@@ -140,10 +140,10 @@ function UtilityActions({
       <button
         type="button"
         onClick={onConnectCavos}
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
           cavosConnected
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+            ? "border-emerald-200 bg-[#ECFDF5] text-[#059669] hover:bg-emerald-100"
+            : "border-slate-900/[0.09] bg-white text-slate-800 shadow-2xs hover:border-slate-300 hover:bg-slate-50"
         }`}
       >
         {cavosConnected && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
@@ -152,9 +152,9 @@ function UtilityActions({
       <button
         type="button"
         onClick={onOpenWalletDetails}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-900/[0.09] bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
       >
-        <Wallet className="h-4 w-4 text-slate-500" />
+        <Wallet className="h-4 w-4 text-[#2563EB]" />
         <span className="hidden sm:inline">Wallet Details</span>
       </button>
     </div>
@@ -163,7 +163,7 @@ function UtilityActions({
 
 export function TopUtilityBar(props: TopUtilityBarProps) {
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-30 h-14 border-b border-slate-900/[0.08] bg-white/90 backdrop-blur-md">
       <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6">
         <BrandSection />
         <div className="flex items-center gap-3">
