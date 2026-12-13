@@ -1,7 +1,5 @@
 export type ConsoleModuleId = "x402" | "sla-escrow" | "cashout";
 
-export type InspectorTab = "sdk" | "proof";
-
 export interface RawProofSection {
   id: string;
   title: string;
@@ -15,36 +13,36 @@ export interface RawProofBundle {
   sections: RawProofSection[];
 }
 
-export interface NetworkHealthState {
-  stellarOk: boolean;
-  reflectorOk: boolean;
-  gaianOk: boolean;
-}
+export type CompletedStepsMap = Record<ConsoleModuleId, boolean>;
 
-export interface WorkflowNavMeta {
+export interface StoryStepMeta {
   id: ConsoleModuleId;
-  title: string;
-  subtitle: string;
+  stepNumber: 1 | 2 | 3;
+  shortTitle: string;
+  tagline: string;
   priceUsd: string;
 }
 
-export const WORKFLOW_NAV_ITEMS: readonly WorkflowNavMeta[] = [
+export const STORY_STEPS: readonly StoryStepMeta[] = [
   {
     id: "x402",
-    title: "Pay-Per-Call (x402)",
-    subtitle: "$0.01 instant API settlement",
+    stepNumber: 1,
+    shortTitle: "Step 1: Earn $0.01 / Call",
+    tagline: "Lock your API behind a 1-cent paywall",
     priceUsd: "0.01",
   },
   {
     id: "sla-escrow",
-    title: "SLA Escrow",
-    subtitle: "$1.00 crash-proof async jobs",
+    stepNumber: 2,
+    shortTitle: "Step 2: Protect $1.00 Job",
+    tagline: "Pay on success or auto-refund on crash",
     priceUsd: "1.00",
   },
   {
     id: "cashout",
-    title: "QRPh Cash-Out",
-    subtitle: "Local fiat & signing firewall",
+    stepNumber: 3,
+    shortTitle: "Step 3: Cash Out to PHP",
+    tagline: "GCash / QRPh payout with hack check",
     priceUsd: "5.00",
   },
 ] as const;

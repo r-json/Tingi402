@@ -121,7 +121,7 @@ export const SAMPLE_RECEIPTS = [
   },
   {
     id: "mercury",
-    label: "Mercury Drug Makati",
+    label: "Mercury Drug",
     text: [
       "MERCURY DRUG CORPORATION",
       "Ayala Avenue Makati Branch",
@@ -134,7 +134,7 @@ export const SAMPLE_RECEIPTS = [
   },
   {
     id: "7eleven",
-    label: "7-Eleven Ortigas",
+    label: "7-Eleven",
     text: [
       "PHILIPPINE SEVEN CORPORATION",
       "Emerald Ave Ortigas Branch",
