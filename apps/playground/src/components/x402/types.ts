@@ -1,3 +1,8 @@
+export type X402Stage =
+  "idle" | "probing" | "probed" | "signing" | "settling" | "settled" | "error";
+
+export type StepVisualState = "idle" | "active" | "done" | "error";
+
 export interface ReflectorOraclePayload {
   ok: boolean;
   source: string;

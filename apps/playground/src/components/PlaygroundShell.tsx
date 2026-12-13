@@ -1,197 +1,209 @@
 "use client";
 
-import { ArrowUpRight, Coins, QrCode, ShieldCheck, Zap } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { CodeSnippetPanel, type SnippetMode } from "./CodeSnippetPanel";
+import { useCallback, useState, type ReactNode } from "react";
+import { DeveloperInspector } from "./console/DeveloperInspector";
+import { LeftNavRail } from "./console/LeftNavRail";
+import { TopUtilityBar } from "./console/TopUtilityBar";
+import {
+  WORKFLOW_NAV_ITEMS,
+  type ConsoleModuleId,
+  type InspectorTab,
+  type RawProofBundle,
+} from "./console/types";
+import {
+  useExternalWalletModel,
+  useGaianLiveRate,
+  useReflectorPricing,
+  useWalletLedger,
+} from "./console/useConsoleData";
 import { GaianCashoutTab } from "./GaianCashoutTab";
 import { InstantX402Tab } from "./InstantX402Tab";
 import { SlaEscrowTab } from "./SlaEscrowTab";
-import { WalletBar, type WalletStatusResponse } from "./WalletBar";
+import type { LedgerDeltaEvent } from "./wallet/types";
+import { WalletDetailsDrawer } from "./wallet/WalletDetailsDrawer";
 
-type ActiveTab = "x402" | "sla-escrow" | "cashout";
-
-const TABS = [
-  {
-    id: "x402" as const,
-    label: "Instant x402",
-    badge: "$0.01",
-    priceUsd: "0.01",
-    icon: Zap,
-    live: true,
-  },
-  {
-    id: "sla-escrow" as const,
-    label: "SLA Escrow",
-    badge: "$1.00",
-    priceUsd: "1.00",
-    icon: ShieldCheck,
-    live: true,
-  },
-  {
-    id: "cashout" as const,
-    label: "QR Cash-Out",
-    badge: "PH QRPh",
-    priceUsd: "5.00",
-    icon: QrCode,
-    live: true,
-  },
-];
-
-const ECOSYSTEM_TOOLS = [
-  "@x402/stellar",
-  "OpenZeppelin Facilitator",
-  "Reflector SEP-40",
-  "Trustless Work Escrow",
-  "Cavos Wallet",
-  "Gaian v2 (chainId 148)",
-];
-
-function PlaygroundHeader() {
-  return (
-    <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 font-mono text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20">
-            402
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-white">Tingi402</h1>
-              <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-                STELLAR TESTNET
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400">
-              5-line API micropayments, SLA escrow &amp; local QR cash-out on Stellar
-            </p>
-          </div>
-        </div>
-        <a
-          href="https://github.com/r-json/Tingi402"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
-        >
-          GitHub
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
-      </div>
-    </header>
-  );
+function useProofRegistry() {
+  const [proofs, setProofs] = useState<Record<ConsoleModuleId, RawProofBundle | null>>({
+    x402: null,
+    "sla-escrow": null,
+    cashout: null,
+  });
+  const setX402Proof = useCallback((p: RawProofBundle | null) => {
+    setProofs((prev) => ({ ...prev, x402: p }));
+  }, []);
+  const setSlaProof = useCallback((p: RawProofBundle | null) => {
+    setProofs((prev) => ({ ...prev, "sla-escrow": p }));
+  }, []);
+  const setCashoutProof = useCallback((p: RawProofBundle | null) => {
+    setProofs((prev) => ({ ...prev, cashout: p }));
+  }, []);
+  return { proofs, setX402Proof, setSlaProof, setCashoutProof };
 }
 
-function PlaygroundTabSwitcher({
-  activeTab,
-  onSelect,
-}: {
-  activeTab: ActiveTab;
-  onSelect: (tab: ActiveTab) => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-zinc-800/80 pb-3">
-      {TABS.map((tab) => {
-        const Icon = tab.icon;
-        const isActive = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => onSelect(tab.id)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition ${
-              isActive
-                ? "border-emerald-500/50 bg-emerald-500/15 text-white shadow-sm"
-                : "border-zinc-800 bg-[#111114] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-            }`}
-          >
-            <Icon className={`h-3.5 w-3.5 ${isActive ? "text-emerald-400" : "text-zinc-500"}`} />
-            <span>{tab.label}</span>
-            <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                isActive ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-500"
-              }`}
-            >
-              {tab.badge}
-            </span>
-            {tab.live && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+function useConsoleUiState() {
+  const [activeModule, setActiveModule] = useState<ConsoleModuleId>("x402");
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("sdk");
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-function EcosystemStackCard() {
-  return (
-    <div className="mt-4 rounded-xl border border-zinc-800/80 bg-[#111114] p-4">
-      <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
-        <Coins className="h-3.5 w-3.5 text-emerald-400" />
-        Audited Stellar Ecosystem Stack (Zero Custom Rust)
-      </div>
-      <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[10px]">
-        {ECOSYSTEM_TOOLS.map((tool) => (
-          <span
-            key={tool}
-            className="rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-zinc-300"
-          >
-            {tool}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function useWalletStatus() {
-  const [status, setStatus] = useState<WalletStatusResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/wallet/status", { cache: "no-store" });
-      if (res.ok) setStatus((await res.json()) as WalletStatusResponse);
-    } finally {
-      setLoading(false);
-    }
+  const openRawProof = useCallback(() => {
+    setInspectorCollapsed(false);
+    setInspectorTab("proof");
   }, []);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  return {
+    activeModule,
+    setActiveModule,
+    inspectorTab,
+    setInspectorTab,
+    inspectorCollapsed,
+    toggleInspector: () => setInspectorCollapsed((v) => !v),
+    drawerOpen,
+    setDrawerOpen,
+    openRawProof,
+  };
+}
 
-  return { status, loading, refresh };
+function useConsoleShellModel() {
+  const ui = useConsoleUiState();
+  const ledger = useWalletLedger();
+  const oracle = useReflectorPricing();
+  const gaian = useGaianLiveRate();
+  const extWallet = useExternalWalletModel(ledger.refresh);
+  const proofReg = useProofRegistry();
+
+  const onLedgerSettled = useCallback(
+    (delta: Omit<LedgerDeltaEvent, "id">) => {
+      ledger.triggerDelta(delta);
+      void ledger.refresh();
+    },
+    [ledger]
+  );
+
+  const onConnectCavos = useCallback(() => {
+    if (extWallet.cavos.enabled && !extWallet.cavos.isAuthenticated) {
+      extWallet.cavos.openModal();
+      return;
+    }
+    extWallet.setMode("cavos");
+    ui.setDrawerOpen(true);
+  }, [extWallet, ui]);
+
+  return { ui, ledger, oracle, gaian, extWallet, proofReg, onLedgerSettled, onConnectCavos };
+}
+
+type ShellModel = ReturnType<typeof useConsoleShellModel>;
+
+function X402ModuleSlot({ m, inspector }: { m: ShellModel; inspector: ReactNode }) {
+  return (
+    <div className={m.ui.activeModule === "x402" ? "block" : "hidden"}>
+      <InstantX402Tab
+        oracle={m.oracle.oracle}
+        oracleLoading={m.oracle.loading}
+        oracleError={m.oracle.error}
+        phpRate={m.gaian.liveRate}
+        onRefreshOracle={() => void m.oracle.refresh()}
+        onPaymentSettled={m.onLedgerSettled}
+        onProofChange={m.proofReg.setX402Proof}
+        onOpenRawProof={m.ui.openRawProof}
+        inspector={inspector}
+      />
+    </div>
+  );
+}
+
+function WorkspaceModules({ m, inspector }: { m: ShellModel; inspector: ReactNode }) {
+  return (
+    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1160px]">
+        <X402ModuleSlot m={m} inspector={inspector} />
+        <div className={m.ui.activeModule === "sla-escrow" ? "block" : "hidden"}>
+          <SlaEscrowTab
+            onEscrowSettled={m.onLedgerSettled}
+            onProofChange={m.proofReg.setSlaProof}
+            onOpenRawProof={m.ui.openRawProof}
+            inspector={inspector}
+          />
+        </div>
+        <div className={m.ui.activeModule === "cashout" ? "block" : "hidden"}>
+          <GaianCashoutTab
+            liveRate={m.gaian.liveRate}
+            loadingRate={m.gaian.loadingRate}
+            onRateUpdate={m.gaian.setLiveRate}
+            onProofChange={m.proofReg.setCashoutProof}
+            onOpenRawProof={m.ui.openRawProof}
+            inspector={inspector}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function ConsoleInspectorSlot({ m }: { m: ShellModel }) {
+  const activeMeta =
+    WORKFLOW_NAV_ITEMS.find((t) => t.id === m.ui.activeModule) ?? WORKFLOW_NAV_ITEMS[0]!;
+  return (
+    <DeveloperInspector
+      mode={m.ui.activeModule}
+      priceUsd={activeMeta.priceUsd}
+      payTo={m.ledger.status?.seller?.address ?? ""}
+      network={m.ledger.status?.network ?? "stellar:testnet"}
+      activeTab={m.ui.inspectorTab}
+      onSelectTab={m.ui.setInspectorTab}
+      collapsed={m.ui.inspectorCollapsed}
+      onToggleCollapse={m.ui.toggleInspector}
+      proof={m.proofReg.proofs[m.ui.activeModule]}
+    />
+  );
+}
+
+function ConsoleDrawerSlot({ m }: { m: ShellModel }) {
+  return (
+    <WalletDetailsDrawer
+      open={m.ui.drawerOpen}
+      onClose={() => m.ui.setDrawerOpen(false)}
+      status={m.ledger.status}
+      loading={m.ledger.loading}
+      mode={m.extWallet.mode}
+      onSelectMode={m.extWallet.setMode}
+      cavos={m.extWallet.cavos}
+      freighter={m.extWallet.freighter}
+      externalAccount={m.extWallet.externalAccount}
+      onRefreshAll={m.extWallet.refreshAll}
+      {...m.extWallet.actions}
+    />
+  );
 }
 
 export function PlaygroundShell() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("x402");
-  const wallet = useWalletStatus();
-  const activeMeta = TABS.find((t) => t.id === activeTab) ?? TABS[0]!;
-  const snippetMode: SnippetMode = activeTab;
+  const m = useConsoleShellModel();
+  const health = {
+    stellarOk: Boolean(m.ledger.status?.ok),
+    reflectorOk: Boolean(m.oracle.oracle?.ok),
+    gaianOk: Boolean(m.gaian.liveRate),
+  };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
-      <PlaygroundHeader />
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
-        <WalletBar status={wallet.status} loading={wallet.loading} onRefresh={wallet.refresh} />
-        <PlaygroundTabSwitcher activeTab={activeTab} onSelect={setActiveTab} />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-7">
-            {activeTab === "x402" && <InstantX402Tab onPaymentSettled={wallet.refresh} />}
-            {activeTab === "sla-escrow" && <SlaEscrowTab onEscrowSettled={wallet.refresh} />}
-            {activeTab === "cashout" && <GaianCashoutTab />}
-          </div>
-          <div className="lg:sticky lg:top-20 lg:col-span-5">
-            <CodeSnippetPanel
-              mode={snippetMode}
-              priceUsd={activeMeta.priceUsd}
-              payTo={wallet.status?.seller?.address ?? ""}
-              network={wallet.status?.network ?? "stellar:testnet"}
-              slaTimeoutMs={15_000}
-            />
-            <EcosystemStackCard />
-          </div>
-        </div>
-      </main>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <TopUtilityBar
+        status={m.ledger.status}
+        loading={m.ledger.loading}
+        delta={m.ledger.delta}
+        cavos={m.extWallet.cavos}
+        onRefresh={m.extWallet.refreshAll}
+        onConnectCavos={m.onConnectCavos}
+        onOpenWalletDetails={() => m.ui.setDrawerOpen(true)}
+      />
+      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col lg:flex-row">
+        <LeftNavRail
+          activeModule={m.ui.activeModule}
+          onSelectModule={m.ui.setActiveModule}
+          health={health}
+        />
+        <WorkspaceModules m={m} inspector={<ConsoleInspectorSlot m={m} />} />
+      </div>
+      <ConsoleDrawerSlot m={m} />
     </div>
   );
 }
