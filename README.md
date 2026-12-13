@@ -13,14 +13,14 @@
 
 Developers in the Philippines, LatAm, and Türkiye face three blockers when monetizing APIs and AI tools globally:
 
-1. **No Stripe / No \$0.01 billing:** Card processors reject local developers or eat 100% of micro-calls in fixed fees.
-2. **No trust for heavier async jobs:** Callers hesitate to pre-pay \$1.00 for batch OCR, scraping, or AI generation when an API might time out or crash with HTTP `500`.
+1. **No Stripe / No $0.01 billing:** Card processors reject local developers or eat 100% of micro-calls in fixed fees.
+2. **No trust for heavier async jobs:** Callers hesitate to pre-pay $1.00 for batch OCR, scraping, or AI generation when an API might time out or crash with HTTP `500`.
 3. **Trapped crypto revenue + blind-signing risk:** Earned USDC needs a safe off-ramp to local QR rails (GCash / QRPh) without blindly signing opaque XDR payloads.
 
 **Tingi402 solves all three in one ergonomic developer workflow:**
 
-- **Mode A — Instant Micropayments (`mode: "x402"`):** Charge \$0.001–\$0.05 USDC per HTTP call via **Stellar `x402`** (`@x402/stellar`) with ~5-second finality, **0 XLM buyer gas** via OpenZeppelin's sponsored Testnet facilitator, and live **Reflector SEP-40** `XLM/USD` reference conversion.
-- **Mode B — Programmable API SLA Escrow (`mode: "sla-escrow"`):** Lock \$1.00 USDC in a non-custodial **Trustless Work Single-Release Escrow** on Soroban. Healthy `200 OK` within `slaTimeoutMs` stamps a deterministic `SHA-256` output proof on-chain and releases funds; a `500` crash or timeout flags an SLA breach, opens a dispute, and refunds the caller.
+- **Mode A — Instant Micropayments (`mode: "x402"`):** Charge $0.001–$0.05 USDC per HTTP call via **Stellar `x402`** (`@x402/stellar`) with ~5-second finality, **0 XLM buyer gas** via OpenZeppelin's sponsored Testnet facilitator, and live **Reflector SEP-40** `XLM/USD` reference conversion.
+- **Mode B — Programmable API SLA Escrow (`mode: "sla-escrow"`):** Lock $1.00 USDC in a non-custodial **Trustless Work Single-Release Escrow** on Soroban. Healthy `200 OK` within `slaTimeoutMs` stamps a deterministic `SHA-256` output proof on-chain and releases funds; a `500` crash or timeout flags an SLA breach, opens a dispute, and refunds the caller.
 - **Mode C — Safe Local QR Cash-Out (`tingi402 cashout` + Tab 3):** Parse Philippine QRPh / GCash EMVCo QRs and fetch live `USDC -> PHP` FX via **Gaian v2 (`chainId: 148`)**, guarded by a strict **6-Point Anti-Blind-Signing Stellar XDR Verifier** that rejects tampered memos, amounts, assets, deposit addresses, source accounts, multi-op injections, or expired orders before any key ever signs.
 
 ---
@@ -124,28 +124,28 @@ Every core payment, oracle, escrow release, and escrow dispute refund has been e
 | CLI `x402` Payment (`pnpm verify:x402`)       | Buyer `10.00 -> 9.99 USDC` (**XLM unchanged**), Seller `+0.01 USDC` | [`482b0536...906e9`](https://stellar.expert/explorer/testnet/tx/482b053661847d4d8041886f1e767f8fbc4fe0c08be2ce560a3befc55cd906e9) |
 | Playground Tab 1 (`POST /api/demo/x402-pay`)  | Buyer `9.99 -> 9.98 USDC` (**XLM unchanged**), settled in `11.03s`  | [`cf4cb2a9...d5cd5`](https://stellar.expert/explorer/testnet/tx/cf4cb2a9cfed7fbf1d601f5df421d942dfba51333e5ef00d1f9da1a4923d5cd5) |
 
-### 2. Trustless Work API SLA Escrow — Path A (Healthy `200 OK` → \$1.00 Release)
+### 2. Trustless Work API SLA Escrow — Path A (Healthy `200 OK` → $1.00 Release)
 
 - **Escrow Contract:** `CALVWHKBNQJTZNGIVE2YQNRREKTR54BRK6DH4WW3B4DOJE3SO4OHAYUC` ([Trustless Work Viewer](https://viewer.trustlesswork.com/CALVWHKBNQJTZNGIVE2YQNRREKTR54BRK6DH4WW3B4DOJE3SO4OHAYUC))
 
 | Step                                         | Stellar Expert Proof                                                                                                              |
 | :------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | Deploy Single-Release Escrow                 | [`9310ff17...d87f1`](https://stellar.expert/explorer/testnet/tx/9310ff1745e0524343f53de6d987dccea1d4d53e62c3352e18cc15c6299d87f1) |
-| Fund \$1.00 Testnet USDC                     | [`4093b268...10226`](https://stellar.expert/explorer/testnet/tx/4093b26838708b0626b2252335ddaa041d77c51ee349c066172d66b1dfc10226) |
+| Fund $1.00 Testnet USDC                      | [`4093b268...10226`](https://stellar.expert/explorer/testnet/tx/4093b26838708b0626b2252335ddaa041d77c51ee349c066172d66b1dfc10226) |
 | Stamp Canonical `SHA-256` Proof in Milestone | [`7e6d5109...9a695`](https://stellar.expert/explorer/testnet/tx/7e6d5109e8fe626180c059e77cac9d59a5e1123c9cda9c23c8cf4c8a2539a695) |
 | Caller Approves Milestone                    | [`bef2f35d...aee82`](https://stellar.expert/explorer/testnet/tx/bef2f35d5e32f9cf6eaa5a7da01c38150acd7c55808ac7316d8f72e3069aee82) |
-| Release \$1.00 USDC to API Provider          | [`bf0ef22e...19b1b`](https://stellar.expert/explorer/testnet/tx/bf0ef22efc39452df9d13a546801ae110766167d5e691464eb23751375b19b1b) |
+| Release $1.00 USDC to API Provider           | [`bf0ef22e...19b1b`](https://stellar.expert/explorer/testnet/tx/bf0ef22efc39452df9d13a546801ae110766167d5e691464eb23751375b19b1b) |
 
-### 3. Trustless Work API SLA Escrow — Path B (Simulated `500` Crash → \$1.00 Refund)
+### 3. Trustless Work API SLA Escrow — Path B (Simulated `500` Crash → $1.00 Refund)
 
 - **Escrow Contract:** `CDYFFZKL74VLI44VKKNPKVXBNRMJ7CT2M3GZV2I4D5SZWLRJBL2PTIJ6` ([Trustless Work Viewer](https://viewer.trustlesswork.com/CDYFFZKL74VLI44VKKNPKVXBNRMJ7CT2M3GZV2I4D5SZWLRJBL2PTIJ6))
 
-| Step                                                | Stellar Expert Proof                                                                                                              |
-| :-------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy Single-Release Escrow                        | [`a76b6222...cb292`](https://stellar.expert/explorer/testnet/tx/a76b62228f4cbac5cdb396c96de73b70bf5781f296802633750113aec9ecb292) |
-| Fund \$1.00 Testnet USDC                            | [`443e16bf...7abc0`](https://stellar.expert/explorer/testnet/tx/443e16bf74f490152837e9d518207fbc2edd8d792a23474bf15d04369a47abc0) |
-| Caller Starts SLA Breach Dispute                    | [`0b0a309a...299e7`](https://stellar.expert/explorer/testnet/tx/0b0a309a64fc5d48957bd545ced08118dfebe1f03f174d3d070ca1494ac299e7) |
-| Arbiter Resolves Dispute & Refunds \$1.00 to Caller | [`5f1a1cac...8b7d5`](https://stellar.expert/explorer/testnet/tx/5f1a1cac5c0619ea0680ee7120584717e7252da2296c3b62915f30962718b7d5) |
+| Step                                               | Stellar Expert Proof                                                                                                              |
+| :------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy Single-Release Escrow                       | [`a76b6222...cb292`](https://stellar.expert/explorer/testnet/tx/a76b62228f4cbac5cdb396c96de73b70bf5781f296802633750113aec9ecb292) |
+| Fund $1.00 Testnet USDC                            | [`443e16bf...7abc0`](https://stellar.expert/explorer/testnet/tx/443e16bf74f490152837e9d518207fbc2edd8d792a23474bf15d04369a47abc0) |
+| Caller Starts SLA Breach Dispute                   | [`0b0a309a...299e7`](https://stellar.expert/explorer/testnet/tx/0b0a309a64fc5d48957bd545ced08118dfebe1f03f174d3d070ca1494ac299e7) |
+| Arbiter Resolves Dispute & Refunds $1.00 to Caller | [`5f1a1cac...8b7d5`](https://stellar.expert/explorer/testnet/tx/5f1a1cac5c0619ea0680ee7120584717e7252da2296c3b62915f30962718b7d5) |
 
 ### 4. Live Gaian v2 Production API & 6-Point XDR Verifier
 
