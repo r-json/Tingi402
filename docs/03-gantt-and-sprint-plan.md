@@ -33,11 +33,11 @@ gantt
     section Sprint 3: Gaian Cash-Out & CLI
     Gaian v2 API, 6-Point XDR Verifier & 19 Tests       :done, s3a, 2026-12-17, 1d
     @tingi402/cli (init, status, call, cashout)         :done, s3b, 2026-12-17, 1d
-    Hardening, CI Gate & Vercel Production Deploy       :active, s3c, 2026-12-18, 1d
+    Hardening, CI Gate & Vercel Production Deploy       :done, s3c, 2026-12-18, 1d
 
     section Sprint 4: SQA, Docs & Demo
-    Full SQA Audit & Incognito Live URL Verification    :s4a, 2026-12-19, 1d
-    Executive README.md & 2.5-Min Demo Video Capture    :s4b, 2026-12-19, 1d
+    Full SQA Audit & Incognito Live URL Verification    :done, s4a, 2026-12-19, 1d
+    Executive README.md & 2.5-Min Demo Video Capture    :active, s4b, 2026-12-19, 1d
     Final QA Buffer & Hackathon Portal Submission       :milestone, s4c, 2026-12-20, 1d
 ```
 
