@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, ShieldAlert, ShieldCheck, Terminal, XCircle } from "lucide-react";
+import { Loader2, Shield, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 import {
   POLICY_RULES,
   type GaianAuditUi,
@@ -20,12 +20,12 @@ interface SecurityPolicyCardProps {
 function PolicyVerdictBanner({ audit }: { audit: GaianAuditUi }) {
   if (audit.ok) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-xs text-emerald-900">
         <div className="flex items-center gap-2 font-semibold">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          <span>6/6 Checks Passed — Approved for Signing</span>
+          <ShieldCheck className="h-4 w-4 text-[#059669]" />
+          <span>6/6 Security Invariants Passed — Approved for Signing</span>
         </div>
-        <span className="font-mono text-[11px] text-emerald-700">
+        <span className="whitespace-nowrap font-mono text-[11px] font-medium text-[#059669]">
           {audit.operationCount} op · {audit.operationType ?? "payment"}
         </span>
       </div>
@@ -33,13 +33,13 @@ function PolicyVerdictBanner({ audit }: { audit: GaianAuditUi }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-[#FFF1F2] px-4 py-3 text-xs text-rose-900">
       <div className="flex items-center gap-2 font-semibold">
-        <ShieldAlert className="h-4 w-4 text-rose-600" />
-        <span>Signing Halted — Policy Violation</span>
+        <ShieldAlert className="h-4 w-4 text-[#E11D48]" />
+        <span>Signing Halted — Anti-Blind-Signing Policy Violation</span>
       </div>
-      <span className="rounded-full border border-rose-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-700">
-        {audit.failures.length}/6 Failed
+      <span className="whitespace-nowrap rounded-full border border-rose-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E11D48]">
+        {audit.failures.length}/6 Blocked
       </span>
     </div>
   );
@@ -55,39 +55,43 @@ function PolicyValueDiff({ check }: { check: GaianCheckUi }) {
   }
 
   return (
-    <div className="mt-2 grid grid-cols-1 gap-1.5 rounded-md border border-rose-200 bg-white p-2 font-mono text-[11px] sm:grid-cols-2">
-      <div className="truncate text-slate-600" title={check.expected}>
-        <span className="font-sans text-[10px] font-semibold uppercase text-slate-400">
-          Expected:{" "}
-        </span>
-        {check.expected}
+    <div className="mt-2 grid grid-cols-1 gap-2 rounded-lg border border-rose-200 bg-white p-2.5 font-mono text-[11px] shadow-2xs sm:grid-cols-2">
+      <div className="min-w-0 rounded border border-slate-200/80 bg-[#F5F7FA] px-2.5 py-1.5">
+        <div className="font-sans text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          Expected Value
+        </div>
+        <div className="mt-0.5 truncate text-slate-800" title={check.expected}>
+          {check.expected}
+        </div>
       </div>
-      <div className="truncate font-semibold text-rose-700" title={check.actual}>
-        <span className="font-sans text-[10px] font-semibold uppercase text-rose-500">
-          Tampered:{" "}
-        </span>
-        {check.actual}
+      <div className="min-w-0 rounded border border-rose-200 bg-[#FFF1F2] px-2.5 py-1.5">
+        <div className="font-sans text-[10px] font-semibold uppercase tracking-wide text-[#E11D48]">
+          Detected in XDR
+        </div>
+        <div className="mt-0.5 truncate font-semibold text-rose-800" title={check.actual}>
+          {check.actual}
+        </div>
       </div>
     </div>
   );
 }
 
 function RuleStatusIcon({ status }: { status: "pass" | "fail" | "pending" }) {
-  if (status === "pass") return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />;
-  if (status === "fail") return <XCircle className="h-4 w-4 shrink-0 text-rose-600" />;
-  return <span className="h-2 w-2 shrink-0 rounded-full bg-slate-300" />;
+  if (status === "pass") return <ShieldCheck className="h-4 w-4 shrink-0 text-[#059669]" />;
+  if (status === "fail") return <ShieldAlert className="h-4 w-4 shrink-0 text-[#E11D48]" />;
+  return <Shield className="h-4 w-4 shrink-0 text-slate-300" />;
 }
 
 function RuleStatusPill({ status }: { status: "pass" | "fail" | "pending" }) {
   const styles = {
-    pass: { label: "PASS", cls: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-    fail: { label: "VIOLATION", cls: "border-rose-200 bg-rose-100 text-rose-700" },
+    pass: { label: "PASS", cls: "border-emerald-200 bg-[#ECFDF5] text-[#059669]" },
+    fail: { label: "BLOCKED", cls: "border-rose-200 bg-[#FFF1F2] text-[#E11D48]" },
     pending: { label: "PENDING", cls: "border-slate-200 bg-slate-50 text-slate-500" },
   }[status];
 
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${styles.cls}`}
+      className={`whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${styles.cls}`}
     >
       {styles.label}
     </span>
@@ -96,11 +100,15 @@ function RuleStatusPill({ status }: { status: "pass" | "fail" | "pending" }) {
 
 function PolicyRuleRow({ rule, check }: { rule: PolicyRuleMeta; check?: GaianCheckUi }) {
   const status = !check ? "pending" : check.passed ? "pass" : "fail";
-  const rowCls = status === "fail" ? "bg-rose-50/80" : "bg-white hover:bg-slate-50/60";
-  const titleCls = status === "fail" ? "text-rose-900" : "text-slate-900";
+  const stripCls = {
+    pass: "border-l-[#059669] bg-white hover:bg-slate-50/70",
+    fail: "border-l-[#E11D48] bg-[#FFF1F2]/75",
+    pending: "border-l-slate-200 bg-white hover:bg-slate-50/60",
+  }[status];
+  const titleCls = status === "fail" ? "text-rose-950" : "text-slate-950";
 
   return (
-    <div className={`px-4 py-3 transition ${rowCls}`}>
+    <div className={`border-l-[3px] px-4 py-3 transition ${stripCls}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <RuleStatusIcon status={status} />
@@ -113,7 +121,7 @@ function PolicyRuleRow({ rule, check }: { rule: PolicyRuleMeta; check?: GaianChe
           <PolicyValueDiff check={check} />
         </div>
       ) : (
-        <p className="mt-0.5 pl-4 text-xs text-slate-500">{rule.description}</p>
+        <p className="mt-0.5 pl-6 text-xs text-slate-500">{rule.description}</p>
       )}
     </div>
   );
@@ -138,7 +146,7 @@ function PolicyActionRow({
         type="button"
         onClick={onVerifyClean}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.25),0_6px_16px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] disabled:opacity-50"
       >
         <VerifyIcon className={`h-4 w-4 ${busyMode === "verify" ? "animate-spin" : ""}`} />
         {busyMode === "verify" ? "Verifying 6 Checks..." : "Verify Clean Payout"}
@@ -147,7 +155,7 @@ function PolicyActionRow({
         type="button"
         onClick={onSimulateTamper}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-rose-200 bg-[#FFF1F2] px-4 py-2.5 text-xs font-semibold text-[#E11D48] transition hover:bg-rose-100 disabled:opacity-50"
       >
         <TamperIcon className={`h-4 w-4 ${busyMode === "tamper" ? "animate-spin" : ""}`} />
         {busyMode === "tamper" ? "Simulating Tamper..." : "Simulate Memo Tamper"}
@@ -160,10 +168,10 @@ export function SecurityPolicyCard(props: SecurityPolicyCardProps) {
   const audit = props.result?.audit;
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="space-y-4 rounded-xl border border-slate-900/[0.08] bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-slate-950">
             Step 2 · 6-Point Anti-Blind-Signing Security Policy
           </h2>
           <p className="text-xs text-slate-500">
@@ -174,7 +182,7 @@ export function SecurityPolicyCard(props: SecurityPolicyCardProps) {
           <button
             type="button"
             onClick={props.onOpenRawProof}
-            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
           >
             <Terminal className="h-4 w-4" />
             Raw XDR
@@ -190,7 +198,7 @@ export function SecurityPolicyCard(props: SecurityPolicyCardProps) {
 
       {audit && <PolicyVerdictBanner audit={audit} />}
 
-      <div className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200">
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-900/[0.08]">
         {POLICY_RULES.map((rule) => (
           <PolicyRuleRow key={rule.key} rule={rule} check={audit?.checks[rule.key]} />
         ))}

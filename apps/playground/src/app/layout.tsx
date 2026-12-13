@@ -16,9 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tingi402 Console — Pay-Per-Call API Billing & SLA Escrow on Stellar",
+  title: "Tingi402 — Pay-Per-Call API Billing & SLA Escrow on Stellar",
   description:
-    "Institutional developer console for instant Stellar x402 micropayments, Trustless Work SLA escrow, Reflector SEP-40 pricing, and Gaian QRPh cash-out.",
+    "5-line TypeScript middleware for gasless Stellar x402 API micropayments, Trustless Work Soroban SLA escrow, Reflector SEP-40 FX, and anti-blind-signing QRPh cash-out.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+      <body className="min-h-screen bg-[#F5F7FA] text-[#09090B] antialiased selection:bg-blue-100 selection:text-blue-900">
         <CavosRootProvider>{children}</CavosRootProvider>
       </body>
     </html>

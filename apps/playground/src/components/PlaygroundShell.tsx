@@ -22,6 +22,10 @@ import { SlaEscrowTab } from "./SlaEscrowTab";
 import type { LedgerDeltaEvent } from "./wallet/types";
 import { WalletDetailsDrawer } from "./wallet/WalletDetailsDrawer";
 
+function toTabQueryValue(id: ConsoleModuleId): string {
+  return id === "sla-escrow" ? "sla" : id;
+}
+
 function useProofRegistry() {
   const [proofs, setProofs] = useState<Record<ConsoleModuleId, RawProofBundle | null>>({
     x402: null,
@@ -40,11 +44,20 @@ function useProofRegistry() {
   return { proofs, setX402Proof, setSlaProof, setCashoutProof };
 }
 
-function useConsoleUiState() {
-  const [activeModule, setActiveModule] = useState<ConsoleModuleId>("x402");
+function useConsoleUiState(initialModule: ConsoleModuleId) {
+  const [activeModule, setActiveModuleState] = useState<ConsoleModuleId>(initialModule);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("sdk");
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const setActiveModule = useCallback((next: ConsoleModuleId) => {
+    setActiveModuleState(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", toTabQueryValue(next));
+      window.history.replaceState(null, "", url.toString());
+    }
+  }, []);
 
   const openRawProof = useCallback(() => {
     setInspectorCollapsed(false);
@@ -64,8 +77,8 @@ function useConsoleUiState() {
   };
 }
 
-function useConsoleShellModel() {
-  const ui = useConsoleUiState();
+function useConsoleShellModel(initialModule: ConsoleModuleId) {
+  const ui = useConsoleUiState(initialModule);
   const ledger = useWalletLedger();
   const oracle = useReflectorPricing();
   const gaian = useGaianLiveRate();
@@ -114,8 +127,8 @@ function X402ModuleSlot({ m, inspector }: { m: ShellModel; inspector: ReactNode 
 
 function WorkspaceModules({ m, inspector }: { m: ShellModel; inspector: ReactNode }) {
   return (
-    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1160px]">
+    <main className="min-w-0 flex-1 px-4 py-5 sm:px-5 lg:px-6">
+      <div className="mx-auto max-w-[1400px]">
         <X402ModuleSlot m={m} inspector={inspector} />
         <div className={m.ui.activeModule === "sla-escrow" ? "block" : "hidden"}>
           <SlaEscrowTab
@@ -176,8 +189,8 @@ function ConsoleDrawerSlot({ m }: { m: ShellModel }) {
   );
 }
 
-export function PlaygroundShell() {
-  const m = useConsoleShellModel();
+export function PlaygroundShell({ initialModule = "x402" }: { initialModule?: ConsoleModuleId }) {
+  const m = useConsoleShellModel(initialModule);
   const health = {
     stellarOk: Boolean(m.ledger.status?.ok),
     reflectorOk: Boolean(m.oracle.oracle?.ok),
@@ -185,7 +198,7 @@ export function PlaygroundShell() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F5F7FA] text-[#09090B]">
       <TopUtilityBar
         status={m.ledger.status}
         loading={m.ledger.loading}

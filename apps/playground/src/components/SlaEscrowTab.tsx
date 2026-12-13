@@ -61,14 +61,16 @@ function RunEscrowButton({
       ? "Run Healthy Release ($1.00)"
       : "Simulate 500 Crash & Refund";
   const tone =
-    outcome === "healthy" ? "bg-slate-900 hover:bg-slate-800" : "bg-rose-700 hover:bg-rose-800";
+    outcome === "healthy"
+      ? "bg-[#2563EB] shadow-[0_1px_2px_rgba(37,99,235,0.28),0_8px_20px_-8px_rgba(37,99,235,0.5)] hover:bg-[#1D4ED8]"
+      : "bg-[#E11D48] shadow-[0_1px_2px_rgba(225,29,72,0.28),0_8px_20px_-8px_rgba(225,29,72,0.45)] hover:bg-rose-700";
 
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={running}
-      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50 ${tone}`}
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50 ${tone}`}
     >
       {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
       {label}

@@ -151,7 +151,7 @@ export function ReceiptSummaryCard({ paidResult, onOpenRawProof }: ReceiptSummar
   if (!parsed) return null;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <section className="overflow-hidden rounded-xl border border-slate-900/[0.08] bg-white shadow-card">
       <ReceiptHeaderBar paidResult={paidResult} parsed={parsed} />
       <ReceiptLineItemsTable parsed={parsed} />
       <ReceiptSettlementFooter paidResult={paidResult} onOpenRawProof={onOpenRawProof} />
