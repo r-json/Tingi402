@@ -20,6 +20,14 @@ export interface WalletStatusResponse {
   seller: WalletAccountInfo | null;
 }
 
+export interface LedgerDeltaEvent {
+  id: number;
+  buyerLabel?: string;
+  buyerTone?: "emerald" | "amber" | "slate";
+  sellerLabel?: string;
+  sellerTone?: "emerald" | "slate";
+}
+
 export interface CavosProofResult {
   message: string;
   publicKey: string;

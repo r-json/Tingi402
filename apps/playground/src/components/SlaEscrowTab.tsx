@@ -1,13 +1,21 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { EscrowTimelineCard } from "./sla/EscrowTimelineCard";
-import { SlaModeSelector } from "./sla/SlaModeSelector";
-import { SlaProofCard } from "./sla/SlaProofCard";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ModuleWorkspaceLayout } from "./console/ModuleWorkspaceLayout";
+import type { RawProofBundle } from "./console/types";
+import { buildSlaProofBundle } from "./sla/buildSlaProof";
+import { EscrowAuditTrailCard } from "./sla/EscrowAuditTrailCard";
+import { EscrowMoneyFlowCard } from "./sla/EscrowMoneyFlowCard";
+import { SlaScenarioSelector } from "./sla/SlaScenarioSelector";
 import type { SlaDemoOutcome, SlaEscrowDemoResponse } from "./sla/types";
+import type { LedgerDeltaEvent } from "./wallet/types";
 
 interface SlaEscrowTabProps {
-  onEscrowSettled: () => void;
+  onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void;
+  onProofChange: (proof: RawProofBundle | null) => void;
+  onOpenRawProof: () => void;
+  inspector: ReactNode;
 }
 
 async function postSlaEscrowDemo(
@@ -26,19 +34,70 @@ async function postSlaEscrowDemo(
   return data;
 }
 
-export function SlaEscrowTab({ onEscrowSettled }: SlaEscrowTabProps) {
+function buildSlaDelta(outcome: SlaDemoOutcome): Omit<LedgerDeltaEvent, "id"> {
+  if (outcome === "crash") {
+    return { buyerLabel: "+$1.00 Refunded", buyerTone: "emerald" };
+  }
+  return {
+    buyerLabel: "-$1.00",
+    buyerTone: "amber",
+    sellerLabel: "+$1.00",
+    sellerTone: "emerald",
+  };
+}
+
+function RunEscrowButton({
+  outcome,
+  running,
+  onClick,
+}: {
+  outcome: SlaDemoOutcome;
+  running: boolean;
+  onClick: () => void;
+}) {
+  const label = running
+    ? "Executing Escrow..."
+    : outcome === "healthy"
+      ? "Run Healthy Release ($1.00)"
+      : "Simulate 500 Crash & Refund";
+  const tone =
+    outcome === "healthy" ? "bg-slate-900 hover:bg-slate-800" : "bg-rose-700 hover:bg-rose-800";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={running}
+      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50 ${tone}`}
+    >
+      {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+      {label}
+    </button>
+  );
+}
+
+function useSlaRunner(
+  onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void,
+  onProofChange: (proof: RawProofBundle | null) => void
+) {
   const [outcome, setOutcome] = useState<SlaDemoOutcome>("healthy");
   const [batchName, setBatchName] = useState("PH-BIR-Q4-Receipts-Batch");
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SlaEscrowDemoResponse | null>(null);
 
+  useEffect(() => {
+    onProofChange(buildSlaProofBundle(result));
+  }, [onProofChange, result]);
+
   const handleRun = useCallback(async () => {
     setRunning(true);
     setError(null);
+    setResult(null);
     try {
-      setResult(await postSlaEscrowDemo(outcome, batchName));
-      onEscrowSettled();
+      const data = await postSlaEscrowDemo(outcome, batchName);
+      setResult(data);
+      onEscrowSettled(buildSlaDelta(data.outcome));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -46,19 +105,39 @@ export function SlaEscrowTab({ onEscrowSettled }: SlaEscrowTabProps) {
     }
   }, [batchName, onEscrowSettled, outcome]);
 
+  return { outcome, setOutcome, batchName, setBatchName, running, error, result, handleRun };
+}
+
+export function SlaEscrowTab(props: SlaEscrowTabProps) {
+  const s = useSlaRunner(props.onEscrowSettled, props.onProofChange);
+
   return (
-    <div className="space-y-5">
-      <SlaModeSelector
-        outcome={outcome}
-        onSelectOutcome={setOutcome}
-        batchName={batchName}
-        onChangeBatchName={setBatchName}
-        running={running}
-        error={error}
-        onRun={handleRun}
+    <ModuleWorkspaceLayout
+      title="SLA Escrow"
+      description="Protect heavy $1.00 async API jobs with Trustless Work Soroban escrow—releasing automatically on verified 200 OK or refunding on a 500 server crash."
+      inspector={props.inspector}
+      primaryAction={
+        <RunEscrowButton
+          outcome={s.outcome}
+          running={s.running}
+          onClick={() => void s.handleRun()}
+        />
+      }
+    >
+      <SlaScenarioSelector
+        outcome={s.outcome}
+        onSelectOutcome={s.setOutcome}
+        batchName={s.batchName}
+        onChangeBatchName={s.setBatchName}
+        error={s.error}
       />
-      {result && <SlaProofCard result={result} />}
-      {result && <EscrowTimelineCard result={result} />}
-    </div>
+      <EscrowMoneyFlowCard
+        outcome={s.outcome}
+        running={s.running}
+        result={s.result}
+        onOpenRawProof={props.onOpenRawProof}
+      />
+      <EscrowAuditTrailCard outcome={s.outcome} running={s.running} result={s.result} />
+    </ModuleWorkspaceLayout>
   );
 }

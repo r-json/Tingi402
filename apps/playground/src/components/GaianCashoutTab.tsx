@@ -1,21 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { KycGateBanner } from "./gaian/KycGateBanner";
-import { QrCashoutForm } from "./gaian/QrCashoutForm";
+import { Loader2, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ModuleWorkspaceLayout } from "./console/ModuleWorkspaceLayout";
+import type { RawProofBundle } from "./console/types";
+import { buildGaianProofBundle } from "./gaian/buildGaianProof";
+import { PayoutPreviewCard } from "./gaian/PayoutPreviewCard";
+import { SecurityPolicyCard } from "./gaian/SecurityPolicyCard";
 import type { GaianRateUi, GaianVerifyResponse } from "./gaian/types";
-import { XdrSecurityAuditGrid } from "./gaian/XdrSecurityAuditGrid";
 
 const SAMPLE_PH_QR =
   "00020101021127580012com.p2pqrpay0111GXCHPHM2XXX0208999644030411091712345675204601653036085802PH5917TINGI402 DEV SHOP6006TAGUIG63040BF7";
 
-async function fetchLivePhRate(amountUsd: string): Promise<GaianRateUi | null> {
-  const res = await fetch(`/api/gaian/rate?country=PH&amountUsd=${encodeURIComponent(amountUsd)}`, {
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { ok?: boolean; rate?: GaianRateUi | null };
-  return data.ok ? (data.rate ?? null) : null;
+interface GaianCashoutTabProps {
+  liveRate: GaianRateUi | null;
+  loadingRate: boolean;
+  onRateUpdate: (rate: GaianRateUi) => void;
+  onProofChange: (proof: RawProofBundle | null) => void;
+  onOpenRawProof: () => void;
+  inspector: ReactNode;
 }
 
 async function postGaianAudit(params: {
@@ -35,34 +38,19 @@ async function postGaianAudit(params: {
   return data;
 }
 
-function useLivePhRate() {
-  const [liveRate, setLiveRate] = useState<GaianRateUi | null>(null);
-  const [loadingRate, setLoadingRate] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    void fetchLivePhRate("5.00")
-      .then((rate) => {
-        if (active) setLiveRate(rate);
-      })
-      .finally(() => {
-        if (active) setLoadingRate(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return { liveRate, setLiveRate, loadingRate };
-}
-
-function useGaianCashoutModel() {
+function useGaianAuditModel(
+  onRateUpdate: (rate: GaianRateUi) => void,
+  onProofChange: (proof: RawProofBundle | null) => void
+) {
   const [qrString, setQrString] = useState(SAMPLE_PH_QR);
   const [usdcAmount, setUsdcAmount] = useState("5.00");
-  const { liveRate, setLiveRate, loadingRate } = useLivePhRate();
   const [busyMode, setBusyMode] = useState<"verify" | "tamper" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GaianVerifyResponse | null>(null);
+
+  useEffect(() => {
+    onProofChange(buildGaianProofBundle(result));
+  }, [onProofChange, result]);
 
   const executeAudit = useCallback(
     async (tamperMemo: boolean) => {
@@ -71,14 +59,14 @@ function useGaianCashoutModel() {
       try {
         const res = await postGaianAudit({ qrString, usdcAmount, tamperMemo });
         setResult(res);
-        if (res.rate) setLiveRate(res.rate);
+        if (res.rate) onRateUpdate(res.rate);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       } finally {
         setBusyMode(null);
       }
     },
-    [qrString, setLiveRate, usdcAmount]
+    [onRateUpdate, qrString, usdcAmount]
   );
 
   return {
@@ -86,8 +74,6 @@ function useGaianCashoutModel() {
     setQrString,
     usdcAmount,
     setUsdcAmount,
-    liveRate,
-    loadingRate,
     busyMode,
     error,
     result,
@@ -95,25 +81,60 @@ function useGaianCashoutModel() {
   };
 }
 
-export function GaianCashoutTab() {
-  const m = useGaianCashoutModel();
+function VerifyPayoutButton({
+  busyMode,
+  onClick,
+}: {
+  busyMode: "verify" | "tamper" | null;
+  onClick: () => void;
+}) {
   return (
-    <div className="space-y-5">
-      <QrCashoutForm
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={Boolean(busyMode)}
+      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+    >
+      {busyMode === "verify" ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <ShieldCheck className="h-4 w-4" />
+      )}
+      {busyMode === "verify" ? "Verifying Payout..." : "Verify Clean Payout"}
+    </button>
+  );
+}
+
+export function GaianCashoutTab(props: GaianCashoutTabProps) {
+  const m = useGaianAuditModel(props.onRateUpdate, props.onProofChange);
+
+  return (
+    <ModuleWorkspaceLayout
+      title="QRPh Cash-Out"
+      description="Convert earned Stellar USDC to Philippine QRPh or GCash payouts via Gaian v2, protected by a strict 6-point anti-blind-signing firewall."
+      inspector={props.inspector}
+      primaryAction={
+        <VerifyPayoutButton busyMode={m.busyMode} onClick={() => void m.executeAudit(false)} />
+      }
+    >
+      <PayoutPreviewCard
         qrString={m.qrString}
         onChangeQr={m.setQrString}
         usdcAmount={m.usdcAmount}
         onChangeAmount={m.setUsdcAmount}
-        liveRate={m.liveRate}
-        loadingRate={m.loadingRate}
-        busyMode={m.busyMode}
+        liveRate={props.liveRate}
+        loadingRate={props.loadingRate}
+        result={m.result}
         error={m.error}
         onLoadSampleQr={() => m.setQrString(SAMPLE_PH_QR)}
-        onRunVerify={() => void m.executeAudit(false)}
-        onRunTamperTest={() => void m.executeAudit(true)}
       />
-      {m.result && <KycGateBanner result={m.result} />}
-      {m.result && <XdrSecurityAuditGrid result={m.result} />}
-    </div>
+      <SecurityPolicyCard
+        busyMode={m.busyMode}
+        result={m.result}
+        onVerifyClean={() => void m.executeAudit(false)}
+        onSimulateTamper={() => void m.executeAudit(true)}
+        onOpenRawProof={props.onOpenRawProof}
+      />
+    </ModuleWorkspaceLayout>
   );
 }

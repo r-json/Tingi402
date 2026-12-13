@@ -67,3 +67,42 @@ export interface GaianVerifyResponse {
   candidateXdr?: string;
   audit?: GaianAuditUi;
 }
+
+export interface PolicyRuleMeta {
+  key: string;
+  title: string;
+  description: string;
+}
+
+export const POLICY_RULES: readonly PolicyRuleMeta[] = [
+  {
+    key: "payerMatch",
+    title: "Payer Account",
+    description: "Transaction source matches authorized Stellar wallet.",
+  },
+  {
+    key: "depositAddressMatch",
+    title: "Deposit Address",
+    description: "Payment destination matches Gaian settlement address.",
+  },
+  {
+    key: "assetMatch",
+    title: "Asset (USDC)",
+    description: "Strict Stellar USDC asset code and issuer verification.",
+  },
+  {
+    key: "amountExact",
+    title: "Exact Amount",
+    description: "Stroop-level amount matches approved payout quote.",
+  },
+  {
+    key: "memoTextMatch",
+    title: "Order Memo",
+    description: "Exact MEMO_TEXT matches order routing reference.",
+  },
+  {
+    key: "notExpired",
+    title: "Quote Expiry",
+    description: "Valid timebounds within active quote expiry window.",
+  },
+] as const;
