@@ -1,90 +1,168 @@
-import { ArrowRight, CheckCircle2, Lock, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Unlock,
+} from "lucide-react";
+import { DarkCodePanel } from "../code/DarkCodePanel";
 
-export function Step1PreviewVisual() {
+const FIVE_LINE_SNIPPET = `import {
+  withTingi402,
+} from "@tingi402/middleware/next";
+
+export const POST = withTingi402(
+  {
+    priceUsd: "0.01",
+    payTo: process.env.TINGI402_PAY_TO!,
+  },
+  async (req) => Response.json(await scan(req))
+);`;
+
+const SAFETY_BARS = ["Wallet", "Vault", "USDC", "Amount", "Order ID", "Valid"] as const;
+
+export function Step1StageVisual() {
   return (
-    <div className="space-y-2 rounded-xl border border-slate-900/[0.07] bg-[#F8FAFC] p-3.5 text-xs">
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-        <span className="font-medium text-slate-700">Customer tries API</span>
+    <div className="space-y-2.5 rounded-2xl border border-neutral-200/80 bg-[#FAFAFA] p-4 text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <Lock className="h-3.5 w-3.5 text-amber-600" />
+          <span className="font-medium text-[#0A0A0A]">1. Caller requests your API</span>
+        </div>
         <span className="whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800">
           Locked ($0.01)
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-blue-200/80 bg-[#EFF6FF] px-3 py-2">
-        <span className="font-medium text-[#1D4ED8]">Clicks Pay $0.01</span>
-        <span className="whitespace-nowrap font-mono text-[10px] font-semibold text-[#2563EB]">
-          No card · $0 fee
+
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#FA5D19]/30 bg-[#FFF3ED] px-3.5 py-2.5">
+        <span className="font-semibold text-[#C2410C]">2. Caller clicks Pay $0.01</span>
+        <span className="whitespace-nowrap font-mono text-[10px] font-semibold text-[#FA5D19]">
+          ~5s · No card or gas fee
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3 py-2">
-        <span className="font-semibold text-emerald-900">API unlocks answer</span>
-        <span className="whitespace-nowrap font-mono text-[10px] font-semibold tabular-nums text-[#059669]">
-          +$0.01 (≈ ₱0.64)
-        </span>
+
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-950">
+            <Unlock className="h-3.5 w-3.5 text-emerald-600" />
+            3. Receipt data unlocked
+          </span>
+          <span className="whitespace-nowrap rounded-full border border-emerald-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-emerald-700">
+            Earned +$0.01
+          </span>
+        </div>
+        <div className="mt-2 flex items-center justify-between border-t border-emerald-200/70 pt-2 font-mono text-[11px] text-emerald-900">
+          <span>Jollibee BGC · 2 items</span>
+          <span className="whitespace-nowrap tabular-nums">₱245.00</span>
+        </div>
       </div>
     </div>
   );
 }
 
-export function Step2PreviewVisual() {
+function VaultOutcomeTile(props: { positive: boolean; title: string; body: string; pill: string }) {
+  const frameCls = props.positive
+    ? "border-emerald-200 bg-emerald-50/80 text-emerald-900"
+    : "border-rose-200 bg-rose-50/80 text-rose-900";
+  const pillCls = props.positive
+    ? "border-emerald-200 bg-white text-emerald-700"
+    : "border-rose-200 bg-white text-rose-700";
+
   return (
-    <div className="space-y-2 rounded-xl border border-slate-900/[0.07] bg-[#F8FAFC] p-3.5 text-xs">
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-[#FFFBEB] px-3 py-2 text-amber-900">
+    <div className={`rounded-xl border p-3.5 ${frameCls}`}>
+      <div className="flex items-center gap-1.5 font-semibold">
+        {props.positive ? (
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        ) : (
+          <RotateCcw className="h-4 w-4 shrink-0 text-rose-600" />
+        )}
+        <span>{props.title}</span>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed opacity-85">{props.body}</p>
+      <span
+        className={`mt-2.5 inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${pillCls}`}
+      >
+        {props.pill}
+      </span>
+    </div>
+  );
+}
+
+export function Step2StageVisual() {
+  return (
+    <div className="space-y-3 rounded-2xl border border-neutral-200/80 bg-[#FAFAFA] p-4 text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-amber-950">
         <span className="inline-flex items-center gap-1.5 font-semibold">
-          <Lock className="h-3.5 w-3.5 text-amber-700" />
-          Safe Escrow Vault
+          <Lock className="h-3.5 w-3.5 text-amber-600" />
+          Neutral Safe Vault · PH-BIR-Q4-Receipts-Batch
         </span>
         <span className="whitespace-nowrap font-mono text-[11px] font-semibold tabular-nums">
           $1.00 held
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="rounded-lg border border-emerald-200 bg-[#ECFDF5] p-2.5 text-[#059669]">
-          <div className="flex items-center gap-1 font-semibold">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            <span>API Works</span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-emerald-800">You get +$1.00</div>
-        </div>
-        <div className="rounded-lg border border-rose-200 bg-[#FFF1F2] p-2.5 text-[#E11D48]">
-          <div className="flex items-center gap-1 font-semibold">
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-            <span>Server Crashes</span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-rose-800">Customer refunded</div>
-        </div>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <VaultOutcomeTile
+          positive
+          title="API Works (200 OK)"
+          body="Output delivered cleanly. Vault pays you directly."
+          pill="You earn +$1.00"
+        />
+        <VaultOutcomeTile
+          positive={false}
+          title="Server Crashes (500)"
+          body="Job failed mid-run. Vault returns full payment automatically."
+          pill="Caller refunded $1.00"
+        />
       </div>
     </div>
   );
 }
 
-const SAFETY_BARS = ["Wallet", "Vault", "USDC", "Amount", "Order ID", "Valid"] as const;
-
-export function Step3PreviewVisual() {
+export function Step3StageVisual() {
   return (
-    <div className="space-y-2.5 rounded-xl border border-slate-900/[0.07] bg-[#F8FAFC] p-3.5 text-xs">
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono font-semibold tabular-nums">
-        <span className="whitespace-nowrap text-slate-900">$5.00 USDC</span>
-        <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-        <span className="whitespace-nowrap text-[#059669]">₱317.57 PHP</span>
+    <div className="space-y-3 rounded-2xl border border-neutral-200/80 bg-[#FAFAFA] p-4 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-3 font-mono font-semibold tabular-nums">
+        <span className="whitespace-nowrap text-[#0A0A0A]">$5.00 USDC</span>
+        <ArrowRight className="h-3.5 w-3.5 text-neutral-400" />
+        <span className="whitespace-nowrap text-emerald-600">₱317.57 PHP</span>
       </div>
-      <div className="grid grid-cols-6 gap-1">
-        {SAFETY_BARS.map((label) => (
-          <div key={label} className="space-y-1 text-center">
-            <div className="h-1.5 rounded-full bg-emerald-500" />
-            <span className="block truncate text-[9px] font-medium text-slate-500">{label}</span>
-          </div>
-        ))}
+
+      <div className="rounded-xl border border-neutral-200 bg-white p-3">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+            <ShieldCheck className="h-3.5 w-3.5" />6 Safety Checks Before Signing
+          </span>
+          <span className="font-mono text-[10px] text-neutral-500">TINGI402 DEV SHOP</span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-6 gap-1.5">
+          {SAFETY_BARS.map((label) => (
+            <div key={label} className="space-y-1 text-center">
+              <div className="h-1.5 rounded-full bg-emerald-500" />
+              <span className="block truncate text-[9px] font-medium text-neutral-500">
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
-        <span className="inline-flex items-center gap-1 font-semibold text-[#059669]">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          6/6 Safety Checks
+
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-rose-900">
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+          Tampered Order ID Caught &amp; Blocked
         </span>
-        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-[#FFF1F2] px-2 py-0.5 text-[10px] font-semibold text-[#E11D48]">
-          <ShieldAlert className="h-3 w-3" />
-          Blocks Hacked ID
+        <span className="whitespace-nowrap font-mono text-[10px] font-semibold text-rose-700">
+          Money Safe
         </span>
       </div>
     </div>
+  );
+}
+
+export function StepCodeStageVisual() {
+  return (
+    <DarkCodePanel filename="app/api/scan-receipt/route.ts" code={FIVE_LINE_SNIPPET} lang="ts" />
   );
 }

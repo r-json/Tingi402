@@ -46,10 +46,10 @@ function LiveConversionHeroBox(props: {
       : "—";
 
   return (
-    <div className="rounded-xl border border-emerald-200/80 bg-[#ECFDF5]/60 p-4">
-      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-600">
+    <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-[#52525B]">
         <span>Estimated Philippine Peso Payout</span>
-        <span className="font-mono tabular-nums text-emerald-800">
+        <span className="whitespace-nowrap font-mono tabular-nums text-emerald-800">
           {props.loadingRate
             ? "Loading live rate..."
             : props.liveRate
@@ -57,15 +57,12 @@ function LiveConversionHeroBox(props: {
               : "Rate unavailable"}
         </span>
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2.5 font-mono text-lg font-semibold tabular-nums sm:text-xl">
-        <span className="whitespace-nowrap text-slate-950">
+      <div className="mt-2 flex flex-wrap items-center gap-2.5 font-mono text-lg font-bold tabular-nums sm:text-xl">
+        <span className="whitespace-nowrap text-[#0A0A0A]">
           ${Number(props.usdcAmount || 0).toFixed(2)} USDC
         </span>
-        <ArrowRight className="h-4 w-4 text-slate-400" />
-        <span className="whitespace-nowrap text-[#059669]">₱{estPhp} PHP</span>
-      </div>
-      <div className="mt-2 text-[11px] text-slate-500">
-        Live rate fetched from Gaian v2 (Philippine QRPh / GCash rail)
+        <ArrowRight className="h-4 w-4 text-neutral-400" />
+        <span className="whitespace-nowrap text-emerald-600">₱{estPhp} PHP</span>
       </div>
     </div>
   );
@@ -73,25 +70,25 @@ function LiveConversionHeroBox(props: {
 
 function AmountSelectorRow(props: { usdcAmount: string; onChangeAmount: (v: string) => void }) {
   return (
-    <div className="space-y-2">
-      <div className="text-xs font-semibold text-slate-700">Choose Amount to Withdraw</div>
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <span className="text-xs font-semibold text-[#0A0A0A]">Amount to withdraw</span>
+      <div className="flex flex-wrap items-center gap-1.5">
         {PRESET_AMOUNTS.map((item) => (
           <button
             key={item.value}
             type="button"
             onClick={() => props.onChangeAmount(item.value)}
-            className={`whitespace-nowrap rounded-lg border px-4 py-2 font-mono text-xs font-semibold tabular-nums transition ${
+            className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums transition ${
               props.usdcAmount === item.value
-                ? "border-[#2563EB] bg-[#2563EB] text-white shadow-2xs"
-                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                ? "border-[#FA5D19] bg-[#FA5D19] text-white"
+                : "border-neutral-200 bg-white text-[#52525B] hover:border-neutral-300 hover:text-[#0A0A0A]"
             }`}
           >
             {item.label}
           </button>
         ))}
         <div className="relative">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400">
+          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-neutral-400">
             $
           </span>
           <input
@@ -99,7 +96,7 @@ function AmountSelectorRow(props: { usdcAmount: string; onChangeAmount: (v: stri
             value={props.usdcAmount}
             onChange={(e) => props.onChangeAmount(e.target.value)}
             aria-label="Custom USD withdrawal amount"
-            className="w-24 rounded-lg border border-slate-200 bg-[#F8FAFC] py-2 pl-6 pr-2.5 font-mono text-xs tabular-nums text-slate-900 outline-none focus:border-blue-400 focus:bg-white"
+            className="w-20 rounded-full border border-neutral-200 bg-[#FAFAFA] py-1.5 pl-6 pr-2.5 font-mono text-xs tabular-nums text-[#0A0A0A] outline-none focus:border-[#FA5D19] focus:bg-white"
           />
         </div>
       </div>
@@ -107,61 +104,52 @@ function AmountSelectorRow(props: { usdcAmount: string; onChangeAmount: (v: stri
   );
 }
 
-function MerchantQrSummary({ qrInfo }: { qrInfo?: GaianQrInfoUi }) {
+function MerchantQrIdentity({ qrInfo }: { qrInfo?: GaianQrInfoUi }) {
   return (
-    <div className="flex items-start justify-between gap-2">
-      <div className="flex items-center gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#2563EB]">
-          <QrCode className="h-4 w-4" />
-        </span>
-        <div>
-          <div className="text-xs font-semibold text-slate-950">
-            {qrInfo ? qrInfo.qrProvider.toUpperCase() : "Sample PH Merchant QR"}
-          </div>
-          <div className="text-[11px] text-slate-500">
-            {qrInfo
-              ? `Account ${qrInfo.accountNumber} · ${qrInfo.country}`
-              : "Tingi402 Dev Shop · Taguig, PH (QRPh / GCash)"}
-          </div>
+    <div className="flex items-center gap-2.5">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-[#FA5D19]">
+        <QrCode className="h-4 w-4" />
+      </span>
+      <div>
+        <div className="text-xs font-semibold text-[#0A0A0A]">
+          {qrInfo ? qrInfo.qrProvider.toUpperCase() : "TINGI402 DEV SHOP"}
+        </div>
+        <div className="text-[11px] text-[#52525B]">
+          {qrInfo
+            ? `Account ${qrInfo.accountNumber} · ${qrInfo.country}`
+            : "Taguig, PH · Sample QRPh / GCash Merchant"}
         </div>
       </div>
-      {qrInfo && (
-        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
-          <CheckCircle2 className="h-3 w-3" />
-          Verified QR
-        </span>
-      )}
     </div>
   );
 }
 
-function MerchantQrFooterControls(props: {
-  showRaw: boolean;
-  onToggleRaw: () => void;
+function MerchantQrHeader({
+  qrInfo,
+  onLoadSampleQr,
+}: {
+  qrInfo?: GaianQrInfoUi;
   onLoadSampleQr: () => void;
 }) {
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 text-[11px]">
-      <button
-        type="button"
-        onClick={props.onToggleRaw}
-        className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-950"
-      >
-        {props.showRaw ? (
-          <ChevronDown className="h-3.5 w-3.5" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5" />
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <MerchantQrIdentity qrInfo={qrInfo} />
+      <div className="flex items-center gap-2">
+        {qrInfo && (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            <CheckCircle2 className="h-3 w-3" />
+            Verified QR
+          </span>
         )}
-        <span>{props.showRaw ? "Hide raw QR payload" : "Paste your own PH QR payload"}</span>
-      </button>
-      <button
-        type="button"
-        onClick={props.onLoadSampleQr}
-        className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline"
-      >
-        <RotateCcw className="h-3 w-3" />
-        <span>Reset sample</span>
-      </button>
+        <button
+          type="button"
+          onClick={onLoadSampleQr}
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] transition hover:border-neutral-300"
+        >
+          <RotateCcw className="h-3 w-3 text-[#FA5D19]" />
+          <span>Load Sample PH Merchant QR</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -175,19 +163,26 @@ function MerchantQrBox(props: {
   const [showRaw, setShowRaw] = useState(false);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5">
-      <MerchantQrSummary qrInfo={props.qrInfo} />
-      <MerchantQrFooterControls
-        showRaw={showRaw}
-        onToggleRaw={() => setShowRaw((v) => !v)}
-        onLoadSampleQr={props.onLoadSampleQr}
-      />
+    <div className="rounded-xl border border-neutral-200 bg-[#FAFAFA] p-3.5">
+      <MerchantQrHeader qrInfo={props.qrInfo} onLoadSampleQr={props.onLoadSampleQr} />
+      <button
+        type="button"
+        onClick={() => setShowRaw((v) => !v)}
+        className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#52525B] hover:text-[#0A0A0A]"
+      >
+        {showRaw ? (
+          <ChevronDown className="h-3.5 w-3.5" />
+        ) : (
+          <ChevronRight className="h-3.5 w-3.5" />
+        )}
+        <span>{showRaw ? "Hide raw QR string" : "Paste your own Philippine QR payload"}</span>
+      </button>
       {showRaw && (
         <textarea
           rows={3}
           value={props.qrString}
           onChange={(e) => props.onChangeQr(e.target.value)}
-          className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-[11px] text-slate-800 outline-none focus:border-blue-400"
+          className="mt-2 w-full rounded-lg border border-neutral-200 bg-white p-2.5 font-mono text-[11px] text-[#0A0A0A] outline-none focus:border-[#FA5D19]"
           placeholder="Paste Philippine QRPh or GCash EMVCo QR text..."
         />
       )}
@@ -202,12 +197,12 @@ function CalmSandboxNotice({
 }) {
   if (quoteOutcome?.errorCode !== "gaian_kyc_required") return null;
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-3 text-xs leading-relaxed text-sky-900">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+    <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-[#FAFAFA] px-3.5 py-2.5 text-xs leading-relaxed text-[#52525B]">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FA5D19]" />
       <p>
         Live QR verification and Peso rate came directly from Gaian v2. Because this public demo
-        doesn&apos;t use personal KYC details, Tingi402 replays an identical payout locally so you
-        can test all 6 safety checks safely.
+        skips personal KYC, Tingi402 replays an identical payout locally so you can test all 6
+        safety rules safely.
       </p>
     </div>
   );
@@ -215,13 +210,7 @@ function CalmSandboxNotice({
 
 export function PayoutPreviewCard(props: PayoutPreviewCardProps) {
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-card sm:p-6">
-      <div className="border-b border-slate-100 pb-3.5">
-        <h2 className="text-sm font-semibold text-slate-950">Withdraw to Philippine QR</h2>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Pick how much USDC to convert into Philippine Pesos via QRPh / GCash.
-        </p>
-      </div>
+    <section className="space-y-4 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card">
       <AmountSelectorRow usdcAmount={props.usdcAmount} onChangeAmount={props.onChangeAmount} />
       <LiveConversionHeroBox
         liveRate={props.liveRate}
@@ -236,8 +225,8 @@ export function PayoutPreviewCard(props: PayoutPreviewCardProps) {
       />
       <CalmSandboxNotice quoteOutcome={props.result?.quoteOutcome} />
       {props.error && (
-        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-[#FFF1F2] px-3.5 py-2.5 text-xs text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
           <span>{props.error}</span>
         </div>
       )}

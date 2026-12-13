@@ -18,18 +18,18 @@ interface SecurityPolicyCardProps {
 
 const RULE_STYLES = {
   pass: {
-    row: "border-l-[#059669] bg-white",
-    pill: "border-emerald-200 bg-[#ECFDF5] text-[#059669]",
+    card: "border-emerald-200 bg-emerald-50/45",
+    pill: "border-emerald-200 bg-white text-emerald-700",
     label: "SAFE",
   },
   fail: {
-    row: "border-l-[#E11D48] bg-[#FFF1F2]/75",
-    pill: "border-rose-200 bg-white text-[#E11D48]",
+    card: "border-rose-300 bg-rose-50/80",
+    pill: "border-rose-200 bg-white text-rose-700",
     label: "BLOCKED",
   },
   pending: {
-    row: "border-l-slate-200 bg-white",
-    pill: "border-slate-200 bg-[#F8FAFC] text-slate-500",
+    card: "border-neutral-200/80 bg-[#FAFAFA]",
+    pill: "border-neutral-200 bg-white text-neutral-500",
     label: "READY",
   },
 } as const;
@@ -55,17 +55,17 @@ function HighlightedDiffValue({ expected, actual }: { expected: string; actual: 
 
 function OrderIdDiffBox({ expected, actual }: { expected: string; actual: string }) {
   return (
-    <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg border border-rose-200 bg-white p-3 sm:grid-cols-2">
-      <div className="min-w-0 rounded-md border border-slate-200 bg-[#F8FAFC] px-3 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+    <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-rose-200 bg-white p-3 sm:grid-cols-2">
+      <div className="min-w-0 rounded-lg border border-neutral-200 bg-[#FAFAFA] px-3 py-2">
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
           Your Real Order ID
         </div>
-        <div className="mt-1 break-all font-mono text-xs font-medium text-slate-900">
+        <div className="mt-1 break-all font-mono text-xs font-medium text-[#0A0A0A]">
           {expected}
         </div>
       </div>
-      <div className="min-w-0 rounded-md border border-rose-200 bg-[#FFF1F2] px-3 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-[#E11D48]">
+      <div className="min-w-0 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-rose-700">
           Tampered Order ID (1-Char Swap)
         </div>
         <div className="mt-1 text-rose-900">
@@ -92,14 +92,13 @@ function SafetyOutcomeBanner({
 }) {
   if (audit.ok) {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-4">
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-emerald-950">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-[#059669]" />
-          <span>Safe to Confirm (6/6 Passed)</span>
+          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" />
+          <span>Safe to Confirm (6/6 Safety Rules Passed)</span>
         </div>
         <p className="mt-1 pl-7 text-xs leading-relaxed text-emerald-800">
-          Every detail matches your Philippine QR payout quote. Nothing was altered—your wallet can
-          approve this withdrawal safely.
+          Every payout detail matches your Philippine QR quote. Nothing was altered—safe to approve.
         </p>
       </div>
     );
@@ -107,13 +106,10 @@ function SafetyOutcomeBanner({
 
   const pair = resolveTamperPair(audit, tamper);
   return (
-    <div className="rounded-xl border border-rose-300 bg-[#FFF1F2] p-4">
+    <div className="rounded-xl border border-rose-300 bg-rose-50 p-4">
       <div className="flex items-start gap-2.5 text-sm font-semibold text-rose-950">
-        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#E11D48]" />
-        <span>
-          Transfer Blocked! Someone tampered with the Order ID before you signed. Your money is
-          safe.
-        </span>
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+        <span>Withdrawal Blocked! Someone tampered with the Order ID. Your money is safe.</span>
       </div>
       {pair.expected && pair.actual && (
         <OrderIdDiffBox expected={pair.expected} actual={pair.actual} />
@@ -123,31 +119,31 @@ function SafetyOutcomeBanner({
 }
 
 function RuleStatusIcon({ status }: { status: "pass" | "fail" | "pending" }) {
-  if (status === "pass") return <ShieldCheck className="h-4 w-4 shrink-0 text-[#059669]" />;
-  if (status === "fail") return <ShieldAlert className="h-4 w-4 shrink-0 text-[#E11D48]" />;
-  return <Shield className="h-4 w-4 shrink-0 text-slate-300" />;
+  if (status === "pass") return <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />;
+  if (status === "fail") return <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />;
+  return <Shield className="h-4 w-4 shrink-0 text-neutral-300" />;
 }
 
-function SafetyRuleRow({ rule, check }: { rule: PolicyRuleMeta; check?: GaianCheckUi }) {
+function SafetyRuleTile({ rule, check }: { rule: PolicyRuleMeta; check?: GaianCheckUi }) {
   const status = !check ? "pending" : check.passed ? "pass" : "fail";
   const styles = RULE_STYLES[status];
 
   return (
-    <div className={`border-l-[3px] px-4 py-3 ${styles.row}`}>
+    <div className={`rounded-xl border p-3 transition ${styles.card}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <RuleStatusIcon status={status} />
-          <span className="text-xs font-semibold text-slate-950">{rule.title}</span>
+          <span className="truncate text-xs font-semibold text-[#0A0A0A]">{rule.title}</span>
         </div>
         <span
-          className={`whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${styles.pill}`}
+          className={`shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${styles.pill}`}
         >
           {styles.label}
         </span>
       </div>
-      <p className="mt-1 pl-6 text-xs text-slate-500">
+      <p className="mt-1.5 text-[11px] leading-relaxed text-[#52525B]">
         {status === "fail"
-          ? "Mismatch detected — Order ID did not match your payout quote."
+          ? "Mismatch caught — Order ID did not match your payout quote."
           : rule.description}
       </p>
     </div>
@@ -164,29 +160,29 @@ function SafetyTestButtons(props: {
   const TamperIcon = props.busyMode === "tamper" ? Loader2 : ShieldAlert;
 
   return (
-    <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
       <button
         type="button"
         onClick={props.onVerifyClean}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.28),0_8px_18px_-8px_rgba(37,99,235,0.5)] transition hover:bg-[#1D4ED8] disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#FA5D19] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(250,93,25,0.35),0_8px_18px_-8px_rgba(250,93,25,0.55)] transition hover:bg-[#E04D0E] disabled:opacity-60"
       >
         <VerifyIcon className={`h-4 w-4 ${props.busyMode === "verify" ? "animate-spin" : ""}`} />
         <span>
-          {props.busyMode === "verify" ? "Checking 6 Rules..." : "Test Normal Withdrawal (Safe)"}
+          {props.busyMode === "verify" ? "Checking 6 Rules..." : "Test Clean Withdrawal (Safe)"}
         </span>
       </button>
       <button
         type="button"
         onClick={props.onSimulateTamper}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-rose-300 bg-[#FFF1F2] px-4 py-2.5 text-xs font-semibold text-[#E11D48] transition hover:bg-rose-100 disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
       >
         <TamperIcon className={`h-4 w-4 ${props.busyMode === "tamper" ? "animate-spin" : ""}`} />
         <span>
           {props.busyMode === "tamper"
             ? "Simulating Attack..."
-            : "Test Hacker Attack (Swap Order ID)"}
+            : "Simulate Hacker Attack (Swap Order ID)"}
         </span>
       </button>
     </div>
@@ -197,14 +193,13 @@ export function SecurityPolicyCard(props: SecurityPolicyCardProps) {
   const audit = props.result?.audit;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-card sm:p-6">
-      <div className="border-b border-slate-100 pb-3.5">
-        <h2 className="text-sm font-semibold text-slate-950">
-          Built-In Hack Protection (6 Safety Checks)
+    <section className="space-y-4 rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card">
+      <div className="border-b border-dashed border-neutral-200 pb-3">
+        <h2 className="text-sm font-semibold text-[#0A0A0A]">
+          Built-In Safety Guard (6 Rules Checked Before Signing)
         </h2>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Tingi402 inspects every withdrawal before you confirm—try both a normal payout and a
-          tampered attack.
+        <p className="mt-0.5 text-xs text-[#52525B]">
+          Run a clean withdrawal to see all 6 checks pass, then simulate a hacked Order ID swap.
         </p>
       </div>
       <SafetyTestButtons
@@ -213,9 +208,9 @@ export function SecurityPolicyCard(props: SecurityPolicyCardProps) {
         onSimulateTamper={props.onSimulateTamper}
       />
       {audit && <SafetyOutcomeBanner audit={audit} tamper={props.result?.tamper} />}
-      <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-900/[0.08]">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {POLICY_RULES.map((rule) => (
-          <SafetyRuleRow key={rule.key} rule={rule} check={audit?.checks[rule.key]} />
+          <SafetyRuleTile key={rule.key} rule={rule} check={audit?.checks[rule.key]} />
         ))}
       </div>
     </section>

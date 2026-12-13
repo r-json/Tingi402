@@ -40,19 +40,19 @@ function DarkSnippetFooter({
     payTo.length > 16 ? `${payTo.slice(0, 6)}...${payTo.slice(-4)}` : "env.TINGI402_PAY_TO";
 
   return (
-    <div className="border-t border-[#1E293B] bg-[#0F172A]/85 px-4 py-3">
+    <div className="border-t border-white/[0.08] bg-[#0C0C0C] px-4 py-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-slate-400">
-          <Terminal className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
-          <span className="truncate font-mono text-slate-200">{INSTALL_CMD}</span>
+        <div className="flex min-w-0 items-center gap-2 text-[11px] font-medium text-neutral-400">
+          <Terminal className="h-3.5 w-3.5 shrink-0 text-[#FA5D19]" />
+          <span className="truncate font-mono text-neutral-200">{INSTALL_CMD}</span>
         </div>
         <CopyButton text={INSTALL_CMD} />
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 font-mono text-[11px] text-slate-400">
-        <span>
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 font-mono text-[11px] text-neutral-500">
+        <span className="whitespace-nowrap tabular-nums">
           mode=&quot;{mode}&quot; · ${priceUsd} USDC
         </span>
-        <span className="text-slate-500">payTo: {compactPayTo}</span>
+        <span className="whitespace-nowrap text-neutral-500">payTo: {compactPayTo}</span>
       </div>
     </div>
   );

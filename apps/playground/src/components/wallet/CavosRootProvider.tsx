@@ -102,7 +102,7 @@ function CavosLiveBridge({ children }: { children: ReactNode }) {
 const CAVOS_MODAL: CavosModalConfig = {
   appName: "Tingi402",
   theme: "light",
-  primaryColor: "#0f172a",
+  primaryColor: "#FA5D19",
   backgroundColor: "#ffffff",
   providers: ["email", "google", "github"],
   radius: 12,

@@ -2,9 +2,9 @@
 
 import { ArrowRight } from "lucide-react";
 import { useCallback, useState } from "react";
-import { CodeSnippetPanel } from "./CodeSnippetPanel";
+import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
-import { UnderTheHoodDrawer } from "./console/UnderTheHoodDrawer";
+import { buildSlaWorkbenchEvents } from "./sla/buildSlaEvents";
 import { buildSlaProofBundle } from "./sla/buildSlaProof";
 import { EscrowAuditTrailCard } from "./sla/EscrowAuditTrailCard";
 import { EscrowMoneyFlowCard } from "./sla/EscrowMoneyFlowCard";
@@ -72,61 +72,63 @@ function useSlaRunner(onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => 
   return { outcome, setOutcome, batchName, setBatchName, running, error, result, handleRun };
 }
 
-function EscrowDetailsGrid(props: {
-  outcome: SlaDemoOutcome;
-  running: boolean;
-  result: SlaEscrowDemoResponse | null;
-  payTo: string;
-  network: string;
-}) {
-  const proof = buildSlaProofBundle(props.result);
-  return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 lg:col-span-7">
-        <EscrowAuditTrailCard
-          outcome={props.outcome}
-          running={props.running}
-          result={props.result}
-        />
-      </div>
-      <div className="min-w-0 space-y-4 lg:col-span-5">
-        <div className="overflow-hidden rounded-xl border border-[#1E293B] shadow-card">
-          <CodeSnippetPanel
-            mode="sla-escrow"
-            priceUsd="1.00"
-            payTo={props.payTo}
-            network={props.network}
-          />
-        </div>
-        <UnderTheHoodDrawer
-          title="Under the Hood (For Judges & Devs)"
-          subtitle="Inspect Soroban contract ID, SHA-256 hash & raw tx traces"
-          proof={proof}
-        />
-      </div>
-    </div>
-  );
-}
-
 function Step2NextBar({ onNextStep }: { onNextStep: () => void }) {
   return (
-    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-900/[0.08] bg-white px-5 py-4 shadow-card sm:flex-row sm:items-center">
+    <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-dashed border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
       <div>
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Final Chapter in Your API Business
+        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+          Final Step in ReceiptAI
         </div>
-        <div className="mt-0.5 text-sm font-semibold text-slate-950">
-          Ready to turn your API earnings into Philippine Pesos?
+        <div className="mt-0.5 text-sm font-semibold text-[#0A0A0A]">
+          Ready to cash out your API earnings into Philippine Pesos?
         </div>
       </div>
       <button
         type="button"
         onClick={onNextStep}
-        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800"
       >
-        <span>Next: Step 3 — Cash out your earnings to GCash / QRPh</span>
-        <ArrowRight className="h-4 w-4" />
+        <span>Continue to Step 3</span>
+        <ArrowRight className="h-3.5 w-3.5" />
       </button>
+    </div>
+  );
+}
+
+function Step2WorkspaceGrid(props: {
+  tabProps: SlaEscrowTabProps;
+  s: ReturnType<typeof useSlaRunner>;
+}) {
+  const { tabProps, s } = props;
+  const proof = buildSlaProofBundle(s.result);
+  const events = buildSlaWorkbenchEvents(s);
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="min-w-0 space-y-4 lg:col-span-7">
+        <SlaScenarioSelector
+          outcome={s.outcome}
+          onSelectOutcome={s.setOutcome}
+          batchName={s.batchName}
+          onChangeBatchName={s.setBatchName}
+          running={s.running}
+          error={s.error}
+          onRun={() => void s.handleRun()}
+        />
+        <EscrowMoneyFlowCard outcome={s.outcome} running={s.running} result={s.result} />
+        <EscrowAuditTrailCard outcome={s.outcome} running={s.running} result={s.result} />
+        <Step2NextBar onNextStep={tabProps.onNextStep} />
+      </div>
+      <div className="min-w-0 lg:col-span-5">
+        <DeveloperWorkbench
+          mode="sla-escrow"
+          priceUsd="1.00"
+          payTo={tabProps.payTo}
+          network={tabProps.network}
+          events={events}
+          proof={proof}
+        />
+      </div>
     </div>
   );
 }
@@ -135,31 +137,14 @@ export function SlaEscrowTab(props: SlaEscrowTabProps) {
   const s = useSlaRunner(props.onEscrowSettled);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <StepHeaderBanner
         title="2. Auto-Refund If Your API Crashes"
-        subtitle="When a client pays $1.00 for a heavy job, the money waits in a safe vault. If your server delivers, you get paid. If it crashes, they get refunded automatically."
-        contextBanner="Now a client sends a bigger $1.00 batch job. Choose whether your server succeeds or crashes—and watch what happens to the money automatically."
+        subtitle="When a client pays $1.00 for a heavy job, the money waits in a neutral vault. If your server works, you get paid. If it crashes, they get refunded automatically."
+        contextBanner="Now a client pays $1.00 for a heavy batch job. Pick whether your server succeeds or crashes—and watch what happens to the money automatically."
         poweredBy={["Trustless Work"]}
       />
-      <SlaScenarioSelector
-        outcome={s.outcome}
-        onSelectOutcome={s.setOutcome}
-        batchName={s.batchName}
-        onChangeBatchName={s.setBatchName}
-        running={s.running}
-        error={s.error}
-        onRun={() => void s.handleRun()}
-      />
-      <EscrowMoneyFlowCard outcome={s.outcome} running={s.running} result={s.result} />
-      <EscrowDetailsGrid
-        outcome={s.outcome}
-        running={s.running}
-        result={s.result}
-        payTo={props.payTo}
-        network={props.network}
-      />
-      <Step2NextBar onNextStep={props.onNextStep} />
+      <Step2WorkspaceGrid tabProps={props} s={s} />
     </div>
   );
 }
