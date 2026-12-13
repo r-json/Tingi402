@@ -16,9 +16,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tingi402 — Pay-Per-Call API Billing & SLA Escrow on Stellar",
+  title: "Tingi402 — Get Paid $0.01 Per API Call Without Stripe",
   description:
-    "5-line TypeScript middleware for gasless Stellar x402 API micropayments, Trustless Work Soroban SLA escrow, Reflector SEP-40 FX, and anti-blind-signing QRPh cash-out.",
+    "Stripe for APIs — built for developers in countries where Stripe doesn't work. Charge $0.01 per request in 5 lines, auto-refund crashed jobs, and cash out safely to local QR rails.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#F5F7FA] text-[#09090B] antialiased selection:bg-blue-100 selection:text-blue-900">
+      <body className="min-h-screen bg-[#F8FAFC] text-[#09090B] antialiased selection:bg-blue-100 selection:text-blue-900">
         <CavosRootProvider>{children}</CavosRootProvider>
       </body>
     </html>

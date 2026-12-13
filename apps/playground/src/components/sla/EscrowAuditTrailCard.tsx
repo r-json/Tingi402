@@ -15,140 +15,105 @@ interface EscrowAuditTrailCardProps {
   result: SlaEscrowDemoResponse | null;
 }
 
-function ConfirmedStepRow({ step, index }: { step: EscrowStepTrace; index: number }) {
-  const meta = STEP_LABELS[step.step] ?? { title: step.step, signer: "Stellar Signer" };
-  const isDisputeTrigger = step.step === "start-dispute";
+function ConfirmedEventRow({ step, index }: { step: EscrowStepTrace; index: number }) {
+  const meta = STEP_LABELS[step.step] ?? { title: step.step, detail: step.message };
+  const isCrash = step.step === "start-dispute";
 
   return (
-    <tr className="hover:bg-slate-50/70">
-      <td className="py-3 pl-5 pr-2 font-mono text-xs tabular-nums text-slate-400">{index + 1}</td>
-      <td className="py-3 pr-3">
-        <div className="flex items-center gap-2">
-          {isDisputeTrigger ? (
-            <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600" />
+    <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-3.5 hover:bg-[#F8FAFC]">
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="mt-0.5 shrink-0">
+          {isCrash ? (
+            <ShieldAlert className="h-4 w-4 text-[#E11D48]" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-[#059669]" />
           )}
-          <span className="text-xs font-semibold text-slate-900">{meta.title}</span>
         </div>
-        <div className="mt-0.5 pl-6 text-[11px] text-slate-500">Signer: {meta.signer}</div>
-      </td>
-      <td className="hidden py-3 pr-3 font-mono text-[11px] tabular-nums text-slate-500 sm:table-cell">
-        {step.txHash.slice(0, 10)}...{step.txHash.slice(-6)}
-      </td>
-      <td className="py-3 pl-2 pr-5 text-right">
-        <a
-          href={step.explorerUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-        >
-          Verify Tx
-          <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-        </a>
-      </td>
-    </tr>
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-slate-950">
+            {index + 1}. {meta.title}
+          </div>
+          <p className="mt-0.5 text-xs text-slate-500">{meta.detail}</p>
+        </div>
+      </div>
+      <a
+        href={step.explorerUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
+      >
+        <span>Verify on Stellar Expert</span>
+        <ExternalLink className="h-3.5 w-3.5" />
+      </a>
+    </div>
   );
 }
 
-function PreviewStepRow({
-  index,
-  title,
-  signer,
-  running,
-}: {
+function PreviewEventRow(props: {
   index: number;
   title: string;
-  signer: string;
+  detail: string;
   running: boolean;
 }) {
   return (
-    <tr>
-      <td className="py-3 pl-5 pr-2 font-mono text-xs tabular-nums text-slate-400">{index + 1}</td>
-      <td className="py-3 pr-3">
-        <div className="flex items-center gap-2">
-          {running && index === 0 ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-700" />
+    <div className="flex items-start justify-between gap-3 px-5 py-3.5">
+      <div className="flex min-w-0 items-start gap-3">
+        <div className="mt-0.5 shrink-0">
+          {props.running && props.index === 0 ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#2563EB]" />
           ) : (
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-slate-300 font-mono text-[10px] text-slate-400">
-              {index + 1}
+            <span className="flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 font-mono text-[10px] font-semibold text-slate-400">
+              {props.index + 1}
             </span>
           )}
-          <span className="text-xs font-medium text-slate-700">{title}</span>
         </div>
-        <div className="mt-0.5 pl-6 text-[11px] text-slate-400">Signer: {signer}</div>
-      </td>
-      <td className="hidden py-3 pr-3 font-mono text-[11px] text-slate-400 sm:table-cell">
-        {running ? "Pending..." : "Awaiting run"}
-      </td>
-      <td className="py-3 pl-2 pr-5 text-right">
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-500">
-          {running ? "In Progress" : "Ready"}
-        </span>
-      </td>
-    </tr>
-  );
-}
-
-function AuditTrailHeader({
-  running,
-  result,
-}: {
-  running: boolean;
-  result: SlaEscrowDemoResponse | null;
-}) {
-  const subtitle = result
-    ? `Confirmed on Stellar Testnet in ${(result.elapsedMs / 1000).toFixed(1)}s · Contract ${result.contractId.slice(0, 8)}...${result.contractId.slice(-4)}`
-    : "Every state transition executes as an immutable Soroban transaction on Stellar Testnet.";
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
-      <div>
-        <h2 className="text-sm font-semibold text-slate-900">Lifecycle Audit Trail</h2>
-        <p className="text-xs text-slate-500">{subtitle}</p>
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-slate-800">{props.title}</div>
+          <p className="mt-0.5 text-xs text-slate-500">{props.detail}</p>
+        </div>
       </div>
-      {running && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Executing on Testnet (~25s)...
-        </span>
-      )}
+      <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
+        {props.running ? "Running..." : "Waiting"}
+      </span>
     </div>
   );
 }
 
 export function EscrowAuditTrailCard({ outcome, running, result }: EscrowAuditTrailCardProps) {
   const preview = PREVIEW_STEPS[outcome];
+  const subtitle = result
+    ? `All ${result.steps.length} real Stellar Testnet steps confirmed in ${(result.elapsedMs / 1000).toFixed(1)}s.`
+    : "Every step below runs live on Stellar Testnet when you click Run above.";
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-900/[0.08] bg-white shadow-card">
-      <AuditTrailHeader running={running} result={result} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <th className="py-2 pl-5 pr-2">#</th>
-              <th className="py-2 pr-3">Transition</th>
-              <th className="hidden py-2 pr-3 sm:table-cell">Transaction</th>
-              <th className="py-2 pl-2 pr-5 text-right">Proof</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {result
-              ? result.steps.map((step, idx) => (
-                  <ConfirmedStepRow key={`${step.step}-${step.txHash}`} step={step} index={idx} />
-                ))
-              : preview.map((step, idx) => (
-                  <PreviewStepRow
-                    key={step.step}
-                    index={idx}
-                    title={step.title}
-                    signer={step.signer}
-                    running={running}
-                  />
-                ))}
-          </tbody>
-        </table>
+    <section className="overflow-hidden rounded-2xl border border-slate-900/[0.08] bg-white shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-950">What Happens Step-by-Step</h2>
+          <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+        </div>
+        {running && (
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-[#FFFBEB] px-2.5 py-1 text-xs font-semibold text-[#D97706]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>Running live (~25s)...</span>
+          </span>
+        )}
+      </div>
+
+      <div className="divide-y divide-slate-100">
+        {result
+          ? result.steps.map((step, idx) => (
+              <ConfirmedEventRow key={`${step.step}-${step.txHash}`} step={step} index={idx} />
+            ))
+          : preview.map((step, idx) => (
+              <PreviewEventRow
+                key={step.step}
+                index={idx}
+                title={step.title}
+                detail={step.detail}
+                running={running}
+              />
+            ))}
       </div>
     </section>
   );

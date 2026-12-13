@@ -77,32 +77,32 @@ export interface PolicyRuleMeta {
 export const POLICY_RULES: readonly PolicyRuleMeta[] = [
   {
     key: "payerMatch",
-    title: "Payer Account",
-    description: "Transaction source matches authorized Stellar wallet.",
+    title: "Your Wallet",
+    description: "Confirms money leaves only your own developer account.",
   },
   {
     key: "depositAddressMatch",
-    title: "Deposit Address",
-    description: "Payment destination matches Gaian settlement address.",
+    title: "Official Payout Vault",
+    description: "Confirms funds go to the verified payout partner, not a fake wallet.",
   },
   {
     key: "assetMatch",
-    title: "Asset (USDC)",
-    description: "Strict Stellar USDC asset code and issuer verification.",
+    title: "Currency is USDC",
+    description: "Confirms the transfer uses official USDC and cannot swap tokens.",
   },
   {
     key: "amountExact",
     title: "Exact Amount",
-    description: "Stroop-level amount matches approved payout quote.",
+    description: "Confirms the withdrawal amount matches your quote to the last cent.",
   },
   {
     key: "memoTextMatch",
-    title: "Order Memo",
-    description: "Exact MEMO_TEXT matches order routing reference.",
+    title: "Exact Order ID",
+    description: "Confirms the payout routing ID matches your QR order—no silent swaps.",
   },
   {
     key: "notExpired",
-    title: "Quote Expiry",
-    description: "Valid timebounds within active quote expiry window.",
+    title: "Quote Still Valid",
+    description: "Confirms the exchange rate quote is fresh and has not expired.",
   },
 ] as const;
