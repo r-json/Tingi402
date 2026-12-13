@@ -97,6 +97,16 @@ export async function fetchHorizonAccountSummary(address: string): Promise<Horiz
   }
 }
 
+export function resolvePublicOrigin(req: Request): string {
+  const url = new URL(req.url);
+  const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || req.headers.get("host")?.trim();
+  if (!host) return url.origin;
+  const proto =
+    req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || url.protocol.replace(":", "");
+  return `${proto}://${host}`;
+}
+
 export function getDemoClientPublicKey(): string | null {
   const secret = readEnv("DEMO_CLIENT_SECRET");
   if (!secret) return null;
