@@ -196,7 +196,7 @@ function extractApiError(parsed: unknown, fallback: string): string {
 function buildBalanceQueryUrl(apiUrl: string, addresses: string[]): string {
   const url = new URL(`${apiUrl}/helper/get-multiple-escrow-balance`);
   for (const addr of addresses) {
-    url.searchParams.append("addresses", addr);
+    url.searchParams.append("addresses[]", addr);
   }
   return url.toString();
 }

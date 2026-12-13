@@ -9,6 +9,7 @@ import {
   verifyCanonicalSha256,
 } from "../src/sla-proof.js";
 import { SLA_ESCROW_ID_HEADER } from "../src/sla-escrow-gate.js";
+import { createTrustlessWorkClient } from "../src/trustless-work-client.js";
 
 const VALID_PAY_TO = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 const VALID_ESCROW_ID = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
@@ -204,5 +205,20 @@ describe("withTingi402 in mode: 'sla-escrow' (FR-06, FR-07, TC-11)", () => {
     expect(timedOut.status).toBe(504);
     expect(timedOut.headers.get("X-Tingi402-Sla-Status")).toBe("breached_timeout");
     expect(timedOut.headers.get("X-Tingi402-Dispute-Eligible")).toBe("true");
+  });
+
+  it("serializes single escrow address using addresses[] for Trustless Work NestJS validation", async () => {
+    let seenUrl = "";
+    const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
+      seenUrl = String(input);
+      return Response.json([{ address: VALID_ESCROW_ID, balance: 1 }]);
+    });
+    const client = createTrustlessWorkClient({
+      apiKey: "test-key",
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+    const balances = await client.getEscrowBalances([VALID_ESCROW_ID]);
+    expect(seenUrl).toContain(`addresses%5B%5D=${VALID_ESCROW_ID}`);
+    expect(balances[0]?.balance).toBe(1);
   });
 });
