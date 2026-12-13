@@ -37,34 +37,43 @@ export interface SlaEscrowDemoResponse {
 export interface EscrowStepMeta {
   step: string;
   title: string;
-  signer: string;
+  detail: string;
   tone?: "emerald" | "rose";
 }
 
 export const STEP_LABELS: Record<
   string,
-  { title: string; signer: string; tone?: "emerald" | "rose" }
+  { title: string; detail: string; tone?: "emerald" | "rose" }
 > = {
-  deploy: { title: "Deploy Escrow", signer: "Buyer (Approver)" },
-  fund: { title: "Fund $1.00 USDC", signer: "Buyer (Approver)" },
-  "change-milestone-status": {
-    title: "Job Execution & SHA-256 Proof",
-    signer: "API Provider",
+  deploy: {
+    title: "Created Safe Escrow Vault",
+    detail: "Customer opened a dedicated $1.00 protection vault for this job.",
   },
-  "approve-milestone": { title: "Approve Verified Milestone", signer: "Buyer (Approver)" },
+  fund: {
+    title: "Locked $1.00 Into Vault",
+    detail: "Payment is safely held—neither side can run away with it mid-job.",
+  },
+  "change-milestone-status": {
+    title: "Your API Delivered the Result",
+    detail: "Server returned 200 OK with a verifiable delivery fingerprint.",
+  },
+  "approve-milestone": {
+    title: "Customer Verified the Output",
+    detail: "Delivered batch passed verification and cleared for payout.",
+  },
   "release-funds": {
-    title: "Release $1.00 to API Provider",
-    signer: "Buyer (Release Signer)",
+    title: "Paid +$1.00 to Your Earnings",
+    detail: "Vault released $1.00 USDC straight to your developer balance.",
     tone: "emerald",
   },
   "start-dispute": {
-    title: "SLA Breach Detected — Start Dispute",
-    signer: "Buyer (Approver)",
+    title: "Server Crash Detected (500 Error)",
+    detail: "Your API failed mid-job—Tingi402 flagged the vault automatically.",
     tone: "rose",
   },
   "resolve-dispute": {
-    title: "Dispute Resolved — Refund $1.00 to Buyer",
-    signer: "Arbiter (Dispute Resolver)",
+    title: "Refunded $1.00 Back to Customer",
+    detail: "Vault returned the full $1.00 USDC safely back to the customer.",
     tone: "emerald",
   },
 };

@@ -4,46 +4,46 @@ const STACK_TOOLS = [
   {
     name: "Stellar x402",
     badge: "@x402/stellar",
-    role: "Gasless Soroban SignAuthEntry micropayments",
+    role: "Instant $0.01 pay-per-call settlement with zero buyer gas fees",
     icon: Zap,
   },
   {
     name: "Trustless Work",
     badge: "Soroban Escrow",
-    role: "Single-Release Soroban API SLA escrow",
+    role: "Automated $1.00 escrow that pays on 200 OK or refunds on 500 crash",
     icon: Lock,
   },
   {
-    name: "Reflector SEP-40",
-    badge: "On-Chain Oracle",
-    role: "Live on-chain XLM/USD & emerging FX oracle",
+    name: "Reflector Oracle",
+    badge: "SEP-40 FX",
+    role: "Live on-chain exchange rates for XLM, BRL, MXN, and global pricing",
     icon: Activity,
   },
   {
-    name: "Cavos",
+    name: "Cavos Wallets",
     badge: "@cavos/kit",
-    role: "0-XLM embedded classic G... wallets",
+    role: "Zero-gas email, Google, and GitHub wallets for instant onboarding",
     icon: Wallet,
   },
   {
     name: "Gaian v2",
-    badge: "Chain 148",
-    role: "PH QRPh/GCash FX + 6-point XDR guard",
+    badge: "QRPh · Chain 148",
+    role: "Live Philippine QRPh/GCash quotes verified by our 6-point XDR guard",
     icon: QrCode,
   },
 ] as const;
 
 type StackToolItem = (typeof STACK_TOOLS)[number];
 
-function StackToolCard({ tool }: { tool: StackToolItem }) {
+function StackBadgeCard({ tool }: { tool: StackToolItem }) {
   const Icon = tool.icon;
   return (
-    <div className="rounded-xl border border-slate-900/[0.08] bg-[#F5F7FA]/75 p-4 transition hover:border-blue-200 hover:bg-white hover:shadow-card">
+    <div className="rounded-xl border border-slate-900/[0.08] bg-white p-4 shadow-2xs transition hover:border-blue-200 hover:shadow-card">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#2563EB] shadow-2xs">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-[#F8FAFC] text-[#2563EB]">
           <Icon className="h-4 w-4" />
         </span>
-        <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 ring-1 ring-slate-200/80">
+        <span className="rounded bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 ring-1 ring-slate-200/80">
           {tool.badge}
         </span>
       </div>
@@ -55,27 +55,25 @@ function StackToolCard({ tool }: { tool: StackToolItem }) {
 
 export function EcosystemStackSection() {
   return (
-    <section id="architecture" className="border-y border-slate-900/[0.07] bg-white py-14 sm:py-16">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <div className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#2563EB]">
-              Stellar Ecosystem Stack
-            </div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-3xl">
-              Built on 5 audited Stellar protocols—zero custom Rust contracts.
-            </h2>
+    <section id="under-the-hood" className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <div className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#2563EB]">
+            Under the Hood · Powered by Stellar
           </div>
-          <span className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-[11px] font-medium text-slate-600">
-            100% TypeScript Monorepo
-          </span>
+          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-3xl">
+            5 live Stellar protocols working together behind one simple SDK.
+          </h2>
         </div>
+        <span className="whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-[11px] font-medium text-slate-600">
+          All 5 Verified Live on Testnet
+        </span>
+      </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {STACK_TOOLS.map((tool) => (
-            <StackToolCard key={tool.name} tool={tool} />
-          ))}
-        </div>
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {STACK_TOOLS.map((tool) => (
+          <StackBadgeCard key={tool.name} tool={tool} />
+        ))}
       </div>
     </section>
   );

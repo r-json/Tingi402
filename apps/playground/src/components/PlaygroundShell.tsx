@@ -1,15 +1,9 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
-import { DeveloperInspector } from "./console/DeveloperInspector";
-import { LeftNavRail } from "./console/LeftNavRail";
+import { useCallback, useState } from "react";
+import { StepStoryHeader } from "./console/StepStoryHeader";
 import { TopUtilityBar } from "./console/TopUtilityBar";
-import {
-  WORKFLOW_NAV_ITEMS,
-  type ConsoleModuleId,
-  type InspectorTab,
-  type RawProofBundle,
-} from "./console/types";
+import type { CompletedStepsMap, ConsoleModuleId } from "./console/types";
 import {
   useExternalWalletModel,
   useGaianLiveRate,
@@ -22,75 +16,62 @@ import { SlaEscrowTab } from "./SlaEscrowTab";
 import type { LedgerDeltaEvent } from "./wallet/types";
 import { WalletDetailsDrawer } from "./wallet/WalletDetailsDrawer";
 
-function toTabQueryValue(id: ConsoleModuleId): string {
-  return id === "sla-escrow" ? "sla" : id;
+function toStepQueryNumber(id: ConsoleModuleId): string {
+  if (id === "sla-escrow") return "2";
+  if (id === "cashout") return "3";
+  return "1";
 }
 
-function useProofRegistry() {
-  const [proofs, setProofs] = useState<Record<ConsoleModuleId, RawProofBundle | null>>({
-    x402: null,
-    "sla-escrow": null,
-    cashout: null,
-  });
-  const setX402Proof = useCallback((p: RawProofBundle | null) => {
-    setProofs((prev) => ({ ...prev, x402: p }));
-  }, []);
-  const setSlaProof = useCallback((p: RawProofBundle | null) => {
-    setProofs((prev) => ({ ...prev, "sla-escrow": p }));
-  }, []);
-  const setCashoutProof = useCallback((p: RawProofBundle | null) => {
-    setProofs((prev) => ({ ...prev, cashout: p }));
-  }, []);
-  return { proofs, setX402Proof, setSlaProof, setCashoutProof };
-}
-
-function useConsoleUiState(initialModule: ConsoleModuleId) {
+function useConsoleStepState(initialModule: ConsoleModuleId) {
   const [activeModule, setActiveModuleState] = useState<ConsoleModuleId>(initialModule);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("sdk");
-  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [completed, setCompleted] = useState<CompletedStepsMap>({
+    x402: false,
+    "sla-escrow": false,
+    cashout: false,
+  });
 
   const setActiveModule = useCallback((next: ConsoleModuleId) => {
     setActiveModuleState(next);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", toTabQueryValue(next));
+      url.searchParams.delete("tab");
+      url.searchParams.set("step", toStepQueryNumber(next));
       window.history.replaceState(null, "", url.toString());
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, []);
 
-  const openRawProof = useCallback(() => {
-    setInspectorCollapsed(false);
-    setInspectorTab("proof");
+  const markCompleted = useCallback((id: ConsoleModuleId) => {
+    setCompleted((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   }, []);
 
-  return {
-    activeModule,
-    setActiveModule,
-    inspectorTab,
-    setInspectorTab,
-    inspectorCollapsed,
-    toggleInspector: () => setInspectorCollapsed((v) => !v),
-    drawerOpen,
-    setDrawerOpen,
-    openRawProof,
-  };
+  return { activeModule, setActiveModule, drawerOpen, setDrawerOpen, completed, markCompleted };
 }
 
 function useConsoleShellModel(initialModule: ConsoleModuleId) {
-  const ui = useConsoleUiState(initialModule);
+  const ui = useConsoleStepState(initialModule);
   const ledger = useWalletLedger();
   const oracle = useReflectorPricing();
   const gaian = useGaianLiveRate();
   const extWallet = useExternalWalletModel(ledger.refresh);
-  const proofReg = useProofRegistry();
 
-  const onLedgerSettled = useCallback(
+  const onStep1Settled = useCallback(
     (delta: Omit<LedgerDeltaEvent, "id">) => {
       ledger.triggerDelta(delta);
       void ledger.refresh();
+      ui.markCompleted("x402");
     },
-    [ledger]
+    [ledger, ui]
+  );
+
+  const onStep2Settled = useCallback(
+    (delta: Omit<LedgerDeltaEvent, "id">) => {
+      ledger.triggerDelta(delta);
+      void ledger.refresh();
+      ui.markCompleted("sla-escrow");
+    },
+    [ledger, ui]
   );
 
   const onConnectCavos = useCallback(() => {
@@ -102,103 +83,58 @@ function useConsoleShellModel(initialModule: ConsoleModuleId) {
     ui.setDrawerOpen(true);
   }, [extWallet, ui]);
 
-  return { ui, ledger, oracle, gaian, extWallet, proofReg, onLedgerSettled, onConnectCavos };
+  return { ui, ledger, oracle, gaian, extWallet, onStep1Settled, onStep2Settled, onConnectCavos };
 }
 
 type ShellModel = ReturnType<typeof useConsoleShellModel>;
 
-function X402ModuleSlot({ m, inspector }: { m: ShellModel; inspector: ReactNode }) {
-  return (
-    <div className={m.ui.activeModule === "x402" ? "block" : "hidden"}>
-      <InstantX402Tab
-        oracle={m.oracle.oracle}
-        oracleLoading={m.oracle.loading}
-        oracleError={m.oracle.error}
-        phpRate={m.gaian.liveRate}
-        onRefreshOracle={() => void m.oracle.refresh()}
-        onPaymentSettled={m.onLedgerSettled}
-        onProofChange={m.proofReg.setX402Proof}
-        onOpenRawProof={m.ui.openRawProof}
-        inspector={inspector}
-      />
-    </div>
-  );
-}
+function StepWorkspaces({ m }: { m: ShellModel }) {
+  const payTo = m.ledger.status?.seller?.address ?? "";
+  const network = m.ledger.status?.network ?? "stellar:testnet";
 
-function WorkspaceModules({ m, inspector }: { m: ShellModel; inspector: ReactNode }) {
   return (
-    <main className="min-w-0 flex-1 px-4 py-5 sm:px-5 lg:px-6">
-      <div className="mx-auto max-w-[1400px]">
-        <X402ModuleSlot m={m} inspector={inspector} />
-        <div className={m.ui.activeModule === "sla-escrow" ? "block" : "hidden"}>
-          <SlaEscrowTab
-            onEscrowSettled={m.onLedgerSettled}
-            onProofChange={m.proofReg.setSlaProof}
-            onOpenRawProof={m.ui.openRawProof}
-            inspector={inspector}
-          />
-        </div>
-        <div className={m.ui.activeModule === "cashout" ? "block" : "hidden"}>
-          <GaianCashoutTab
-            liveRate={m.gaian.liveRate}
-            loadingRate={m.gaian.loadingRate}
-            onRateUpdate={m.gaian.setLiveRate}
-            onProofChange={m.proofReg.setCashoutProof}
-            onOpenRawProof={m.ui.openRawProof}
-            inspector={inspector}
-          />
-        </div>
+    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div className={m.ui.activeModule === "x402" ? "block" : "hidden"}>
+        <InstantX402Tab
+          oracle={m.oracle.oracle}
+          oracleLoading={m.oracle.loading}
+          oracleError={m.oracle.error}
+          phpRate={m.gaian.liveRate}
+          payTo={payTo}
+          network={network}
+          onRefreshOracle={() => void m.oracle.refresh()}
+          onPaymentSettled={m.onStep1Settled}
+          onNextStep={() => m.ui.setActiveModule("sla-escrow")}
+        />
+      </div>
+      <div className={m.ui.activeModule === "sla-escrow" ? "block" : "hidden"}>
+        <SlaEscrowTab
+          payTo={payTo}
+          network={network}
+          onEscrowSettled={m.onStep2Settled}
+          onNextStep={() => m.ui.setActiveModule("cashout")}
+        />
+      </div>
+      <div className={m.ui.activeModule === "cashout" ? "block" : "hidden"}>
+        <GaianCashoutTab
+          liveRate={m.gaian.liveRate}
+          loadingRate={m.gaian.loadingRate}
+          payTo={payTo}
+          network={network}
+          onRateUpdate={m.gaian.setLiveRate}
+          onAuditCompleted={() => m.ui.markCompleted("cashout")}
+          onBackToStep1={() => m.ui.setActiveModule("x402")}
+        />
       </div>
     </main>
   );
 }
 
-function ConsoleInspectorSlot({ m }: { m: ShellModel }) {
-  const activeMeta =
-    WORKFLOW_NAV_ITEMS.find((t) => t.id === m.ui.activeModule) ?? WORKFLOW_NAV_ITEMS[0]!;
-  return (
-    <DeveloperInspector
-      mode={m.ui.activeModule}
-      priceUsd={activeMeta.priceUsd}
-      payTo={m.ledger.status?.seller?.address ?? ""}
-      network={m.ledger.status?.network ?? "stellar:testnet"}
-      activeTab={m.ui.inspectorTab}
-      onSelectTab={m.ui.setInspectorTab}
-      collapsed={m.ui.inspectorCollapsed}
-      onToggleCollapse={m.ui.toggleInspector}
-      proof={m.proofReg.proofs[m.ui.activeModule]}
-    />
-  );
-}
-
-function ConsoleDrawerSlot({ m }: { m: ShellModel }) {
-  return (
-    <WalletDetailsDrawer
-      open={m.ui.drawerOpen}
-      onClose={() => m.ui.setDrawerOpen(false)}
-      status={m.ledger.status}
-      loading={m.ledger.loading}
-      mode={m.extWallet.mode}
-      onSelectMode={m.extWallet.setMode}
-      cavos={m.extWallet.cavos}
-      freighter={m.extWallet.freighter}
-      externalAccount={m.extWallet.externalAccount}
-      onRefreshAll={m.extWallet.refreshAll}
-      {...m.extWallet.actions}
-    />
-  );
-}
-
 export function PlaygroundShell({ initialModule = "x402" }: { initialModule?: ConsoleModuleId }) {
   const m = useConsoleShellModel(initialModule);
-  const health = {
-    stellarOk: Boolean(m.ledger.status?.ok),
-    reflectorOk: Boolean(m.oracle.oracle?.ok),
-    gaianOk: Boolean(m.gaian.liveRate),
-  };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#09090B]">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#09090B]">
       <TopUtilityBar
         status={m.ledger.status}
         loading={m.ledger.loading}
@@ -208,15 +144,25 @@ export function PlaygroundShell({ initialModule = "x402" }: { initialModule?: Co
         onConnectCavos={m.onConnectCavos}
         onOpenWalletDetails={() => m.ui.setDrawerOpen(true)}
       />
-      <div className="flex min-h-[calc(100vh-3.5rem)] flex-col lg:flex-row">
-        <LeftNavRail
-          activeModule={m.ui.activeModule}
-          onSelectModule={m.ui.setActiveModule}
-          health={health}
-        />
-        <WorkspaceModules m={m} inspector={<ConsoleInspectorSlot m={m} />} />
-      </div>
-      <ConsoleDrawerSlot m={m} />
+      <StepStoryHeader
+        activeModule={m.ui.activeModule}
+        completed={m.ui.completed}
+        onSelectModule={m.ui.setActiveModule}
+      />
+      <StepWorkspaces m={m} />
+      <WalletDetailsDrawer
+        open={m.ui.drawerOpen}
+        onClose={() => m.ui.setDrawerOpen(false)}
+        status={m.ledger.status}
+        loading={m.ledger.loading}
+        mode={m.extWallet.mode}
+        onSelectMode={m.extWallet.setMode}
+        cavos={m.extWallet.cavos}
+        freighter={m.extWallet.freighter}
+        externalAccount={m.extWallet.externalAccount}
+        onRefreshAll={m.extWallet.refreshAll}
+        {...m.extWallet.actions}
+      />
     </div>
   );
 }

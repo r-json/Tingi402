@@ -3,22 +3,26 @@ import { PlaygroundShell } from "@/components/PlaygroundShell";
 import type { ConsoleModuleId } from "@/components/console/types";
 
 export const metadata: Metadata = {
-  title: "Tingi402 Console — Live Stellar Testnet Playground",
+  title: "Tingi402 Live Demo — ReceiptAI Manila Simulator",
   description:
-    "Execute live Stellar x402 micropayments, Trustless Work SLA escrow release/refund flows, and Gaian v2 QRPh anti-blind-signing checks.",
+    "Run a live 3-step indie API business on Stellar Testnet: earn $0.01 per request, auto-refund a crashed $1.00 job, and block a tampered GCash payout.",
 };
 
-function resolveInitialModule(tab?: string): ConsoleModuleId {
-  if (tab === "sla" || tab === "sla-escrow") return "sla-escrow";
-  if (tab === "cashout") return "cashout";
+function resolveInitialModule(params: { step?: string; tab?: string }): ConsoleModuleId {
+  if (params.step === "2" || params.tab === "sla" || params.tab === "sla-escrow") {
+    return "sla-escrow";
+  }
+  if (params.step === "3" || params.tab === "cashout") {
+    return "cashout";
+  }
   return "x402";
 }
 
 export default async function ConsolePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ step?: string; tab?: string }>;
 }) {
   const params = await searchParams;
-  return <PlaygroundShell initialModule={resolveInitialModule(params.tab)} />;
+  return <PlaygroundShell initialModule={resolveInitialModule(params)} />;
 }
