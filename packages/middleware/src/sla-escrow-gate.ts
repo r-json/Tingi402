@@ -5,6 +5,7 @@ import {
   DEFAULT_TRUSTLESS_WORK_DEV_URL,
   DEFAULT_TRUSTLESS_WORK_MAINNET_URL,
   resolveTingi402Config,
+  STELLAR_PUBNET_USDC_ISSUER,
   STELLAR_TESTNET_USDC_ISSUER,
   STELLAR_USDC_DECIMALS,
   type ResolvedTingi402Config,
@@ -43,7 +44,10 @@ function buildEscrowRequiredResponse(config: ResolvedTingi402Config, reason: str
       network: config.network,
       priceUsd: config.normalizedPriceUsd,
       asset: config.resolvedAsset,
-      trustlineIssuer: STELLAR_TESTNET_USDC_ISSUER,
+      trustlineIssuer:
+        config.network === "stellar:pubnet"
+          ? STELLAR_PUBNET_USDC_ISSUER
+          : STELLAR_TESTNET_USDC_ISSUER,
       payTo: config.payTo,
       slaTimeoutMs: config.slaTimeoutMs,
       requiredHeader: "X-Tingi402-Escrow-Id",

@@ -76,9 +76,9 @@ describe("Gaian Non-Blind-Signing Stellar XDR Verifier — Happy Paths (TC-16)",
     expect(res.operationType).toBe("pathPaymentStrictSend");
   });
 
-  it("4. passes pathPaymentStrictReceive with exact USDC destAsset and destAmount", () => {
-    const xdr = makeValidXdr({ operationMode: "pathPaymentStrictReceive" });
-    const res = verifyGaianStellarTx(xdr, BASE_ORDER);
+  it("4. passes pathPaymentStrictReceive with bounded maxPathSendAmount and exact destAmount", () => {
+    const xdr = makeValidXdr({ operationMode: "pathPaymentStrictReceive", pathSendMax: "500" });
+    const res = verifyGaianStellarTx(xdr, { ...BASE_ORDER, maxPathSendAmount: "600" });
     expect(res.ok).toBe(true);
     expect(res.operationType).toBe("pathPaymentStrictReceive");
   });

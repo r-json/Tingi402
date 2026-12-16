@@ -229,6 +229,47 @@ export function getDefaultUsdcContract(network: Tingi402Network): string {
   return network === STELLAR_PUBNET_CAIP2 ? STELLAR_PUBNET_USDC_SAC : STELLAR_TESTNET_USDC_SAC;
 }
 
+function safeUrlOrigin(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
+function shouldInheritEnvFacilitatorKey(
+  parsedUrl: string | undefined,
+  resolvedUrl: string
+): boolean {
+  if (!parsedUrl) return true;
+  const resolvedOrigin = safeUrlOrigin(resolvedUrl);
+  if (!resolvedOrigin) return false;
+  if (resolvedOrigin === "https://channels.openzeppelin.com") return true;
+  const envUrl = process.env.X402_FACILITATOR_URL?.trim();
+  return Boolean(envUrl && safeUrlOrigin(envUrl) === resolvedOrigin);
+}
+
+function readEnvFacilitatorApiKey(): string | undefined {
+  return (
+    process.env.X402_FACILITATOR_API_KEY?.trim() || process.env.OZ_API_KEY?.trim() || undefined
+  );
+}
+
+function resolveFacilitatorSettings(parsed: z.output<typeof Tingi402ConfigSchema>) {
+  const defaultUrl =
+    parsed.network === STELLAR_PUBNET_CAIP2
+      ? DEFAULT_X402_PUBNET_FACILITATOR_URL
+      : DEFAULT_X402_TESTNET_FACILITATOR_URL;
+  const resolvedFacilitatorUrl =
+    parsed.facilitatorUrl || process.env.X402_FACILITATOR_URL?.trim() || defaultUrl;
+  const inheritKey = shouldInheritEnvFacilitatorKey(parsed.facilitatorUrl, resolvedFacilitatorUrl);
+  return {
+    resolvedFacilitatorUrl,
+    facilitatorApiKey:
+      parsed.facilitatorApiKey ?? (inheritKey ? readEnvFacilitatorApiKey() : undefined),
+  };
+}
+
 export function resolveTingi402Config(input: Tingi402Config): ResolvedTingi402Config {
   const result = Tingi402ConfigSchema.safeParse(input);
   if (!result.success) {
@@ -240,18 +281,7 @@ export function resolveTingi402Config(input: Tingi402Config): ResolvedTingi402Co
 
   const parsed = result.data;
   const { raw, x402Price } = normalizePriceUsd(parsed.priceUsd);
-
-  const defaultFacilitatorUrl =
-    parsed.network === STELLAR_PUBNET_CAIP2
-      ? DEFAULT_X402_PUBNET_FACILITATOR_URL
-      : DEFAULT_X402_TESTNET_FACILITATOR_URL;
-
-  const resolvedFacilitatorUrl =
-    parsed.facilitatorUrl ?? process.env.X402_FACILITATOR_URL?.trim() ?? defaultFacilitatorUrl;
-
-  const facilitatorApiKey =
-    parsed.facilitatorApiKey ?? (process.env.X402_FACILITATOR_API_KEY?.trim() || undefined);
-
+  const { resolvedFacilitatorUrl, facilitatorApiKey } = resolveFacilitatorSettings(parsed);
   const resolvedAsset = parsed.asset ?? getDefaultUsdcContract(parsed.network);
 
   return {

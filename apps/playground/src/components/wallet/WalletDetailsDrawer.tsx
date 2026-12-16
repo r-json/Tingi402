@@ -49,9 +49,9 @@ function resolveCallerMeta(
   }
   if (mode === "freighter") {
     return {
-      title: "Caller Account (Freighter)",
+      title: "Caller Account (Varial / Freighter)",
       badgeLabel: "USDC Trustline",
-      emptyWarning: "Connect Freighter extension above to inspect Testnet balances.",
+      emptyWarning: "Connect Varial (formerly Freighter) extension above to inspect balances.",
       account: externalAccount,
     };
   }
@@ -71,7 +71,7 @@ function FacilitatorDiagnosticsCard({ status }: { status: WalletStatusResponse |
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
           <ShieldCheck className="h-4 w-4 text-slate-500" />
-          OpenZeppelin Relayer Facilitator
+          OpenZeppelin Channels x402 Facilitator
         </span>
         <span
           className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${

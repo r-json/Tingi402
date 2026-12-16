@@ -143,6 +143,30 @@ function toHexHashField(value: unknown): string {
   return toStringField(value);
 }
 
+export function buildUnanchoredSlaResult(input: {
+  reason: string;
+  jobId: string;
+  outcome: SlaRegistryOutcome;
+  responseHashHex: string;
+  contractId: string | null;
+  network: Tingi402Network;
+}) {
+  return {
+    anchored: false,
+    reason: input.reason,
+    jobId: input.jobId,
+    outcome: input.outcome,
+    responseHashHex: input.responseHashHex,
+    contractId: input.contractId,
+    contractExplorerUrl: input.contractId
+      ? stellarExpertContractUrl(input.contractId, input.network)
+      : null,
+    txHash: null,
+    explorerUrl: null,
+    stats: null,
+  };
+}
+
 export function parseRawSlaRecord(raw: Record<string, unknown>): SlaRegistryRecord {
   const rawOutcome = Array.isArray(raw.outcome) ? raw.outcome[0] : raw.outcome;
   const outcome: SlaRegistryOutcome = rawOutcome === "Refunded" ? "Refunded" : "Released";

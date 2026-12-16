@@ -10,6 +10,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import {
+  buildUnanchoredSlaResult,
   emptyProviderStats,
   encodeRecordOutcomeInputScVal,
   normalizeResponseHashHex,
@@ -32,6 +33,8 @@ import {
 const READONLY_SIMULATION_SOURCE = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 const POLL_INTERVAL_MS = 1_200;
 const POLL_MAX_ATTEMPTS = 25;
+const SEND_RETRY_MAX_ATTEMPTS = 4;
+const SEND_RETRY_DELAY_MS = 2_000;
 
 export interface SlaRegistryQueryOptions {
   contractId?: string;
@@ -80,13 +83,27 @@ export function resolveSlaRegistryContractId(explicit?: string): string | null {
   );
 }
 
-function resolveRegistryRuntime(options?: SlaRegistryQueryOptions) {
+function resolveRegistryRpcUrl(isPubnet: boolean, explicit?: string): string {
+  const envMainnet = isPubnet ? readEnv("STELLAR_MAINNET_RPC_URL") : undefined;
+  const fallback = isPubnet ? undefined : STELLAR_TESTNET_RPC_URL;
+  const rpcUrl = explicit ?? envMainnet ?? readEnv("STELLAR_RPC_URL") ?? fallback;
+  if (!rpcUrl) {
+    throw new Error(
+      "Mainnet Stellar RPC URL required for stellar:pubnet (set STELLAR_MAINNET_RPC_URL or rpcUrl)."
+    );
+  }
+  return rpcUrl;
+}
+
+export function resolveRegistryRuntime(options?: SlaRegistryQueryOptions) {
   const network: Tingi402Network = options?.network ?? "stellar:testnet";
-  const rpcUrl = options?.rpcUrl ?? readEnv("STELLAR_RPC_URL") ?? STELLAR_TESTNET_RPC_URL;
-  const contractId = resolveSlaRegistryContractId(options?.contractId);
-  const networkPassphrase =
-    network === "stellar:pubnet" ? STELLAR_PUBNET_PASSPHRASE : STELLAR_TESTNET_PASSPHRASE;
-  return { network, rpcUrl, contractId, networkPassphrase };
+  const isPubnet = network === "stellar:pubnet";
+  return {
+    network,
+    rpcUrl: resolveRegistryRpcUrl(isPubnet, options?.rpcUrl),
+    contractId: resolveSlaRegistryContractId(options?.contractId),
+    networkPassphrase: isPubnet ? STELLAR_PUBNET_PASSPHRASE : STELLAR_TESTNET_PASSPHRASE,
+  };
 }
 
 async function simulateRegistryRead(params: {
@@ -167,6 +184,30 @@ async function pollTxConfirmation(server: rpc.Server, hash: string): Promise<voi
   throw new Error(`Timed out waiting for TingiSlaRegistry tx ${hash}`);
 }
 
+export async function sendTransactionWithRetry<T>(params: {
+  send: () => Promise<{ status: string; hash: string; errorResult?: unknown } & T>;
+  maxAttempts?: number;
+  delayMs?: number;
+}): Promise<{ status: string; hash: string; errorResult?: unknown } & T> {
+  const maxAttempts = params.maxAttempts ?? SEND_RETRY_MAX_ATTEMPTS;
+  const delayMs = params.delayMs ?? SEND_RETRY_DELAY_MS;
+  let sent = await params.send();
+
+  for (let attempt = 1; sent.status === "TRY_AGAIN_LATER" && attempt < maxAttempts; attempt += 1) {
+    if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    sent = await params.send();
+  }
+  if (sent.status === "ERROR") {
+    throw new Error(
+      `TingiSlaRegistry sendTransaction rejected: ${JSON.stringify(sent.errorResult)}`
+    );
+  }
+  if (sent.status === "TRY_AGAIN_LATER") {
+    throw new Error("TingiSlaRegistry sendTransaction not queued (TRY_AGAIN_LATER exhausted).");
+  }
+  return sent;
+}
+
 async function submitRecordOutcomeTx(params: {
   server: rpc.Server;
   contractId: string;
@@ -191,38 +232,11 @@ async function submitRecordOutcomeTx(params: {
 
   const prepared = await params.server.prepareTransaction(tx);
   prepared.sign(params.recorderKeypair);
-  const sent = await params.server.sendTransaction(prepared);
-  if (sent.status === "ERROR") {
-    throw new Error(
-      `TingiSlaRegistry sendTransaction rejected: ${JSON.stringify(sent.errorResult)}`
-    );
-  }
+  const sent = await sendTransactionWithRetry({
+    send: () => params.server.sendTransaction(prepared),
+  });
   await pollTxConfirmation(params.server, sent.hash);
   return sent.hash;
-}
-
-function buildUnanchoredResult(input: {
-  reason: string;
-  jobId: string;
-  outcome: SlaRegistryOutcome;
-  responseHashHex: string;
-  contractId: string | null;
-  network: Tingi402Network;
-}): AnchorSlaOutcomeResult {
-  return {
-    anchored: false,
-    reason: input.reason,
-    jobId: input.jobId,
-    outcome: input.outcome,
-    responseHashHex: input.responseHashHex,
-    contractId: input.contractId,
-    contractExplorerUrl: input.contractId
-      ? stellarExpertContractUrl(input.contractId, input.network)
-      : null,
-    txHash: null,
-    explorerUrl: null,
-    stats: null,
-  };
 }
 
 async function executeAnchorOnChain(input: {
@@ -283,7 +297,7 @@ export async function anchorSlaOutcome(
     const reason = !runtime.contractId
       ? "NEXT_PUBLIC_SLA_REGISTRY_CONTRACT_ID is not configured."
       : "SLA_REGISTRY_RECORDER_SECRET / TRUSTLESS_WORK_ARBITER_SECRET is not configured.";
-    return buildUnanchoredResult({
+    return buildUnanchoredSlaResult({
       reason,
       jobId,
       outcome: params.outcome,
