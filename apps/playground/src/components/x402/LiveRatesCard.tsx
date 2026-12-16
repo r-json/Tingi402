@@ -7,23 +7,55 @@ import type { ReflectorOraclePayload } from "./types";
 interface FxChip {
   code: string;
   value: string;
+  source?: string;
+}
+
+const CORRIDOR_ORDER = ["PHP", "CLP", "TRY", "BRL", "MXN"] as const;
+
+function formatCorridorValue(code: string, unitsPerUsd: number): string {
+  const amount = 0.01 * unitsPerUsd;
+  if (code === "PHP") return `₱${amount.toFixed(2)}`;
+  if (code === "CLP") return `$${amount.toFixed(2)}`;
+  if (code === "TRY") return `₺${amount.toFixed(2)}`;
+  if (code === "BRL") return `R$${amount.toFixed(3)}`;
+  if (code === "MXN") return `$${amount.toFixed(3)}`;
+  return amount.toFixed(3);
+}
+
+type FxRow = NonNullable<ReflectorOraclePayload["fxReference"]>[number];
+
+function resolveCorridorChip(
+  code: string,
+  fxMap: Map<string, FxRow>,
+  phpRate: GaianRateUi | null
+): FxChip | null {
+  if (code === "PHP" && phpRate?.exchangeRate) {
+    const php = Number(phpRate.exchangeRate);
+    if (Number.isFinite(php)) {
+      return { code: "PHP", value: formatCorridorValue("PHP", php), source: "Gaian v2" };
+    }
+  }
+  const fx = fxMap.get(code);
+  if (!fx?.unitsPerUsd) return null;
+  return { code, value: formatCorridorValue(code, fx.unitsPerUsd), source: fx.source };
 }
 
 function buildFxChips(
   oracle: ReflectorOraclePayload | null,
   phpRate: GaianRateUi | null
 ): FxChip[] {
-  const chips: FxChip[] = [];
-  if (phpRate?.exchangeRate) {
-    const php = Number(phpRate.exchangeRate);
-    if (Number.isFinite(php)) chips.push({ code: "PHP", value: `₱${(0.01 * php).toFixed(2)}` });
-  }
-  for (const fx of oracle?.fxReference ?? []) {
-    if (fx.unitsPerUsd === null) continue;
-    chips.push({ code: fx.asset, value: (0.01 * fx.unitsPerUsd).toFixed(3) });
-  }
+  const fxMap = new Map(
+    (oracle?.fxReference ?? []).map((item) => [item.asset.toUpperCase(), item])
+  );
+  const chips = CORRIDOR_ORDER.map((code) => resolveCorridorChip(code, fxMap, phpRate)).filter(
+    (chip): chip is FxChip => chip !== null
+  );
   if (oracle?.xlmAmount) {
-    chips.push({ code: "XLM", value: Number(oracle.xlmAmount).toFixed(3) });
+    chips.push({
+      code: "XLM",
+      value: Number(oracle.xlmAmount).toFixed(3),
+      source: "Reflector SEP-40",
+    });
   }
   return chips;
 }
@@ -71,10 +103,11 @@ export function LiveRatesCard(props: {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-neutral-200/80 bg-white px-4 py-3 shadow-2xs">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium text-[#52525B]">Live $0.01 local value:</span>
+        <span className="text-xs font-medium text-[#52525B]">Live $0.01 bridge value:</span>
         {chips.map((chip) => (
           <span
             key={chip.code}
+            title={chip.source ? `Source: ${chip.source}` : undefined}
             className="whitespace-nowrap rounded-md border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#0A0A0A]"
           >
             <strong className="font-semibold">{chip.code}</strong> {chip.value}

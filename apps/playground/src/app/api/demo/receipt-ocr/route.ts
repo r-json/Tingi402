@@ -3,7 +3,7 @@ import {
   type NextAppRouteHandler,
   type Tingi402HandlerContext,
 } from "@tingi402/middleware/next";
-import { getPlaygroundServerConfig, parsePhilippineReceipt } from "@/lib/tingi-server";
+import { getPlaygroundServerConfig, parseLocalizedReceipt } from "@/lib/tingi-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -28,10 +28,12 @@ async function handleReceiptOcr(req: Request, ctx: Tingi402HandlerContext): Prom
       ? body.receiptText
       : DEFAULT_SAMPLE_RECEIPT;
 
+  const parsed = parseLocalizedReceipt(receiptText);
   return Response.json({
     ok: true,
-    service: "tingi402-ph-receipt-ocr",
-    parsed: parsePhilippineReceipt(receiptText),
+    service: "tingi402-localized-receipt-ocr",
+    corridor: parsed.corridor,
+    parsed,
     payment: {
       mode: ctx.payment.mode,
       network: ctx.payment.network,
