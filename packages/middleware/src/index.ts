@@ -67,7 +67,9 @@ export function tingi402(config: Tingi402Config, options?: WithTingi402Options):
 
 export * from "./types.js";
 export * from "./reflector.js";
+export * from "./receipt-parser.js";
 export * from "./sla-proof.js";
+export * from "./sla-registry.js";
 export * from "./trustless-work-client.js";
 export * from "./sla-escrow-gate.js";
 export * from "./gaian-verifier.js";
