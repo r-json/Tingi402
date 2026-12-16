@@ -6,8 +6,10 @@
   "description": "Automated Apple Keynote-style launch video pipeline for Tingi402 (Playwright + 60fps Kinetic HTML + TTS + FFmpeg)",
   "scripts": {
     "audio": "node generate-audio.mjs",
+    "music": "node generate-music.mjs",
     "record": "node record-walkthrough.mjs",
     "render": "node render-final.mjs",
+    "founder-cut": "node generate-music.mjs && node render-founder-cut.mjs",
     "all": "node generate-audio.mjs && node record-walkthrough.mjs && node render-final.mjs"
   },
   "dependencies": {
