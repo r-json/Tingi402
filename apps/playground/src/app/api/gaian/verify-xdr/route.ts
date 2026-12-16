@@ -14,6 +14,8 @@ import {
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
+
 interface VerifyXdrBody {
   qrString?: string;
   country?: string;
@@ -29,7 +31,10 @@ function handleDirectXdrAudit(xdr: string, expected: ExpectedGaianOrder, tamperM
   const tamper = tamperMemo ? tamperGaianXdrMemo(xdr, expected.network) : null;
   const candidateXdr = tamper ? tamper.tamperedXdr : xdr;
   const audit = verifyGaianStellarTx(candidateXdr, expected);
-  return Response.json({ ok: true, mode: "direct-xdr", tamper, audit, candidateXdr });
+  return Response.json(
+    { ok: true, mode: "direct-xdr", tamper, audit, candidateXdr },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 function normalizeAuditRequest(body: VerifyXdrBody) {
@@ -54,13 +59,58 @@ function auditReplayBundle(params: { usdcAmount: string; country: string; tamper
   return { replay, tamper, candidateXdr, audit };
 }
 
+function buildFallbackSampleQr(country: string) {
+  return {
+    requestId: "offline-sample-fallback",
+    qrInfo: {
+      isValid: true,
+      encodedString: SAMPLE_PH_QRPH_GCASH,
+      country,
+      qrProvider: "qrph",
+      bankBin: "GXCHPHM2",
+      accountNumber: "09171234567",
+      beneficiaryName: "TINGI402 DEV SHOP",
+      bankName: "G-XCHANGE, INC. – TAGUIG CITY",
+    },
+  };
+}
+
+function buildFallbackRate(country: string) {
+  return {
+    requestId: "offline-rate-fallback",
+    matched: {
+      country,
+      fiatCurrency: "PHP",
+      settlementCurrency: "USDC",
+      routeId: 2,
+      exchangeRate: "63.25",
+      capturedAt: new Date().toISOString(),
+    },
+  };
+}
+
+async function resolveQrAndRate(
+  client: LiveGaianClient,
+  req: ReturnType<typeof normalizeAuditRequest>
+) {
+  const isBuiltInSample = req.qrString === SAMPLE_PH_QRPH_GCASH;
+  const [parsed, fx] = await Promise.all([
+    client
+      .parseQr({ qrString: req.qrString, country: req.country })
+      .catch((err) => (isBuiltInSample ? buildFallbackSampleQr(req.country) : Promise.reject(err))),
+    client
+      .getExchangeRate({ country: req.country, settlementCurrency: "USDC" })
+      .catch(() => buildFallbackRate(req.country)),
+  ]);
+  const upstreamDegraded =
+    parsed.requestId === "offline-sample-fallback" || fx.requestId === "offline-rate-fallback";
+  return { parsed, fx, upstreamDegraded };
+}
+
 async function runLiveGaianAudit(client: LiveGaianClient, body: VerifyXdrBody) {
   const req = normalizeAuditRequest(body);
-  const [parsed, fx] = await Promise.all([
-    client.parseQr({ qrString: req.qrString, country: req.country }),
-    client.getExchangeRate({ country: req.country, settlementCurrency: "USDC" }),
-  ]);
-  const rateNum = fx.matched ? Number(fx.matched.exchangeRate) : 58.0;
+  const { parsed, fx, upstreamDegraded } = await resolveQrAndRate(client, req);
+  const rateNum = fx.matched ? Number(fx.matched.exchangeRate) : 63.25;
   const fiatAmount = Number((Number(req.usdcAmount) * rateNum).toFixed(2));
   const quoteOutcome = await client.attemptStellarQuote({
     qrString: req.qrString,
@@ -75,6 +125,7 @@ async function runLiveGaianAudit(client: LiveGaianClient, body: VerifyXdrBody) {
     chainId: GAIAN_STELLAR_CHAIN_ID,
     environment: client.environment,
     executionMode: quoteOutcome.liveQuoted ? "live-gaian" : "verified-offline-replay",
+    upstreamDegraded,
     qrInfo: parsed.qrInfo,
     parseQrRequestId: parsed.requestId,
     rate: fx.matched,
@@ -103,9 +154,14 @@ export async function POST(req: Request): Promise<Response> {
   if (!loaded.ok) return loaded.response;
 
   try {
-    return Response.json(await runLiveGaianAudit(loaded.client, body));
+    return Response.json(await runLiveGaianAudit(loaded.client, body), {
+      headers: NO_STORE_HEADERS,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return Response.json({ ok: false, error: "gaian_verify_failed", message }, { status: 400 });
+    return Response.json(
+      { ok: false, error: "gaian_verify_failed", message },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 }

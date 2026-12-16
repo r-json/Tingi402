@@ -119,11 +119,13 @@ export const PREVIEW_STEPS: Record<SlaDemoOutcome, readonly EscrowStepMeta[]> = 
     { step: "change-milestone-status", ...STEP_LABELS["change-milestone-status"]! },
     { step: "approve-milestone", ...STEP_LABELS["approve-milestone"]! },
     { step: "release-funds", ...STEP_LABELS["release-funds"]! },
+    { step: "anchor-sla-registry", ...STEP_LABELS["anchor-sla-registry"]! },
   ],
   crash: [
     { step: "deploy", ...STEP_LABELS.deploy! },
     { step: "fund", ...STEP_LABELS.fund! },
     { step: "start-dispute", ...STEP_LABELS["start-dispute"]! },
     { step: "resolve-dispute", ...STEP_LABELS["resolve-dispute"]! },
+    { step: "anchor-sla-registry", ...STEP_LABELS["anchor-sla-registry"]! },
   ],
 };

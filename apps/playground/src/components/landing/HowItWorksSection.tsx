@@ -51,11 +51,11 @@ const STAGE_TABS: readonly StageTabConfig[] = [
     description:
       "When a client pays $1.00 for a heavy job, the money waits in a neutral vault. If your server works, you get paid. If it crashes, they get refunded automatically.",
     bullets: [
-      "Strangers can trust your indie API without risking upfront money",
+      "Inspect live on-chain provider uptime on TingiSlaRegistry before paying",
       "Healthy 200 OK completion releases +$1.00 directly to your balance",
-      "Simulated 500 server crash triggers an instant full $1.00 refund",
+      "Simulated 500 crash auto-refunds $1.00 and attests the SLA outcome on Soroban",
     ],
-    poweredBy: "Powered by Trustless Work",
+    poweredBy: "Powered by Trustless Work + TingiSlaRegistry (Soroban Rust)",
     ctaLabel: "Launch Step 2 in Console",
     ctaHref: "/console?step=2",
     icon: ShieldCheck,

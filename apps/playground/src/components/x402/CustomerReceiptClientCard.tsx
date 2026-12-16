@@ -257,6 +257,25 @@ function ClientCardHeader() {
   );
 }
 
+function ActionErrorBanner(props: { error: string; busy: boolean; onRetry: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+      <div className="flex min-w-0 items-start gap-2">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+        <span>{props.error}</span>
+      </div>
+      <button
+        type="button"
+        onClick={props.onRetry}
+        disabled={props.busy}
+        className="shrink-0 rounded-full border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 export function CustomerReceiptClientCard(props: CustomerReceiptClientCardProps) {
   const rateNum = props.phpRate ? Number(props.phpRate.exchangeRate) : NaN;
   const phpEstimate = Number.isFinite(rateNum) ? (0.01 * rateNum).toFixed(2) : "0.64";
@@ -283,10 +302,11 @@ export function CustomerReceiptClientCard(props: CustomerReceiptClientCardProps)
         />
       )}
       {props.actionError && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-          <span>{props.actionError}</span>
-        </div>
+        <ActionErrorBanner
+          error={props.actionError}
+          busy={props.busy}
+          onRetry={props.onPayAndUnlock}
+        />
       )}
     </section>
   );

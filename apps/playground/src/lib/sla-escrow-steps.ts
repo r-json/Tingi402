@@ -2,6 +2,7 @@ import {
   buildMilestoneEvidence,
   SLA_CALLER_HEADER,
   SLA_ESCROW_ID_HEADER,
+  STELLAR_PUBNET_USDC_ISSUER,
   STELLAR_TESTNET_USDC_ISSUER,
   type SignedEscrowStepResult,
   type TrustlessWorkApiClient,
@@ -58,7 +59,11 @@ async function deploySingleEscrow(params: {
     amount: amountUsd,
     platformFee: 0,
     milestones: [{ description: `Deliver ${batchName} JSON + SHA-256 proof within 15s SLA` }],
-    trustline: { symbol: "USDC", address: STELLAR_TESTNET_USDC_ISSUER },
+    trustline: {
+      symbol: "USDC",
+      address:
+        cfg.network === "stellar:pubnet" ? STELLAR_PUBNET_USDC_ISSUER : STELLAR_TESTNET_USDC_ISSUER,
+    },
   });
   return client.signAndSubmit({
     step: "deploy",

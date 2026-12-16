@@ -129,6 +129,25 @@ function RunSimulationBar(props: {
   );
 }
 
+function ScenarioErrorBanner(props: { error: string; running: boolean; onRetry: () => void }) {
+  return (
+    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+      <div className="flex min-w-0 items-start gap-2">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+        <span>{props.error}</span>
+      </div>
+      <button
+        type="button"
+        onClick={props.onRetry}
+        disabled={props.running}
+        className="shrink-0 rounded-full border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
   return (
     <section className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-card">
@@ -160,10 +179,7 @@ export function SlaScenarioSelector(props: SlaScenarioSelectorProps) {
         onRun={props.onRun}
       />
       {props.error && (
-        <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-          <span>{props.error}</span>
-        </div>
+        <ScenarioErrorBanner error={props.error} running={props.running} onRetry={props.onRun} />
       )}
     </section>
   );

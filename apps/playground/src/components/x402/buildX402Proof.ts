@@ -58,8 +58,18 @@ export function buildX402ProofBundle(
 ): RawProofBundle | null {
   const sections = [...buildProbeSections(probe, Boolean(paid)), ...buildPaidSections(paid)];
   if (sections.length === 0) return null;
+  const headerBadge = paid?.settlement.explorerUrl
+    ? {
+        label: "Verified Gasless x402 Settlement (0 XLM Gas)",
+        detail: paid.settlement.txHash
+          ? `Tx ${paid.settlement.txHash.slice(0, 12)}... · Settled in ${(paid.elapsedMs / 1000).toFixed(2)}s`
+          : undefined,
+        href: paid.settlement.explorerUrl,
+        linkText: "Stellar Expert",
+      }
+    : undefined;
   const summary = paid
     ? `Settled on Stellar Testnet in ${(paid.elapsedMs / 1000).toFixed(2)}s (0 XLM buyer gas).`
     : "Captured live HTTP 402 Payment Required challenge from /api/demo/receipt-ocr.";
-  return { summary, sections };
+  return { summary, headerBadge, sections };
 }

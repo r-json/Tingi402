@@ -112,6 +112,13 @@ export function buildCodeSnippet(params: SnippetParams): string {
   const routeName = params.mode === "sla-escrow" ? "/api/demo/async-job" : "/api/demo/receipt-ocr";
 
   if (params.target === "cli") {
+    if (params.mode === "x402") {
+      return `# Autonomous AI Agent: check Soroban SLA + Reflector + settle $0.01 (0 XLM gas)
+pnpm tingi402 agent-check \\
+  https://tingi402.vercel.app/api/demo/receipt-ocr \\
+  --max-usd 0.05 \\
+  --min-uptime-bps 5000`;
+    }
     return `# Auto-pay from CLI or any AI agent
 API="https://tingi402.vercel.app"
 pnpm tingi402 call \\

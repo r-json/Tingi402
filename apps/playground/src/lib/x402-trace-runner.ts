@@ -159,13 +159,27 @@ function buildSettlementReceipt(
   };
 }
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
+const TRANSIENT_FACILITATOR_STATUSES = new Set([429, 502, 503, 504]);
+
+function extractFailureMessage(apiResponse: unknown, status: number): string {
+  if (apiResponse && typeof apiResponse === "object") {
+    const rec = apiResponse as { message?: unknown; reason?: unknown; error?: unknown };
+    if (typeof rec.message === "string" && rec.message.trim()) return rec.message;
+    if (typeof rec.reason === "string" && rec.reason.trim()) return rec.reason;
+    if (typeof rec.error === "string" && rec.error.trim()) return rec.error;
+  }
+  return `x402 settlement failed with HTTP ${status}. Please retry.`;
+}
+
 async function finalizeTracedResponse(params: FinalizeParams): Promise<Response> {
   const apiResponse = await params.finalRes.json().catch(() => null);
   if (!params.finalRes.ok) {
+    const message = extractFailureMessage(apiResponse, params.finalRes.status);
     const errBody = { ok: false, status: params.finalRes.status, error: "x402_payment_failed" };
     return Response.json(
-      { ...errBody, ...params.collector, response: apiResponse },
-      { status: params.finalRes.status }
+      { ...errBody, message, ...params.collector, response: apiResponse },
+      { status: params.finalRes.status, headers: NO_STORE_HEADERS }
     );
   }
   const after = await snapshotBalances(params.buyerKey, params.payTo);
@@ -177,14 +191,33 @@ async function finalizeTracedResponse(params: FinalizeParams): Promise<Response>
     sellerBefore: params.before.seller,
     sellerAfter: after.seller,
   };
-  return Response.json({
-    ok: true,
-    elapsedMs: Date.now() - params.startedAt,
-    ...params.collector,
-    settlement,
-    balances,
-    apiResponse,
-  });
+  return Response.json(
+    {
+      ok: true,
+      elapsedMs: Date.now() - params.startedAt,
+      ...params.collector,
+      settlement,
+      balances,
+      apiResponse,
+    },
+    { headers: NO_STORE_HEADERS }
+  );
+}
+
+async function executePayWithSingleTransientRetry(
+  fetchWithPay: ReturnType<typeof createTingi402FetchClient>,
+  url: string,
+  receiptText: string
+): Promise<Response> {
+  const init: RequestInit = {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ receiptText }),
+  };
+  const first = await fetchWithPay(url, init);
+  if (first.ok || !TRANSIENT_FACILITATOR_STATUSES.has(first.status)) return first;
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  return fetchWithPay(url, init);
 }
 
 function buildSandboxClient(
@@ -215,11 +248,11 @@ export async function runSandboxX402Payment(params: {
   const fetchWithPay = buildSandboxClient(cfg, collector);
 
   try {
-    const finalRes = await fetchWithPay(`${params.requestOrigin}/api/demo/receipt-ocr`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ receiptText: params.receiptText }),
-    });
+    const finalRes = await executePayWithSingleTransientRetry(
+      fetchWithPay,
+      `${params.requestOrigin}/api/demo/receipt-ocr`,
+      params.receiptText
+    );
     return finalizeTracedResponse({
       finalRes,
       startedAt,
@@ -233,7 +266,7 @@ export async function runSandboxX402Payment(params: {
     const message = error instanceof Error ? error.message : String(error);
     return Response.json(
       { ok: false, error: "x402_execution_error", message, ...collector },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

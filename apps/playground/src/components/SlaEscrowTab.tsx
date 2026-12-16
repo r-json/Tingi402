@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
+import { fetchWithFriendlyTimeout, parseJsonResponseSafe } from "./console/fetchJsonWithTimeout";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
 import { buildSlaWorkbenchEvents } from "./sla/buildSlaEvents";
 import { buildSlaProofBundle } from "./sla/buildSlaProof";
@@ -28,14 +29,18 @@ async function postSlaEscrowDemo(
   outcome: SlaDemoOutcome,
   batchName: string
 ): Promise<SlaEscrowDemoResponse> {
-  const res = await fetch("/api/demo/sla-escrow", {
-    method: "POST",
+  const res = await fetchWithFriendlyTimeout("/api/demo/sla-escrow", {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ outcome, batchName }),
+    timeoutMs: 58_000,
+    timeoutMessage:
+      "Trustless Work + Soroban attestation took longer than expected. Click Retry to run again.",
   });
-  const data = (await res.json()) as SlaEscrowDemoResponse;
-  if (!res.ok || !data.ok) {
-    throw new Error(data.message || `Escrow simulation failed (HTTP ${res.status})`);
+  const data = await parseJsonResponseSafe<SlaEscrowDemoResponse>(res);
+  if (!res.ok || !data?.ok) {
+    throw new Error(
+      data?.message || `Escrow simulation failed (HTTP ${res.status}). Click Retry to try again.`
+    );
   }
   return data;
 }
@@ -63,6 +68,8 @@ function useProviderReliabilityStats() {
       if (!res.ok) return;
       const data = (await res.json()) as { ok?: boolean; stats?: ProviderReliabilityUiStats };
       if (data.ok && data.stats) setStats(data.stats);
+    } catch {
+      // Preserve last known Soroban reliability snapshot on transient network hiccups
     } finally {
       setLoading(false);
     }
