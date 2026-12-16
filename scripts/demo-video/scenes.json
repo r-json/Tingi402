@@ -1,0 +1,188 @@
+{
+  "title": "Tingi402 — Apple Keynote Launch Film",
+  "targetUrl": "https://tingi402.vercel.app",
+  "outputFile": "artifacts/demo-video/tingi402-apple-launch.mp4",
+  "fps": 60,
+  "width": 1280,
+  "height": 720,
+  "voice": {
+    "openaiModel": "gpt-4o-mini-tts",
+    "openaiFallbackModel": "tts-1-hd",
+    "openaiVoice": "onyx",
+    "edgeVoice": "en-US-AndrewMultilingualNeural",
+    "edgeRate": "+5%"
+  },
+  "acts": [
+    {
+      "id": "scene-01",
+      "actNumber": 1,
+      "title": "Act 01 · Kinetic Cold Open",
+      "type": "kinetic",
+      "kineticAct": "01",
+      "targetRange": "0:00–0:16",
+      "padStartSec": 0.35,
+      "padEndSec": 0.75,
+      "narration": "You built a great API. [PAUSE 0.3s] But Stripe doesn't support your country—and nobody wants a twenty-dollar subscription just to try it once. [PAUSE 0.4s] Meet Tingi402. [PAUSE 0.3s] Pay-per-call billing and crash protection for APIs, powered by Stellar.",
+      "ttsNarration": "You built a great A P I. [PAUSE 0.3s] But Stripe doesn't support your country, and nobody wants a twenty-dollar subscription just to try it once. [PAUSE 0.4s] Meet Tingee four-oh-two. [PAUSE 0.3s] Pay-per-call billing and crash protection for A P Is, powered by Stellar.",
+      "subtitles": [
+        { "match": "You built a great", "text": "You built a great API." },
+        { "match": "But Stripe", "text": "But Stripe doesn't support your country—" },
+        {
+          "match": "nobody wants",
+          "text": "and nobody wants a $20 subscription just to try it once."
+        },
+        { "match": "Meet Tingee", "text": "Meet Tingi402." },
+        {
+          "match": "Pay-per-call",
+          "text": "Pay-per-call billing and crash protection for APIs, powered by Stellar."
+        }
+      ]
+    },
+    {
+      "id": "scene-02",
+      "actNumber": 2,
+      "title": "Act 02 · The Product Overview",
+      "type": "live",
+      "route": "/",
+      "targetRange": "0:16–0:34",
+      "padStartSec": 0.25,
+      "padEndSec": 0.65,
+      "narration": "Inspired by Philippine tingi—paying only for the exact drop you use—Tingi402 lets any developer charge one cent per request, auto-refund crashed jobs, and cash out to local QR rails. In five lines of TypeScript.",
+      "ttsNarration": "Inspired by Philippine tingee, paying only for the exact drop you use, [PAUSE 0.2s] Tingee four-oh-two lets any developer charge one cent per request, auto-refund crashed jobs, and cash out to local Q R rails. [PAUSE 0.25s] In five lines of TypeScript.",
+      "subtitles": [
+        {
+          "match": "Inspired by",
+          "text": "Inspired by Philippine tingi—paying only for the exact drop you use—"
+        },
+        { "match": "Tingee four", "text": "Tingi402 lets any developer charge $0.01 per request," },
+        {
+          "match": "auto-refund",
+          "text": "auto-refund crashed jobs, and cash out to local QR rails."
+        },
+        { "match": "In five lines", "text": "In five lines of TypeScript." }
+      ]
+    },
+    {
+      "id": "scene-03",
+      "actNumber": 3,
+      "title": "Act 03 · Act I: Earn $0.01 Per Call",
+      "type": "live",
+      "route": "/console?step=1",
+      "targetRange": "0:34–1:04",
+      "padStartSec": 0.3,
+      "padEndSec": 0.85,
+      "narration": "Watch it live. A customer calls our receipt scanner API and hits a one-cent paywall. [CLICK] One click settles USDC on Stellar Testnet in five seconds—with zero gas fees for the buyer. The receipt unlocks, and our developer balance ticks up instantly.",
+      "ttsNarration": "Watch it live. [PAUSE 0.25s] A customer calls our receipt scanner A P I and hits a one-cent paywall. [PAUSE 0.35s] One click settles U S D C on Stellar Testnet in five seconds, with zero gas fees for the buyer. [PAUSE 0.3s] The receipt unlocks, and our developer balance ticks up instantly.",
+      "subtitles": [
+        { "match": "Watch it live", "text": "Watch it live." },
+        {
+          "match": "A customer calls",
+          "text": "A customer calls our receipt scanner API and hits a $0.01 paywall."
+        },
+        {
+          "match": "One click settles",
+          "text": "One click settles USDC on Stellar Testnet in ~5 seconds—"
+        },
+        { "match": "with zero gas", "text": "with 0 XLM gas fees for the buyer." },
+        {
+          "match": "The receipt unlocks",
+          "text": "The receipt unlocks, and our developer balance ticks up instantly."
+        }
+      ]
+    },
+    {
+      "id": "scene-04",
+      "actNumber": 4,
+      "title": "Act 04 · Act II: Auto-Refund on Crash",
+      "type": "hybrid",
+      "kineticIntro": {
+        "kineticAct": "04-intro",
+        "durationSec": 2.2,
+        "headline": "Big job. Server crashes. Zero drama."
+      },
+      "route": "/console?step=2",
+      "targetRange": "1:04–1:34",
+      "padStartSec": 0.25,
+      "padEndSec": 0.9,
+      "narration": "What about bigger one-dollar jobs? Strangers hesitate to prepay indie servers. [PAUSE 0.3s] With Trustless Work escrow built in, funds stay locked until your API succeeds. If your server crashes with a five-hundred error, Tingi402 triggers an automatic refund.",
+      "ttsNarration": "What about bigger one-dollar jobs? [PAUSE 0.2s] Strangers hesitate to prepay indie servers. [PAUSE 0.3s] With Trustless Work escrow built in, funds stay locked until your A P I succeeds. [PAUSE 0.3s] If your server crashes with a five-hundred error, Tingee four-oh-two triggers an automatic refund.",
+      "subtitles": [
+        {
+          "match": "What about",
+          "text": "What about bigger $1.00 jobs? Strangers hesitate to prepay indie servers."
+        },
+        {
+          "match": "With Trustless",
+          "text": "With Trustless Work escrow built in, funds stay locked until your API succeeds."
+        },
+        {
+          "match": "If your server",
+          "text": "If your server crashes with a 500 error, Tingi402 triggers an automatic refund."
+        }
+      ]
+    },
+    {
+      "id": "scene-05",
+      "actNumber": 5,
+      "title": "Act 05 · Act III: Cash Out & Anti-Tamper Firewall",
+      "type": "hybrid",
+      "kineticIntro": {
+        "kineticAct": "05-intro",
+        "durationSec": 2.2,
+        "headline": "Your earnings. In Pesos. Protected."
+      },
+      "route": "/console?step=3",
+      "targetRange": "1:34–2:00",
+      "padStartSec": 0.25,
+      "padEndSec": 0.9,
+      "narration": "When you're ready to withdraw, Gaian converts your USDC straight into Philippine Pesos via QRPh. [PAUSE 0.3s] And before anything is signed, Tingi402 checks six security rules—catching and blocking a tampered payout ID before a single cent leaves your wallet.",
+      "ttsNarration": "When you're ready to withdraw, Guy-an converts your U S D C straight into Philippine Pesos via Q R P H. [PAUSE 0.3s] And before anything is signed, Tingee four-oh-two checks six security rules, catching and blocking a tampered payout I D before a single cent leaves your wallet.",
+      "subtitles": [
+        {
+          "match": "When you're ready",
+          "text": "When you're ready to withdraw, Gaian converts USDC into Philippine Pesos via QRPh."
+        },
+        {
+          "match": "And before",
+          "text": "Before anything is signed, Tingi402 checks 6 security rules—"
+        },
+        {
+          "match": "catching and",
+          "text": "catching and blocking a tampered payout ID before a single cent leaves."
+        }
+      ]
+    },
+    {
+      "id": "scene-06",
+      "actNumber": 6,
+      "title": "Act 06 · 5-Line Developer Integration",
+      "type": "live",
+      "route": "/#code",
+      "targetRange": "2:00–2:12",
+      "padStartSec": 0.25,
+      "padEndSec": 0.7,
+      "narration": "No custom smart contracts. No credit card gateways. Just wrap your route in five lines of code and ship.",
+      "ttsNarration": "No custom smart contracts. [PAUSE 0.2s] No credit card gateways. [PAUSE 0.25s] Just wrap your route in five lines of code and ship.",
+      "subtitles": [
+        { "match": "No custom", "text": "No custom smart contracts. No credit card gateways." },
+        { "match": "Just wrap", "text": "Just wrap your route in 5 lines of code and ship." }
+      ]
+    },
+    {
+      "id": "scene-07",
+      "actNumber": 7,
+      "title": "Act 07 · Apple-Style Bento Spec Grid Finale",
+      "type": "kinetic",
+      "kineticAct": "07",
+      "targetRange": "2:12–2:25",
+      "padStartSec": 0.4,
+      "padEndSec": 1.6,
+      "narration": "Five audited Stellar tools. One five-line SDK. Try Tingi402 live on Testnet today.",
+      "ttsNarration": "Five audited Stellar tools. [PAUSE 0.3s] One five-line S D K. [PAUSE 0.35s] Try Tingee four-oh-two live on Testnet today.",
+      "subtitles": [
+        { "match": "Five audited", "text": "Five audited Stellar tools. One 5-line SDK." },
+        { "match": "Try Tingee", "text": "Try Tingi402 live on Testnet today." }
+      ]
+    }
+  ]
+}

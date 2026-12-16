@@ -1,0 +1,20 @@
+{
+  "name": "tingi402-demo-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated Apple Keynote-style launch video pipeline for Tingi402 (Playwright + 60fps Kinetic HTML + TTS + FFmpeg)",
+  "scripts": {
+    "audio": "node generate-audio.mjs",
+    "music": "node generate-music.mjs",
+    "record": "node record-walkthrough.mjs",
+    "render": "node render-final.mjs",
+    "founder-cut": "node generate-music.mjs && node render-founder-cut.mjs",
+    "all": "node generate-audio.mjs && node record-walkthrough.mjs && node render-final.mjs"
+  },
+  "dependencies": {
+    "@andresaya/edge-tts": "^1.9.1",
+    "dotenv": "^16.5.0",
+    "playwright-core": "^1.52.0"
+  }
+}
