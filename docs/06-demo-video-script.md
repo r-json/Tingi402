@@ -1,6 +1,7 @@
 # 06 — Tingi402 Apple Keynote Launch Film Script & Pipeline (~2m 15s)
 
 > **Style Direction:** Apple Keynote Launch Film (inspired by iPhone 18 Pro Max finish reveals)  
+> **Published Demo Video (YouTube):** [https://youtu.be/WSNA2tZLyKk](https://youtu.be/WSNA2tZLyKk)  
 > **Target Runtime:** `~2:15` (130–138 seconds · `1280×720` @ **60fps**, H.264 CRF 17, EBU R128 `-16 LUFS` AAC 192k)  
 > **Live App Verified Against:** `https://tingi402.vercel.app` (`/` Landing Page & `/console` Guided 3-Step Simulator)  
 > **Automated Pipeline:** `scripts/demo-video/` → `artifacts/demo-video/tingi402-apple-launch.mp4`  
