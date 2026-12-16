@@ -59,6 +59,10 @@ Experience the full indie API business loop (**ReceiptAI · Manila**) live at **
 2. Clicking **`Pay $0.01 & Unlock Receipt`** settles USDC on Stellar Testnet in ~5 seconds with **`0 XLM` buyer gas**.
 3. The itemized receipt unlocks, **`Your API Earnings`** ticks up **`+$0.01`**, and live `PHP / BRL / MXN / EUR / XLM` rates stream from **Reflector SEP-40**.
 
+<p align="center">
+  <img src="docs/assets/step-1-x402.gif" alt="Step 1: Live $0.01 Stellar x402 pay-per-call settlement unlocking a Jollibee receipt with 0 XLM gas" width="100%" />
+</p>
+
 ### Step 2 · Auto-Refund If Your API Crashes — [`/console?step=2`](https://tingi402.vercel.app/console?step=2)
 
 > _Powered by **Trustless Work Single-Release Escrow** on Soroban_
@@ -67,6 +71,10 @@ Experience the full indie API business loop (**ReceiptAI · Manila**) live at **
 2. **`My API Works (200 OK)`:** Tingi402 stamps a canonical `SHA-256` output proof on-chain and releases **`+$1.00`** to your earnings.
 3. **`My Server Crashes (500 Error)`:** Tingi402 detects the SLA breach, opens a dispute, and **auto-refunds `$1.00`** back to the caller.
 
+<p align="center">
+  <img src="docs/assets/step-2-escrow.gif" alt="Step 2: Live $1.00 Trustless Work Soroban escrow auto-refunding a simulated 500 server crash" width="100%" />
+</p>
+
 ### Step 3 · Cash Out Earnings to GCash / QRPh — [`/console?step=3`](https://tingi402.vercel.app/console?step=3)
 
 > _Powered by **Gaian v2 (`chainId: 148`)** + **6-Point Anti-Blind-Signing XDR Guard**_
@@ -74,6 +82,10 @@ Experience the full indie API business loop (**ReceiptAI · Manila**) live at **
 1. Convert `$5.00 USDC` to Philippine Pesos using live Gaian v2 FX and a Philippine QRPh / GCash merchant code (`TINGI402 DEV SHOP`).
 2. **`Test Clean Withdrawal (Safe)`** verifies **6 pre-sign safety rules** (`Your Wallet`, `Official Payout Vault`, `Currency is USDC`, `Exact Amount`, `Exact Order ID`, `Quote Still Valid`).
 3. **`Simulate Hacker Attack (Swap Order ID)`** mutates a single character and triggers an immediate **`Withdrawal Blocked!`** halt before signing.
+
+<p align="center">
+  <img src="docs/assets/step-3-cashout.gif" alt="Step 3: Live Gaian v2 QRPh cash-out passing 6/6 safety checks and blocking a 1-character tampered Order ID" width="100%" />
+</p>
 
 ---
 
