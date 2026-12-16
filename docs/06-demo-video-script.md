@@ -1,52 +1,114 @@
-# 06 — Tingi402 2.5-Minute Hackathon Demo Video Script
+# 06 — Tingi402 Apple Keynote Launch Film Script & Pipeline (~2m 15s)
 
-> **Target Length:** 2 minutes 35 seconds (155 seconds)  
-> **Audience:** Stellar Chile, Rise In, SDF, Trustless Work, Cavos, and Gaian Judges  
-> **Pre-Recording Checklist:**
->
-> 1. Open `https://tingi402.vercel.app` (or `http://localhost:3000`) in a clean browser window at `1280×720` or `1920×1080` (zero console errors).
-> 2. Open a second terminal tab positioned cleanly beside or switchable for `pnpm tingi402 status` and `pnpm tingi402 cashout --tamper`.
-> 3. Confirm Testnet buyer wallet holds >= `$3.00` USDC so live `x402` and both SLA Escrow demos settle smoothly.
+> **Style Direction:** Apple Keynote Launch Film (inspired by iPhone 18 Pro Max finish reveals)  
+> **Target Runtime:** `~2:15` (130–138 seconds · `1280×720` @ **60fps**, H.264 CRF 17, EBU R128 `-16 LUFS` AAC 192k)  
+> **Live App Verified Against:** `https://tingi402.vercel.app` (`/` Landing Page & `/console` Guided 3-Step Simulator)  
+> **Automated Pipeline:** `scripts/demo-video/` → `artifacts/demo-video/tingi402-apple-launch.mp4`  
+> **Repository & CLI:** `https://github.com/r-json/Tingi402` · `@tingi402/cli` (`npx tingi402` / `pnpm tingi402`)
 
 ---
 
-## Shot-by-Shot Script
+## 1. Visual Language & Production Quick-Sheet
 
-### 0:00 – 0:20 | The Hook & Problem (20s)
+### Apple Launch Film Design System
 
-- **Visual:** Clean Enterprise Console shell (`TopUtilityBar` with Live Ledger Strip, `LeftNavRail` with `LIVE WORKFLOWS` + Network Health Card, and right-hand **5-Line SDK** inspector showing `withTingi402({ mode: "x402", priceUsd: "0.01", ... })`).
-- **Narration:**  
-  "Developers in the Philippines, Latin America, and Türkiye can build great APIs and AI tools—but Stripe isn't available to most of us, and you can't bill one cent on credit cards. Meet **Tingi402**: a 5-line TypeScript middleware, CLI, and Stellar Testnet developer console that gives emerging-market developers instant micropayments, programmable SLA escrow, and safe local QR cash-out—built 100% on audited Stellar infrastructure with zero custom Rust."
+| Layer                  | Implementation Specification                                                                                                                                                                                    |
+| :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **OLED Interstitials** | Pure `#000000` canvas with restrained iPhone 18 Pro Max finish rim-light sweeps: **Deep Burgundy (`#7F1D3A`)**, **Glacier Cyan (`#7DD3FC`)**, **Brushed Silver (`#E2E8F0`)**, and **Signal Orange (`#FA5D19`)** |
+| **Live UI Framing**    | `https://tingi402.vercel.app` captured at `2x` Retina (`1920×1080` oversampled) inside a subtle OLED black bezel with a top-center **Dynamic Island Live Activity pill**                                        |
+| **Motion Curves**      | Apple exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) for kinetic typography, bento tiles, smooth cursor glides, and FFmpeg macro punch-in zooms (`1.0x -> 1.38x`)                                       |
+| **Narration & Audio**  | `OPENAI_API_KEY` (`gpt-4o-mini-tts` / `tts-1-hd`, voice `onyx`) or zero-key `edge-tts` (`en-US-AndrewMultilingualNeural`, rate `+5%`), normalized via `loudnorm=I=-16:TP=-1.5:LRA=11`                           |
+| **Subtitles**          | Centered bottom Apple Keynote `.ass` subtitles synced directly to word-boundary timestamps (`HarmonyOS Sans`, semi-transparent dark glass pill)                                                                 |
 
-### 0:20 – 0:55 | Workflow 1 — Pay-Per-Call (`x402`) + Reflector SEP-40 (35s)
+### Pronunciation Guide
 
-- **Visual:** Stay on **Pay-Per-Call (x402)**.
-  - Point to the compact **Contextual Pricing Strip** (`Endpoint Fee: $0.01 USDC · ≈ 0.081 XLM · PHP / BRL / MXN / EUR`).
-  - Click **"Run Live $0.01 Payment"** → watch the 4-step pipeline light up in real time (`Unpaid Request Sent` → `Payment Required (HTTP 402)` → `Gasless Authorization Signed (0 XLM)` → `Settled & Unlocked (HTTP 200)`).
-  - Highlight the **Structured Receipt Summary Table**, the top Live Ledger Strip flashing Buyer `-$0.01` / Seller `+$0.01` with `0.0000000 XLM` gas, click **Raw Proof** briefly to show decoded `PAYMENT-REQUIRED` / `PAYMENT-RESPONSE`, and open **Verify Settlement on Stellar Expert** for 2 seconds.
-- **Narration:**  
-  "First, instant pay-per-call, inspired by Philippine _tingi_ micro-retail. Our console quotes live XLM/USD straight from Reflector's SEP-40 Soroban oracle. One click runs the unpaid call to trigger HTTP 402, signs a Soroban auth entry with zero buyer gas via OpenZeppelin's facilitator, settles one cent of USDC on Stellar Testnet, and returns the structured Philippine receipt with a live Stellar Expert proof."
+| Term         | Say It Like              | Notes                                  |
+| :----------- | :----------------------- | :------------------------------------- |
+| **Tingi**    | _"teen-gee"_             | Philippine micro-unit retail principle |
+| **Tingi402** | _"teen-gee four-oh-two"_ | Two smooth beats; crisp numbers        |
+| **x402**     | _"X-four-oh-two"_        | Slight separation after "X"            |
+| **QRPh**     | _"Q-R-P-H"_              | Four crisp letters                     |
+| **Soroban**  | _"So-ro-ban"_            | Even stress across all three syllables |
+| **Gaian**    | _"Guy-an"_               | Natural two-syllable delivery          |
+| **USDC**     | _"U-S-D-C"_              | Clear acronym, never slurred           |
 
-### 0:55 – 1:40 | Workflow 2 — SLA Escrow (Trustless Work) (45s)
+### Running the Automated Pipeline (`scripts/demo-video/`)
 
-- **Visual:** Switch to **SLA Escrow** in the left navigation rail.
-  - Point out the right-hand **5-Line SDK** dynamically flipping to `mode: "sla-escrow"` + `slaTimeoutMs: 15_000`.
-  - Keep **Healthy Endpoint (200 OK -> Release)** selected, click **"Run Healthy Release ($1.00)"** → show the emerald **Escrow Money Movement** path (`Buyer Account -> Trustless Work Escrow -> API Provider`), SHA-256 output proof, and the 5 confirmed rows in **Lifecycle Audit Trail** with inline `Verify Tx` links + Trustless Work Viewer link.
-  - Switch to **Crashed Endpoint (500 Error -> Refund)** and click **"Simulate 500 Crash & Refund"** → show the rose dispute path, `+$1.00 Refunded` delta badge in the top ledger strip, and live `Verify Tx` links.
-- **Narration:**  
-  "For heavier one-dollar async jobs like batch OCR or AI generation, what if the server crashes? Tingi402 switches to `mode: "sla-escrow"` powered by Trustless Work on Soroban. When the endpoint returns 200 OK within SLA, we hash the canonical JSON with SHA-256, stamp the proof on-chain, approve, and release USDC to the developer. Flip to the crashed scenario—Tingi402 detects the HTTP 500 breach, opens a dispute, and refunds the caller's dollar automatically."
+```bash
+cd scripts/demo-video
+npm install --no-package-lock
 
-### 1:40 – 2:15 | Workflow 3 — QRPh Cash-Out & Signing Firewall (Gaian v2) (35s)
+# 1. Generate scene-01.mp3 .. scene-07.mp3 + word-boundary audio-manifest.json
+npm run audio
 
-- **Visual:** Switch to **QRPh Cash-Out** (and briefly toggle **Wallet Details** slide-over showing Cavos 0-XLM embedded wallet / Freighter / Sandbox).
-  - Point to Step 1 **Payout Preview** (`$5.00 USDC -> ₱317.57 PHP`, live Gaian v2 rate & Route ID).
-  - Click **"Verify Clean Payout"** → highlight live Gaian v2 parsed merchant (`QRPH · INSTAPAY_QR_P2P · gcash`), calm sky-blue sandbox replay callout, and emerald **"6/6 Checks Passed — Approved for Signing"** banner.
-  - Click **"Simulate Memo Tamper"** → highlight the unmistakable rose **"Signing Halted — Policy Violation"** banner and the highlighted `Order Memo` row showing `Expected` vs. `Tampered`.
-- **Narration:**  
-  "Finally, developers need to spend what they earn locally. Workflow 3 connects live to Gaian v2 on Stellar chain 148 to parse Philippine QRPh and GCash codes and fetch live USDC-to-peso rates. Where production KYC gates live orders, our sandbox switches transparently to deterministic Stellar XDR replay. Most importantly, we never blind-sign: our 6-point policy verifies payer, deposit address, USDC asset, exact stroop amount, order memo, and expiry. Watch Simulate Memo Tamper mutate a single character—Tingi402 immediately halts signing."
+# 2. Render 60fps kinetic stages + record live Playwright walkthroughs against https://tingi402.vercel.app
+npm run record
 
-### 2:15 – 2:35 | CLI, Engineering Rigor & Closing (20s)
+# 3. Apply 60fps macro punch-in zooms, cross-dissolves, loudnorm, and Apple subtitles -> final MP4
+npm run render
 
-- **Visual:** Switch to terminal showing `pnpm tingi402 status` + `pnpm tingi402 cashout --tamper` (`exit 1`) + `pnpm test` (`39/39 passed`, `0 ESLint errors`).
-- **Narration:**  
-  "Everything also ships in `@tingi402/cli` (`init`, `status`, `call`, `cashout`), backed by Cavos zero-XLM embedded wallets, 39 automated Vitest tests including 19 adversarial XDR tamper vectors, and strict CI guardrails. Five lines of TypeScript, zero Stripe, 100% Stellar. Try the live console at `https://tingi402.vercel.app`—thanks for watching!"
+# Or execute the full pipeline end-to-end:
+npm run all
+```
+
+**Output:** `artifacts/demo-video/tingi402-apple-launch.mp4` (`artifacts/` is ignored in `.gitignore`).
+
+---
+
+## 2. 7-Act Kinetic Launch Film Storyboard (`~2m 15s`)
+
+| Act & Time                | Visual Source                                                       | Choreography, Dynamic Island & Macro Zooms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Narration                                                                                                                                                                                                                                                            |
+| :------------------------ | :------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Act 01**<br>`0:00–0:16` | **60fps HTML Kinetic Stage**<br>(`kinetic-stage.html?act=01`)       | Pure `#000000` OLED canvas with specular silver, Deep Burgundy (`#7F1D3A`), Glacier Cyan (`#7DD3FC`), and Signal Orange (`#FA5D19`) sweeps across `88px` (`-0.045em`) display typography synced to exact word boundaries:<br>• Beat 1: **"You built a great API."**<br>• Beat 2: **"Stripe says no."** _(animated burgundy-orange strikethrough slash)_<br>• Beat 3: **"Subscriptions kill conversions."**<br>• Beat 4 (Hero Slam): **"Meet Tingi402."** — _"Stripe for APIs. Built for everywhere Stripe isn't."_                                                                                                       | You built a great API. [PAUSE 0.3s] But Stripe doesn't support your country—and nobody wants a twenty-dollar subscription just to try it once. [PAUSE 0.4s] Meet Tingi402. [PAUSE 0.3s] Pay-per-call billing and crash protection for APIs, powered by Stellar.      |
+| **Act 02**<br>`0:16–0:34` | **Live Playwright Capture**<br>(`https://tingi402.vercel.app/`)     | Whip-cut from black into `/` hero (`Get paid $0.01 every time someone calls your API`). Dynamic Island: `tingi402.vercel.app · Stripe for APIs`. Smooth `1.32x` macro punch-in onto **`pnpm add @tingi402/middleware`**, then inertial scroll across Before vs. After (`Without Tingi402` vs. `With Tingi402`) into the pure-black **`Developer Experience`** showcase.                                                                                                                                                                                                                                                  | Inspired by Philippine tingi—paying only for the exact drop you use—Tingi402 lets any developer charge one cent per request, auto-refund crashed jobs, and cash out to local QR rails. In five lines of TypeScript.                                                  |
+| **Act 03**<br>`0:34–1:04` | **Live Playwright Capture**<br>(`/console?step=1` + Macro Zoom)     | Cut to `/console?step=1` (`Step 1: Earn $0.01 / Call`, `Jollibee BGC` Receipt Scanner). Dynamic Island: `Locked · $0.01 Required`. Smooth cursor glides to **`Pay $0.01 & Unlock Receipt`**; camera punches in `1.35x` on click while Dynamic Island tracks `Settling $0.01 USDC · Stellar x402...`. Waits live for real Stellar Testnet `x402` `200 OK` settlement; Dynamic Island morphs emerald (`Settled in ~5s · 0 XLM Gas ✓`), receipt unlocks (`JOLLIBEE FOODS CORPORATION`), and camera pans to **`Your API Earnings`** (`+$0.01`) + **`Verify on Stellar Expert`**.                                             | Watch it live. A customer calls our receipt scanner API and hits a one-cent paywall. [CLICK] One click settles USDC on Stellar Testnet in five seconds—with zero gas fees for the buyer. The receipt unlocks, and our developer balance ticks up instantly.          |
+| **Act 04**<br>`1:04–1:34` | **Kinetic Slam (2.2s) + Live Playwright**<br>(`/console?step=2`)    | **2.2s OLED Kinetic Slam:** **"Big job. Server crashes. Zero drama."** Cut to `/console?step=2` (`Step 2: Protect $1.00 Job`). Cursor highlights **`My API Works (200 OK)`**, selects **`My Server Crashes (500 Error)`**, and clicks **`Run Scenario B (Auto-Refund $1.00)`**. Dynamic Island tracks `Escrow Locked $1.00 · Trustless Work` → `500 Crash Detected · Resolving Dispute` → emerald `Auto-Refunded $1.00 ✓`. Macro punch-in `1.32x` locks onto **`Money Journey`** (`Auto-Refunded ($1.00)`) and live verified Stellar Expert steps.                                                                       | What about bigger one-dollar jobs? Strangers hesitate to prepay indie servers. [PAUSE 0.3s] With Trustless Work escrow built in, funds stay locked until your API succeeds. If your server crashes with a five-hundred error, Tingi402 triggers an automatic refund. |
+| **Act 05**<br>`1:34–2:00` | **Kinetic Slam (2.2s) + Live Playwright**<br>(`/console?step=3`)    | **2.2s OLED Kinetic Slam:** **"Your earnings. In Pesos. Protected."** Cut to `/console?step=3` (`Step 3: Cash Out to PHP`). Dynamic Island: `Gaian v2 · $5.00 USDC → PHP (QRPh)`. Clicks **`Load Sample PH Merchant QR`** (`TINGI402 DEV SHOP` · live Gaian v2 `$5.00 USDC → ₱317.57 PHP` rate). Macro punch-in `1.38x` on **`Test Clean Withdrawal (Safe)`** (`Safe to Confirm (6/6 Safety Rules Passed)` + 6 emerald shields), then clicks **`Simulate Hacker Attack (Swap Order ID)`** — crimson alert **`Withdrawal Blocked!`** + 1-char diff box + Dynamic Island crimson **`BLOCKED · Tampered Order ID Caught`**. | When you're ready to withdraw, Gaian converts your USDC straight into Philippine Pesos via QRPh. [PAUSE 0.3s] And before anything is signed, Tingi402 checks six security rules—catching and blocking a tampered payout ID before a single cent leaves your wallet.  |
+| **Act 06**<br>`2:00–2:12` | **Live Code Panel Punch-In**<br>(`/#code` + `/console?step=3` CLI)  | Smooth `1.24x` punch-in onto the dark unclipped syntax-highlighted **`withTingi402`** Next.js wrapper (`app/api/scan-receipt/route.ts`), followed by a crisp `1.32x` punch-in on the **`CLI`** tab (`tingi402 cashout`) with Dynamic Island displaying `npx tingi402 cashout · CLI Ready` (zero clipped lines).                                                                                                                                                                                                                                                                                                          | No custom smart contracts. No credit card gateways. Just wrap your route in five lines of code and ship.                                                                                                                                                             |
+| **Act 07**<br>`2:12–2:25` | **60fps HTML Kinetic Bento Stage**<br>(`kinetic-stage.html?act=07`) | Pure `#000000` canvas. 6 rim-lit dark glass tiles snap in sequentially (`cubic-bezier(0.16, 1, 0.3, 1)`) in a 3×2 Apple Pro Max Bento Spec Grid:<br>• **Tile 1 (Large):** `5 Audited Stellar Tools` (`x402 · Trustless Work · Reflector · Cavos · Gaian v2`)<br>• **Tile 2:** `$0.01` _Per-Call Micropayments_<br>• **Tile 3:** `0 XLM` _Buyer Gas via Sponsored Auth_<br>• **Tile 4:** `Auto-Refund` _Soroban SLA Dispute Escrow_<br>• **Tile 5:** `6/6 Guard` _Zero Blind-Signing XDR Firewall_<br>• **Tile 6 (Wide Bottom):** `Tingi402` · `tingi402.vercel.app` · `github.com/r-json/Tingi402`                       | Five audited Stellar tools. One five-line SDK. Try Tingi402 live on Testnet today.                                                                                                                                                                                   |
+
+---
+
+## 3. Clean Keynote Teleprompter Script
+
+```text
+You built a great API. [PAUSE 0.3s]
+But Stripe doesn't support your country—and nobody wants a twenty-dollar subscription just to try it once. [PAUSE 0.4s]
+Meet Tingi402. [PAUSE 0.3s]
+Pay-per-call billing and crash protection for APIs, powered by Stellar.
+
+Inspired by Philippine tingi—paying only for the exact drop you use—Tingi402 lets any developer charge one cent per request, auto-refund crashed jobs, and cash out to local QR rails.
+In five lines of TypeScript.
+
+Watch it live.
+A customer calls our receipt scanner API and hits a one-cent paywall. [CLICK]
+One click settles USDC on Stellar Testnet in five seconds—with zero gas fees for the buyer.
+The receipt unlocks, and our developer balance ticks up instantly.
+
+What about bigger one-dollar jobs? Strangers hesitate to prepay indie servers. [PAUSE 0.3s]
+With Trustless Work escrow built in, funds stay locked until your API succeeds.
+If your server crashes with a five-hundred error, Tingi402 triggers an automatic refund.
+
+When you're ready to withdraw, Gaian converts your USDC straight into Philippine Pesos via QRPh. [PAUSE 0.3s]
+And before anything is signed, Tingi402 checks six security rules—catching and blocking a tampered payout ID before a single cent leaves your wallet.
+
+No custom smart contracts. No credit card gateways.
+Just wrap your route in five lines of code and ship.
+
+Five audited Stellar tools. One five-line SDK.
+Try Tingi402 live on Testnet today.
+```
+
+---
+
+## 4. Judge Rubric Coverage Check
+
+| Judging Criterion                                   | Acts Covered             | Verified On-Screen & Audio Proof                                                                                                                                   |
+| :-------------------------------------------------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Problem & Emerging-Market Fit**                   | Acts 01–02 (`0:00–0:34`) | Kinetic cold open ("Stripe says no" + "Subscriptions kill conversions") + Philippine _tingi_ framing + live `/` Before vs. After comparison.                       |
+| **Live Stellar Testnet Proof**                      | Acts 03–04 (`0:34–1:34`) | Real live `$0.01` USDC `x402` settlement (`Receipt Unlocked`, `+$0.01`, `Verify on Stellar Expert`) and real live `$1.00` Soroban `500` auto-refund.               |
+| **Stellar `x402` + OpenZeppelin Sponsored Auth**    | Acts 03, 07              | `Pay $0.01 & Unlock Receipt` settles in ~5s with `0 XLM` buyer gas; highlighted in Dynamic Island + Bento Tile 2 & Tile 3.                                         |
+| **Trustless Work (Soroban SLA Dispute Escrow)**     | Acts 04, 07              | `Step 2: Protect $1.00 Job` runs `My Server Crashes (500 Error)` live on Soroban, showing `Auto-Refunded ($1.00)` + Bento Tile 4.                                  |
+| **Reflector SEP-40 Oracle & Cavos Embedded Wallet** | Acts 03, 07              | Live FX strip (`PHP / BRL / MXN / EUR / XLM`) and `Connect Cavos` in `/console` top bar + `5 Audited Stellar Tools` Bento Tile 1.                                  |
+| **Gaian v2 + 6-Point Anti-Blind-Signing Guard**     | Acts 05, 07              | Live Philippine QRPh parsing & `USDC -> PHP` conversion, `6/6 Safety Rules Passed`, and crimson `Withdrawal Blocked!` on 1-char Order ID tamper.                   |
+| **Developer Experience, CLI & Deliverables**        | Acts 02, 06, 07          | `pnpm add @tingi402/middleware`, unclipped 5-line `withTingi402` Next.js wrapper, `tingi402 cashout` CLI, `tingi402.vercel.app`, and `github.com/r-json/Tingi402`. |
