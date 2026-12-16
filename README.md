@@ -49,39 +49,34 @@ In the Philippines, **_tingi_** means buying only the exact small amount you nee
 
 ## How It Works in 3 Steps
 
-Experience the full indie API business loop (**ReceiptAI · Manila**) live at **[tingi402.vercel.app/console](https://tingi402.vercel.app/console)**:
+Try the full **ReceiptAI · Manila** loop live at **[tingi402.vercel.app/console](https://tingi402.vercel.app/console)**.
 
-### Step 1 · Earn `$0.01` Per API Call — [`/console?step=1`](https://tingi402.vercel.app/console?step=1)
+### 1. Earn `$0.01` Per Call · [Try Step 1 →](https://tingi402.vercel.app/console?step=1)
 
-> _Powered by **Stellar `x402`** + **OpenZeppelin Sponsored Facilitator** + **Reflector SEP-40 Oracle**_
-
-1. A caller sends a `Jollibee BGC` receipt to `POST /api/demo/receipt-ocr` and hits a standard **HTTP `402` paywall** (`$0.01 ≈ ₱0.63`).
-2. Clicking **`Pay $0.01 & Unlock Receipt`** settles USDC on Stellar Testnet in ~5 seconds with **`0 XLM` buyer gas**.
-3. The itemized receipt unlocks, **`Your API Earnings`** ticks up **`+$0.01`**, and live `PHP / BRL / MXN / EUR / XLM` rates stream from **Reflector SEP-40**.
+One click settles `$0.01` USDC in ~5 seconds with **`0 XLM` buyer gas** and unlocks the API response instantly.  
+`Stellar x402` · `OpenZeppelin 0-Gas` · `Reflector SEP-40`
 
 <p align="center">
   <img src="docs/assets/step-1-x402.gif" alt="Step 1: Live $0.01 Stellar x402 pay-per-call settlement unlocking a Jollibee receipt with 0 XLM gas" width="100%" />
 </p>
 
-### Step 2 · Auto-Refund If Your API Crashes — [`/console?step=2`](https://tingi402.vercel.app/console?step=2)
+<br />
 
-> _Powered by **Trustless Work Single-Release Escrow** on Soroban_
+### 2. Auto-Refund Crashed Jobs · [Try Step 2 →](https://tingi402.vercel.app/console?step=2)
 
-1. A client locks **`$1.00 USDC`** in a neutral Soroban vault for a heavy batch job (`PH-BIR-Q4-Receipts-Batch`).
-2. **`My API Works (200 OK)`:** Tingi402 stamps a canonical `SHA-256` output proof on-chain and releases **`+$1.00`** to your earnings.
-3. **`My Server Crashes (500 Error)`:** Tingi402 detects the SLA breach, opens a dispute, and **auto-refunds `$1.00`** back to the caller.
+Lock `$1.00` in a neutral Soroban vault — **`200 OK`** pays you, while a **`500` crash** auto-refunds the caller.  
+`Trustless Work Escrow` · `Soroban` · `SHA-256 Proof`
 
 <p align="center">
   <img src="docs/assets/step-2-escrow.gif" alt="Step 2: Live $1.00 Trustless Work Soroban escrow auto-refunding a simulated 500 server crash" width="100%" />
 </p>
 
-### Step 3 · Cash Out Earnings to GCash / QRPh — [`/console?step=3`](https://tingi402.vercel.app/console?step=3)
+<br />
 
-> _Powered by **Gaian v2 (`chainId: 148`)** + **6-Point Anti-Blind-Signing XDR Guard**_
+### 3. Cash Out Safely to GCash / QRPh · [Try Step 3 →](https://tingi402.vercel.app/console?step=3)
 
-1. Convert `$5.00 USDC` to Philippine Pesos using live Gaian v2 FX and a Philippine QRPh / GCash merchant code (`TINGI402 DEV SHOP`).
-2. **`Test Clean Withdrawal (Safe)`** verifies **6 pre-sign safety rules** (`Your Wallet`, `Official Payout Vault`, `Currency is USDC`, `Exact Amount`, `Exact Order ID`, `Quote Still Valid`).
-3. **`Simulate Hacker Attack (Swap Order ID)`** mutates a single character and triggers an immediate **`Withdrawal Blocked!`** halt before signing.
+Convert USDC to Philippine Pesos at live FX — guarded by **6 pre-sign checks** that block tampered Order IDs.  
+`Gaian v2` · `PH QRPh / GCash` · `6/6 Anti-Blind-Signing Guard`
 
 <p align="center">
   <img src="docs/assets/step-3-cashout.gif" alt="Step 3: Live Gaian v2 QRPh cash-out passing 6/6 safety checks and blocking a 1-character tampered Order ID" width="100%" />
