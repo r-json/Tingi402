@@ -15,7 +15,7 @@ Add a 5-line paywall to any API, verify provider reliability on a custom Soroban
 [![Watch Demo Video](https://img.shields.io/badge/Watch_Demo-YouTube_Launch_Film-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/WSNA2tZLyKk)
 [![Stellar Testnet](https://img.shields.io/badge/Stellar_Testnet-6_Stellar_Tools-0A0A0A?style=for-the-badge&logo=stellar&logoColor=white)](#-under-the-hood--6-stellar-tools)
 [![CI](https://img.shields.io/github/actions/workflow/status/r-json/Tingi402/ci.yml?branch=main&label=CI%20%7C%20TS%20%2B%20Rust&style=for-the-badge)](https://github.com/r-json/Tingi402/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-53_Vitest_%2B_11_Rust-10B981?style=for-the-badge&logo=vitest&logoColor=white)](#-run--verify-locally-step-by-step)
+[![Tests](https://img.shields.io/badge/Tests-60_Vitest_%2B_11_Rust-10B981?style=for-the-badge&logo=vitest&logoColor=white)](#-run--verify-locally-step-by-step)
 
 <br />
 
@@ -41,7 +41,7 @@ pnpm add @tingi402/middleware
 | **Proof 3 — `$1.00` Trustless Work Crash Auto-Refund**    | Escrow [`CDYFFZKL...2PTIJ6`](https://viewer.trustlesswork.com/CDYFFZKL74VLI44VKKNPKVXBNRMJ7CT2M3GZV2I4D5SZWLRJBL2PTIJ6) · `500` Refund Tx [`5f1a1cac...8b7d5`](https://stellar.expert/explorer/testnet/tx/5f1a1cac5c0619ea0680ee7120584717e7252da2296c3b62915f30962718b7d5)                                                                                                                                                                                             |
 | **Proof 4 — `TingiSlaRegistry` On-Chain Attestations**    | `Released` Tx [`9bcb321a...a49b04`](https://stellar.expert/explorer/testnet/tx/9bcb321a71773bcc15a71d20ad89f7d475071074c3bcecb31d96c0d0b6a49b04) · `Refunded` Tx [`5d12ab01...27dde1`](https://stellar.expert/explorer/testnet/tx/5d12ab01817f6459bd3991b8d70800674c72accc9714e520afd5cc3e1827dde1)                                                                                                                                                                     |
 | **Ecosystem Tools Stack (6 Tools)**                       | `Custom Soroban Rust Contract (TingiSlaRegistry)` + `Stellar x402 (OpenZeppelin Channels)` + `Trustless Work` + `Reflector SEP-40 Pulse` + `Cavos / Varial (Freighter)` + `Gaian v2`                                                                                                                                                                                                                                                                                    |
-| **Automated Quality Proof**                               | `cargo test` (**11/11**) + `cargo clippy -D warnings` + `cargo fmt --check` + **53/53 Vitest tests** + **0 ESLint violations** + [SDF Security Audit Checklist](docs/05-sqa-plan-and-test-reports.md#5-sdf-playbook--security-audit-checklist)                                                                                                                                                                                                                          |
+| **Automated Quality Proof**                               | `cargo test` (**11/11**) + `cargo clippy -D warnings` + `cargo fmt --check` + **60/60 Vitest tests** + **0 ESLint violations** + [SDF Security Audit Checklist](docs/05-sqa-plan-and-test-reports.md#5-sdf-playbook--security-audit-checklist)                                                                                                                                                                                                                          |
 
 <div align="center">
 
@@ -190,7 +190,7 @@ cp .env.example .env
 # 3. Bootstrap Testnet wallets & USDC trustlines via Friendbot + SDEX
 pnpm setup:testnet
 
-# 4. Run full Rust + TypeScript quality gate (11 Rust tests, 0 Clippy warnings, 53 Vitest tests, 0 ESLint errors)
+# 4. Run full Rust + TypeScript quality gate (11 Rust tests, 0 Clippy warnings, 60 Vitest tests, 0 ESLint errors)
 (cd contracts/sla-registry && cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check)
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
 

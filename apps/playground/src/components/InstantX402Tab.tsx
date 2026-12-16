@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
+import { fetchWithFriendlyTimeout, parseJsonResponseSafe } from "./console/fetchJsonWithTimeout";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
 import type { GaianRateUi } from "./gaian/types";
 import type { LedgerDeltaEvent } from "./wallet/types";
@@ -40,24 +41,32 @@ const X402_SETTLED_DELTA: Omit<LedgerDeltaEvent, "id"> = {
 };
 
 async function fetchUnpaidProbe(receiptText: string): Promise<Probe402State> {
-  const res = await fetch("/api/demo/receipt-ocr", {
-    method: "POST",
+  const res = await fetchWithFriendlyTimeout("/api/demo/receipt-ocr", {
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ receiptText }),
+    timeoutMs: 18_000,
+    timeoutMessage: "Timed out checking the $0.01 x402 paywall. Click Retry to try again.",
   });
   const rawHeader = res.headers.get("PAYMENT-REQUIRED");
   const decodedHeader = rawHeader ? decodeBase64Json<DecodedPaymentRequired>(rawHeader) : null;
-  return { status: res.status, rawHeader, decodedHeader, body: await res.json().catch(() => null) };
+  const body = await parseJsonResponseSafe<unknown>(res);
+  return { status: res.status, rawHeader, decodedHeader, body };
 }
 
 async function fetchPaidSettlement(receiptText: string): Promise<PaidExecutionState> {
-  const res = await fetch("/api/demo/x402-pay", {
-    method: "POST",
+  const res = await fetchWithFriendlyTimeout("/api/demo/x402-pay", {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ receiptText }),
+    timeoutMs: 50_000,
+    timeoutMessage:
+      "Stellar Testnet facilitator took longer than expected. Click Retry to settle $0.01.",
   });
-  const data = (await res.json()) as PaidExecutionState;
-  if (!res.ok || !data.ok) throw new Error(data.message || `Payment failed (HTTP ${res.status})`);
+  const data = await parseJsonResponseSafe<PaidExecutionState>(res);
+  if (!res.ok || !data?.ok) {
+    throw new Error(
+      data?.message || `Payment failed (HTTP ${res.status}). Click Retry to try again.`
+    );
+  }
   return data;
 }
 

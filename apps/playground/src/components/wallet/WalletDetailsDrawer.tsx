@@ -139,12 +139,75 @@ function DrawerHeader({
   );
 }
 
+function SlaRegistryLinks({
+  explorerUrl,
+  labUrl,
+}: {
+  explorerUrl?: string | null;
+  labUrl?: string | null;
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      {explorerUrl && (
+        <a
+          href={explorerUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-emerald-700 hover:underline"
+        >
+          Stellar Expert
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      )}
+      {labUrl && (
+        <a
+          href={labUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-sans text-[11px] font-semibold text-[#FA5D19] hover:underline"
+        >
+          Stellar Lab
+          <ExternalLink className="h-3 w-3" />
+        </a>
+      )}
+    </div>
+  );
+}
+
+function SlaRegistryDiagnosticsCard({ status }: { status: WalletStatusResponse | null }) {
+  const contractId = status?.slaRegistryContractId;
+  if (!contractId) return null;
+  return (
+    <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" />
+          TingiSlaRegistry (Soroban Rust)
+        </span>
+        <span className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700">
+          v1.1.0 Live
+        </span>
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-600">
+        <span title={contractId}>
+          {contractId.slice(0, 8)}...{contractId.slice(-6)}
+        </span>
+        <SlaRegistryLinks
+          explorerUrl={status.slaRegistryExplorerUrl}
+          labUrl={status.slaRegistryLabUrl}
+        />
+      </div>
+    </div>
+  );
+}
+
 function DrawerInfrastructureSection({ status }: { status: WalletStatusResponse | null }) {
   return (
     <section className="space-y-2.5">
       <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-        Settlement Infrastructure
+        Settlement Infrastructure &amp; Judge Proof
       </h3>
+      <SlaRegistryDiagnosticsCard status={status} />
       <FacilitatorDiagnosticsCard status={status} />
       <a
         href="https://faucet.circle.com/"

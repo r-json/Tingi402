@@ -24,6 +24,8 @@ export function useWalletLedger() {
     try {
       const res = await fetch("/api/wallet/status", { cache: "no-store" });
       if (res.ok) setStatus((await res.json()) as WalletStatusResponse);
+    } catch {
+      // Preserve last known ledger snapshot on transient offline hiccups
     } finally {
       setLoading(false);
     }

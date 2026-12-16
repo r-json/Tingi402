@@ -103,6 +103,9 @@ export interface TrustlessWorkClientOptions {
   apiKey: string;
   network?: Tingi402Network;
   fetchImpl?: typeof globalThis.fetch;
+  timeoutMs?: number;
+  maxRetries?: number;
+  retryDelayMs?: number;
 }
 
 export interface TrustlessWorkApiClient {
@@ -147,32 +150,73 @@ export function signTrustlessWorkXdr(
   };
 }
 
-async function requestTrustlessWork<T>(params: {
+const DEFAULT_TW_TIMEOUT_MS = 20_000;
+const DEFAULT_TW_MAX_RETRIES = 2;
+const DEFAULT_TW_RETRY_DELAY_MS = 400;
+const RETRYABLE_HTTP_STATUSES = new Set([429, 502, 503, 504]);
+
+interface TrustlessWorkRequestParams {
   fetchImpl: typeof globalThis.fetch;
   url: string;
   apiKey: string;
   method: "GET" | "POST";
   body?: unknown;
-}): Promise<T> {
+  retryable: boolean;
+  timeoutMs: number;
+  maxRetries: number;
+  retryDelayMs: number;
+}
+
+async function executeTrustlessWorkFetch(params: TrustlessWorkRequestParams): Promise<Response> {
   const headers: Record<string, string> = { "x-api-key": params.apiKey };
-  if (params.body !== undefined) {
-    headers["content-type"] = "application/json";
-  }
-  const res = await params.fetchImpl(params.url, {
+  if (params.body !== undefined) headers["content-type"] = "application/json";
+  const signal =
+    params.timeoutMs > 0 && typeof AbortSignal?.timeout === "function"
+      ? AbortSignal.timeout(params.timeoutMs)
+      : undefined;
+  return params.fetchImpl(params.url, {
     method: params.method,
     headers,
     body: params.body !== undefined ? JSON.stringify(params.body) : undefined,
+    signal,
   });
+}
 
-  const text = await res.text();
-  const parsed = parseJsonSafe(text);
-  if (!res.ok) {
+async function sleepRetry(delayMs: number, attempt: number): Promise<void> {
+  const wait = delayMs * (attempt + 1);
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+}
+
+type SingleAttemptOutcome<T> = { ok: true; value: T } | { ok: false; error: Error; retry: boolean };
+
+async function runSingleTrustlessWorkAttempt<T>(
+  params: TrustlessWorkRequestParams
+): Promise<SingleAttemptOutcome<T>> {
+  try {
+    const res = await executeTrustlessWorkFetch(params);
+    const text = await res.text();
+    const parsed = parseJsonSafe(text);
+    if (res.ok) return { ok: true, value: parsed as T };
     const detail = extractApiError(parsed, text);
-    throw new Error(
+    const error = new Error(
       `Trustless Work API ${params.method} ${params.url} failed (${res.status}): ${detail}`
     );
+    return { ok: false, error, retry: params.retryable && RETRYABLE_HTTP_STATUSES.has(res.status) };
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err));
+    return { ok: false, error, retry: params.retryable };
   }
-  return parsed as T;
+}
+
+async function requestTrustlessWork<T>(params: TrustlessWorkRequestParams): Promise<T> {
+  const attempts = params.retryable ? Math.max(0, params.maxRetries) + 1 : 1;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const outcome = await runSingleTrustlessWorkAttempt<T>(params);
+    if (outcome.ok) return outcome.value;
+    if (!outcome.retry || attempt >= attempts - 1) throw outcome.error;
+    await sleepRetry(params.retryDelayMs, attempt);
+  }
+  throw new Error(`Trustless Work API request failed: ${params.url}`);
 }
 
 function parseJsonSafe(raw: string): unknown {
@@ -228,22 +272,40 @@ function resolveApiBaseUrl(network: Tingi402Network, customUrl?: string): string
   return (customUrl ?? defaultUrl).replace(/\/+$/, "");
 }
 
+function resolveBaseRequest(options: TrustlessWorkClientOptions) {
+  return {
+    fetchImpl: options.fetchImpl ?? globalThis.fetch,
+    apiKey: options.apiKey,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TW_TIMEOUT_MS,
+    maxRetries: options.maxRetries ?? DEFAULT_TW_MAX_RETRIES,
+    retryDelayMs: options.retryDelayMs ?? DEFAULT_TW_RETRY_DELAY_MS,
+  };
+}
+
 export function createTrustlessWorkClient(
   options: TrustlessWorkClientOptions
 ): TrustlessWorkApiClient {
   const network: Tingi402Network = options.network ?? "stellar:testnet";
   const apiUrl = resolveApiBaseUrl(network, options.apiUrl);
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
-  const post = <T>(endpoint: string, body: unknown) =>
+  const baseReq = resolveBaseRequest(options);
+  const post = <T>(endpoint: string, body: unknown, retryable = true) =>
     requestTrustlessWork<T>({
-      fetchImpl,
+      ...baseReq,
       url: `${apiUrl}${endpoint}`,
-      apiKey: options.apiKey,
       method: "POST",
       body,
+      retryable,
     });
+  // Never blind-retry transaction broadcasts to avoid duplicate sequence errors
   const sendTransaction = (signedXdr: string) =>
-    post<TrustlessWorkSendResponse>("/helper/send-transaction", { signedXdr });
+    post<TrustlessWorkSendResponse>("/helper/send-transaction", { signedXdr }, false);
+  const getEscrowBalances = (addresses: string[]) =>
+    requestTrustlessWork<TrustlessWorkBalanceEntry[]>({
+      ...baseReq,
+      url: buildBalanceQueryUrl(apiUrl, addresses),
+      method: "GET",
+      retryable: true,
+    });
 
   return {
     apiUrl,
@@ -256,13 +318,7 @@ export function createTrustlessWorkClient(
     startDispute: (p) => post("/escrow/single-release/dispute-escrow", p),
     resolveDispute: (p) => post("/escrow/single-release/resolve-dispute", p),
     sendTransaction,
-    getEscrowBalances: (addresses) =>
-      requestTrustlessWork<TrustlessWorkBalanceEntry[]>({
-        fetchImpl,
-        url: buildBalanceQueryUrl(apiUrl, addresses),
-        apiKey: options.apiKey,
-        method: "GET",
-      }),
+    getEscrowBalances,
     signAndSubmit: createSignAndSubmit(sendTransaction, network),
   };
 }

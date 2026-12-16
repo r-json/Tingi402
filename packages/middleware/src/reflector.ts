@@ -6,6 +6,7 @@ import {
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
+import { withTransientRetry } from "./retry-utils.js";
 import {
   DEFAULT_REFLECTOR_TESTNET_CONTRACT,
   DEFAULT_REFLECTOR_TESTNET_FX_CONTRACT,
@@ -105,7 +106,7 @@ async function simulateReflectorCall(params: {
     .setTimeout(30)
     .build();
 
-  const simulation = await server.simulateTransaction(tx);
+  const simulation = await withTransientRetry(() => server.simulateTransaction(tx));
   if (rpc.Api.isSimulationError(simulation)) {
     throw new Error(
       `Reflector SEP-40 simulation failed (${contractId}.${method}): ${simulation.error}`

@@ -16,6 +16,9 @@ export interface WalletStatusResponse {
   facilitatorConfigured: boolean;
   cavosConfigured?: boolean;
   usdcSac: string;
+  slaRegistryContractId?: string | null;
+  slaRegistryExplorerUrl?: string | null;
+  slaRegistryLabUrl?: string | null;
   buyer: WalletAccountInfo | null;
   seller: WalletAccountInfo | null;
 }

@@ -123,6 +123,33 @@ function resolveStatusPill(running: boolean, settled: boolean, isHealthy: boolea
     : { label: "Auto-Refunded ($1.00)", cls: "border-rose-200 bg-rose-50 text-rose-700" };
 }
 
+function VaultProofLinks({ result }: { result: SlaEscrowDemoResponse }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {result.registryAttestation?.explorerUrl && (
+        <a
+          href={result.registryAttestation.explorerUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-emerald-700 hover:underline"
+        >
+          <span>Verify SLA Attestation</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
+      <a
+        href={result.escrowViewerUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#FA5D19] hover:text-[#E04D0E] hover:underline"
+      >
+        <span>Inspect Vault</span>
+        <ExternalLink className="h-3.5 w-3.5" />
+      </a>
+    </div>
+  );
+}
+
 function CompletedVaultFooter({ result }: { result: SlaEscrowDemoResponse }) {
   const crashed = result.apiResult.disputeEligible;
   const pillCls = crashed
@@ -143,15 +170,7 @@ function CompletedVaultFooter({ result }: { result: SlaEscrowDemoResponse }) {
           ? "Server crashed (500) — caller got $1.00 back"
           : `API delivered (200 OK in ${result.apiResult.elapsedMs}ms) — earned +$1.00`}
       </span>
-      <a
-        href={result.escrowViewerUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#FA5D19] hover:text-[#E04D0E] hover:underline"
-      >
-        <span>Inspect Vault</span>
-        <ExternalLink className="h-3.5 w-3.5" />
-      </a>
+      <VaultProofLinks result={result} />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
+import { fetchWithFriendlyTimeout, parseJsonResponseSafe } from "./console/fetchJsonWithTimeout";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
 import { buildGaianWorkbenchEvents } from "./gaian/buildGaianEvents";
 import { buildGaianProofBundle } from "./gaian/buildGaianProof";
@@ -28,14 +29,17 @@ async function postGaianAudit(params: {
   usdcAmount: string;
   tamperMemo: boolean;
 }): Promise<GaianVerifyResponse> {
-  const res = await fetch("/api/gaian/verify-xdr", {
-    method: "POST",
+  const res = await fetchWithFriendlyTimeout("/api/gaian/verify-xdr", {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ country: "PH", ...params }),
+    timeoutMs: 25_000,
+    timeoutMessage: "Gaian v2 payout verification timed out. Click Retry to run the 6-point check.",
   });
-  const data = (await res.json()) as GaianVerifyResponse;
-  if (!res.ok || !data.ok) {
-    throw new Error(data.message || `Payout safety check failed (HTTP ${res.status})`);
+  const data = await parseJsonResponseSafe<GaianVerifyResponse>(res);
+  if (!res.ok || !data?.ok) {
+    throw new Error(
+      data?.message || `Payout safety check failed (HTTP ${res.status}). Click Retry.`
+    );
   }
   return data;
 }
@@ -47,11 +51,13 @@ function useGaianAuditModel(
   const [qrString, setQrString] = useState(SAMPLE_PH_QR);
   const [usdcAmount, setUsdcAmount] = useState("5.00");
   const [busyMode, setBusyMode] = useState<"verify" | "tamper" | null>(null);
+  const [lastTamper, setLastTamper] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GaianVerifyResponse | null>(null);
 
   const executeAudit = useCallback(
     async (tamperMemo: boolean) => {
+      setLastTamper(tamperMemo);
       setBusyMode(tamperMemo ? "tamper" : "verify");
       setError(null);
       try {
@@ -74,6 +80,7 @@ function useGaianAuditModel(
     usdcAmount,
     setUsdcAmount,
     busyMode,
+    lastTamper,
     error,
     result,
     executeAudit,
@@ -122,6 +129,8 @@ function CashoutStageColumn(props: {
         loadingRate={tabProps.loadingRate}
         result={m.result}
         error={m.error}
+        busy={Boolean(m.busyMode)}
+        onRetry={() => void m.executeAudit(m.lastTamper)}
         onLoadSampleQr={() => m.setQrString(SAMPLE_PH_QR)}
       />
       <SecurityPolicyCard

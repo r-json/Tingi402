@@ -23,6 +23,7 @@ import {
 } from "./tingi-server";
 
 export type SlaScenarioOutcome = "healthy" | "crash";
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
 
 function missingSlaEnvList(base: ReturnType<typeof getPlaygroundServerConfig>): string[] {
   const apiKey = process.env.NEXT_PUBLIC_TRUSTLESS_WORK_API_KEY?.trim();
@@ -47,7 +48,7 @@ function readSlaConfig(): { ok: true; cfg: SlaRuntimeConfig } | { ok: false; res
           error: "sla_escrow_not_configured",
           message: `Missing environment variables: ${missing.join(", ")}`,
         },
-        { status: 503 }
+        { status: 503, headers: NO_STORE_HEADERS }
       ),
     };
   }
@@ -273,12 +274,12 @@ export async function runLiveSlaEscrowDemo(params: {
   if (!loaded.ok) return loaded.response;
   try {
     const payload = await executeEscrowLifecycle({ ...params, cfg: loaded.cfg, amountUsd: 1 });
-    return Response.json(payload);
+    return Response.json(payload, { headers: NO_STORE_HEADERS });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return Response.json(
       { ok: false, error: "sla_escrow_execution_error", message },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
