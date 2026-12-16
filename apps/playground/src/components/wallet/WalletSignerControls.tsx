@@ -8,7 +8,7 @@ import type { FreighterWalletState } from "./useFreighterWallet";
 const SIGNER_OPTIONS: Array<{ id: SignerMode; label: string; hint: string }> = [
   { id: "sandbox", label: "Sandbox", hint: "1-Click" },
   { id: "cavos", label: "Cavos", hint: "0 XLM" },
-  { id: "freighter", label: "Freighter", hint: "Browser" },
+  { id: "freighter", label: "Varial", hint: "Freighter" },
 ];
 
 export interface WalletSignerControlsProps {
@@ -144,16 +144,16 @@ function FreighterActionStrip(props: WalletSignerControlsProps) {
         tone="border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
       >
         <Wallet className="h-4 w-4" />
-        {freighter.connecting ? "Connecting..." : "Connect Freighter"}
+        {freighter.connecting ? "Connecting..." : "Connect Varial (Freighter)"}
       </DrawerActionBtn>
       {!freighter.detected && (
         <a
-          href="https://www.freighter.app/"
+          href="https://varialwallet.com/"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 text-xs font-medium text-[#FA5D19] hover:underline"
         >
-          Install Freighter <ExternalLink className="h-4 w-4" />
+          Install Varial <ExternalLink className="h-4 w-4" />
         </a>
       )}
     </div>
