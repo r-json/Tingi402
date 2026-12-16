@@ -1,8 +1,14 @@
 import { Keypair } from "@stellar/stellar-sdk";
 import {
+  anchorSlaOutcome,
   createTrustlessWorkClient,
   DEFAULT_TRUSTLESS_WORK_DEV_URL,
+  normalizeResponseHashHex,
+  resolveSlaRegistryContractId,
+  stellarExpertContractUrl,
   trustlessWorkViewerUrl,
+  type AnchorSlaOutcomeResult,
+  type SlaRegistryOutcome,
 } from "@tingi402/middleware";
 import {
   deployAndFundEscrow,
@@ -90,6 +96,7 @@ function buildLifecyclePayload(input: {
   contractId: string;
   apiResult: Awaited<ReturnType<typeof invokeAsyncJobInProcess>>;
   steps: Awaited<ReturnType<typeof deployAndFundEscrow>>["steps"];
+  registryAttestation: AnchorSlaOutcomeResult;
   before: AccountPair;
   after: AccountPair;
 }) {
@@ -102,6 +109,7 @@ function buildLifecyclePayload(input: {
     amountUsd: input.params.amountUsd,
     apiResult: input.apiResult,
     steps: input.steps,
+    registryAttestation: input.registryAttestation,
     balances: {
       callerBefore: input.before.caller,
       callerAfter: input.after.caller,
@@ -109,6 +117,120 @@ function buildLifecyclePayload(input: {
       providerAfter: input.after.provider,
     },
   };
+}
+
+function buildFailedAnchorResult(input: {
+  jobId: string;
+  outcome: SlaRegistryOutcome;
+  contractId: string;
+  outputSha256: string | null;
+  network: SlaRuntimeConfig["network"];
+  reason: string;
+}): AnchorSlaOutcomeResult {
+  const registryId = resolveSlaRegistryContractId();
+  return {
+    anchored: false,
+    reason: input.reason,
+    jobId: input.jobId,
+    outcome: input.outcome,
+    responseHashHex: normalizeResponseHashHex(input.outputSha256, {
+      jobId: input.jobId,
+      escrowId: input.contractId,
+      outcome: input.outcome,
+    }),
+    contractId: registryId,
+    contractExplorerUrl: registryId ? stellarExpertContractUrl(registryId, input.network) : null,
+    txHash: null,
+    explorerUrl: null,
+    stats: null,
+  };
+}
+
+async function anchorOutcomeSafe(input: {
+  cfg: SlaRuntimeConfig;
+  contractId: string;
+  apiResult: Awaited<ReturnType<typeof invokeAsyncJobInProcess>>;
+  amountUsd: number;
+}): Promise<AnchorSlaOutcomeResult> {
+  const outcome: SlaRegistryOutcome = input.apiResult.disputeEligible ? "Refunded" : "Released";
+  const jobId = `sla_${input.contractId.slice(1, 10)}_${Date.now().toString(36)}`;
+  const amountStroops = BigInt(Math.round(input.amountUsd * 10_000_000));
+  try {
+    return await anchorSlaOutcome({
+      jobId,
+      provider: input.cfg.payTo,
+      caller: input.cfg.callerAddress,
+      escrowId: input.contractId,
+      responseHashHex: input.apiResult.outputSha256,
+      outcome,
+      amountStroops,
+      recorderSecret: input.cfg.arbiterSecret,
+      network: input.cfg.network,
+    });
+  } catch (error) {
+    return buildFailedAnchorResult({
+      jobId,
+      outcome,
+      contractId: input.contractId,
+      outputSha256: input.apiResult.outputSha256,
+      network: input.cfg.network,
+      reason: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+function mergeStepsWithAttestation(
+  baseSteps: Awaited<ReturnType<typeof deployAndFundEscrow>>["steps"],
+  attestation: AnchorSlaOutcomeResult
+) {
+  if (!attestation.anchored || !attestation.txHash) return baseSteps;
+  return [
+    ...baseSteps,
+    {
+      step: "anchor-sla-registry",
+      status: "SUCCESS" as const,
+      txHash: attestation.txHash,
+      explorerUrl: attestation.explorerUrl ?? "",
+      contractId: attestation.contractId ?? undefined,
+      message: `Anchored ${attestation.outcome} SLA attestation on TingiSlaRegistry`,
+    },
+  ];
+}
+
+async function settleAndAnchorEscrow(input: {
+  client: ReturnType<typeof createTrustlessWorkClient>;
+  params: EscrowLifecycleParams;
+  deployed: Awaited<ReturnType<typeof deployAndFundEscrow>>;
+}) {
+  const { client, params, deployed } = input;
+  const apiResult = await invokeAsyncJobInProcess({
+    requestOrigin: params.requestOrigin,
+    contractId: deployed.contractId,
+    callerAddress: params.cfg.callerAddress,
+    batchName: params.batchName,
+    simulateCrash: params.outcome === "crash",
+  });
+  const finalSteps = apiResult.disputeEligible
+    ? await runDisputeRefundSteps({
+        client,
+        cfg: params.cfg,
+        contractId: deployed.contractId,
+        amountUsd: params.amountUsd,
+      })
+    : await runHealthyReleaseSteps({
+        client,
+        cfg: params.cfg,
+        contractId: deployed.contractId,
+        apiResult,
+      });
+  const registryAttestation = await anchorOutcomeSafe({
+    cfg: params.cfg,
+    contractId: deployed.contractId,
+    apiResult,
+    amountUsd: params.amountUsd,
+  });
+  const steps = mergeStepsWithAttestation([...deployed.steps, ...finalSteps], registryAttestation);
+  return { apiResult, registryAttestation, steps };
 }
 
 async function executeEscrowLifecycle(params: EscrowLifecycleParams) {
@@ -126,24 +248,16 @@ async function executeEscrowLifecycle(params: EscrowLifecycleParams) {
     batchName: params.batchName,
     amountUsd,
   });
-  const apiResult = await invokeAsyncJobInProcess({
-    requestOrigin: params.requestOrigin,
-    contractId: deployed.contractId,
-    callerAddress: cfg.callerAddress,
-    batchName: params.batchName,
-    simulateCrash: params.outcome === "crash",
-  });
-  const finalSteps = apiResult.disputeEligible
-    ? await runDisputeRefundSteps({ client, cfg, contractId: deployed.contractId, amountUsd })
-    : await runHealthyReleaseSteps({ client, cfg, contractId: deployed.contractId, apiResult });
+  const settled = await settleAndAnchorEscrow({ client, params, deployed });
   const after = await loadAccountPair(cfg.callerAddress, cfg.payTo);
 
   return buildLifecyclePayload({
     params,
     startedAt,
     contractId: deployed.contractId,
-    apiResult,
-    steps: [...deployed.steps, ...finalSteps],
+    apiResult: settled.apiResult,
+    steps: settled.steps,
+    registryAttestation: settled.registryAttestation,
     before,
     after,
   });

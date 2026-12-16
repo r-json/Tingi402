@@ -2,6 +2,8 @@ node_modules
 dist
 .next
 out
+target
+test_snapshots
 coverage
 pnpm-lock.yaml
 *.tsbuildinfo

@@ -147,7 +147,9 @@ function LiveEventLogView({ events }: { events: readonly WorkbenchEventItem[] })
 
 export function DeveloperWorkbench(props: DeveloperWorkbenchProps) {
   const [activeTab, setActiveTab] = useState<WorkbenchTabId>("code");
-  const hasProof = Boolean(props.proof && props.proof.sections.length > 0);
+  const hasProof = Boolean(
+    props.proof && (props.proof.sections.length > 0 || props.proof.headerBadge)
+  );
 
   return (
     <aside className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080808] text-white shadow-card lg:sticky lg:top-20">

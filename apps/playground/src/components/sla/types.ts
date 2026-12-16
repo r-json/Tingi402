@@ -9,6 +9,34 @@ export interface EscrowStepTrace {
   message: string;
 }
 
+export interface ProviderReliabilityUiStats {
+  configured: boolean;
+  provider: string;
+  contractId: string | null;
+  contractExplorerUrl: string | null;
+  network: string;
+  releasedCount: number;
+  refundedCount: number;
+  totalJobs: number;
+  totalVolumeStroops: string;
+  totalVolumeUsdc: string;
+  reliabilityBps: number;
+  reliabilityPercent: string;
+}
+
+export interface SlaRegistryAttestationUi {
+  anchored: boolean;
+  reason?: string;
+  jobId: string;
+  outcome: "Released" | "Refunded";
+  responseHashHex: string;
+  contractId: string | null;
+  contractExplorerUrl: string | null;
+  txHash: string | null;
+  explorerUrl: string | null;
+  stats: ProviderReliabilityUiStats | null;
+}
+
 export interface SlaEscrowDemoResponse {
   ok: boolean;
   outcome: SlaDemoOutcome;
@@ -25,6 +53,7 @@ export interface SlaEscrowDemoResponse {
     body: unknown;
   };
   steps: EscrowStepTrace[];
+  registryAttestation?: SlaRegistryAttestationUi;
   balances: {
     callerBefore: { usdcBalance: string | null; xlmBalance: string } | null;
     callerAfter: { usdcBalance: string | null; xlmBalance: string } | null;
@@ -74,6 +103,11 @@ export const STEP_LABELS: Record<
   "resolve-dispute": {
     title: "Refunded $1.00 Back to Customer",
     detail: "Vault returned the full $1.00 USDC safely back to the customer.",
+    tone: "emerald",
+  },
+  "anchor-sla-registry": {
+    title: "Anchored On-Chain SLA Proof (TingiSlaRegistry)",
+    detail: "Recorded immutable response hash & updated provider reliability on Soroban.",
     tone: "emerald",
   },
 };

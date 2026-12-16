@@ -70,6 +70,7 @@ function resolveStepBadge(stepName: string): string {
   if (stepName === "release-funds") return "Paid +$1.00";
   if (stepName === "start-dispute") return "500 Crash";
   if (stepName === "resolve-dispute") return "Refunded";
+  if (stepName === "anchor-sla-registry") return "Soroban SLA";
   return stepName;
 }
 

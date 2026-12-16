@@ -1,4 +1,5 @@
 import { Command } from "commander";
+import { runAgentCheckCommand } from "./commands/agent-check.js";
 import { runCallCommand } from "./commands/call.js";
 import { runCashoutCommand } from "./commands/cashout.js";
 import { runInitCommand } from "./commands/init.js";
@@ -43,6 +44,29 @@ program
   .option("--tamper", "Mutate MEMO_TEXT by 1 char to verify non-blind-signing block", false)
   .action((opts: { qr?: string; amount: string; country: string; tamper?: boolean }) =>
     runCashoutCommand(opts)
+  );
+
+program
+  .command("agent-check <endpointUrl>")
+  .description(
+    "Autonomous AI agent loop: inspect Soroban SLA uptime, validate Reflector price, and settle x402"
+  )
+  .option("-m, --method <method>", "HTTP method", "POST")
+  .option("-d, --data <json>", "JSON request body")
+  .option("--max-usd <amount>", "Maximum USD spend guard", "0.10")
+  .option("--min-uptime-bps <bps>", "Minimum provider reliability in basis points (0-10000)", "0")
+  .option("--provider <address>", "Override provider G... address checked on TingiSlaRegistry")
+  .action(
+    (
+      endpointUrl: string,
+      opts: {
+        method: string;
+        data?: string;
+        maxUsd: string;
+        minUptimeBps: string;
+        provider?: string;
+      }
+    ) => runAgentCheckCommand({ url: endpointUrl, ...opts })
   );
 
 program.parseAsync(process.argv).catch((err) => {

@@ -159,7 +159,7 @@ function BlurredReceiptBackdrop({ receiptText }: { receiptText: string }) {
     >
       <div className="flex items-center justify-between text-xs font-semibold text-neutral-700">
         <span>EXTRACTED RECEIPT ITEMS</span>
-        <span>AMOUNT (PHP)</span>
+        <span>LOCAL AMOUNT</span>
       </div>
       {previewLines.map((line, i) => (
         <div key={i} className="rounded bg-white px-3 py-1.5 font-mono text-xs text-neutral-600">

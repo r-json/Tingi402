@@ -1,15 +1,20 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { DeveloperWorkbench } from "./console/DeveloperWorkbench";
 import { StepHeaderBanner } from "./console/StepHeaderBanner";
 import { buildSlaWorkbenchEvents } from "./sla/buildSlaEvents";
 import { buildSlaProofBundle } from "./sla/buildSlaProof";
 import { EscrowAuditTrailCard } from "./sla/EscrowAuditTrailCard";
 import { EscrowMoneyFlowCard } from "./sla/EscrowMoneyFlowCard";
+import { ProviderReliabilityBadge } from "./sla/ProviderReliabilityBadge";
 import { SlaScenarioSelector } from "./sla/SlaScenarioSelector";
-import type { SlaDemoOutcome, SlaEscrowDemoResponse } from "./sla/types";
+import type {
+  ProviderReliabilityUiStats,
+  SlaDemoOutcome,
+  SlaEscrowDemoResponse,
+} from "./sla/types";
 import type { LedgerDeltaEvent } from "./wallet/types";
 
 interface SlaEscrowTabProps {
@@ -47,7 +52,33 @@ function buildSlaDelta(outcome: SlaDemoOutcome): Omit<LedgerDeltaEvent, "id"> {
   };
 }
 
-function useSlaRunner(onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void) {
+function useProviderReliabilityStats() {
+  const [stats, setStats] = useState<ProviderReliabilityUiStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/registry/stats", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok?: boolean; stats?: ProviderReliabilityUiStats };
+      if (data.ok && data.stats) setStats(data.stats);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  return { stats, setStats, loading, refresh };
+}
+
+function useSlaRunner(
+  onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => void,
+  onStatsUpdated: (next: ProviderReliabilityUiStats | null) => void
+) {
   const [outcome, setOutcome] = useState<SlaDemoOutcome>("healthy");
   const [batchName, setBatchName] = useState("PH-BIR-Q4-Receipts-Batch");
   const [running, setRunning] = useState(false);
@@ -61,13 +92,14 @@ function useSlaRunner(onEscrowSettled: (delta: Omit<LedgerDeltaEvent, "id">) => 
     try {
       const data = await postSlaEscrowDemo(outcome, batchName);
       setResult(data);
+      if (data.registryAttestation?.stats) onStatsUpdated(data.registryAttestation.stats);
       onEscrowSettled(buildSlaDelta(data.outcome));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setRunning(false);
     }
-  }, [batchName, onEscrowSettled, outcome]);
+  }, [batchName, onEscrowSettled, onStatsUpdated, outcome]);
 
   return { outcome, setOutcome, batchName, setBatchName, running, error, result, handleRun };
 }
@@ -95,30 +127,47 @@ function Step2NextBar({ onNextStep }: { onNextStep: () => void }) {
   );
 }
 
+function Step2MainColumn(props: {
+  s: ReturnType<typeof useSlaRunner>;
+  reliability: ReturnType<typeof useProviderReliabilityStats>;
+  onNextStep: () => void;
+}) {
+  const { s, reliability, onNextStep } = props;
+  return (
+    <div className="min-w-0 space-y-4 lg:col-span-7">
+      <ProviderReliabilityBadge
+        stats={reliability.stats}
+        loading={reliability.loading}
+        onRefresh={() => void reliability.refresh()}
+      />
+      <SlaScenarioSelector
+        outcome={s.outcome}
+        onSelectOutcome={s.setOutcome}
+        batchName={s.batchName}
+        onChangeBatchName={s.setBatchName}
+        running={s.running}
+        error={s.error}
+        onRun={() => void s.handleRun()}
+      />
+      <EscrowMoneyFlowCard outcome={s.outcome} running={s.running} result={s.result} />
+      <EscrowAuditTrailCard outcome={s.outcome} running={s.running} result={s.result} />
+      <Step2NextBar onNextStep={onNextStep} />
+    </div>
+  );
+}
+
 function Step2WorkspaceGrid(props: {
   tabProps: SlaEscrowTabProps;
   s: ReturnType<typeof useSlaRunner>;
+  reliability: ReturnType<typeof useProviderReliabilityStats>;
 }) {
-  const { tabProps, s } = props;
-  const proof = buildSlaProofBundle(s.result);
+  const { tabProps, s, reliability } = props;
+  const proof = buildSlaProofBundle(s.result, reliability.stats);
   const events = buildSlaWorkbenchEvents(s);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-      <div className="min-w-0 space-y-4 lg:col-span-7">
-        <SlaScenarioSelector
-          outcome={s.outcome}
-          onSelectOutcome={s.setOutcome}
-          batchName={s.batchName}
-          onChangeBatchName={s.setBatchName}
-          running={s.running}
-          error={s.error}
-          onRun={() => void s.handleRun()}
-        />
-        <EscrowMoneyFlowCard outcome={s.outcome} running={s.running} result={s.result} />
-        <EscrowAuditTrailCard outcome={s.outcome} running={s.running} result={s.result} />
-        <Step2NextBar onNextStep={tabProps.onNextStep} />
-      </div>
+      <Step2MainColumn s={s} reliability={reliability} onNextStep={tabProps.onNextStep} />
       <div className="min-w-0 lg:col-span-5">
         <DeveloperWorkbench
           mode="sla-escrow"
@@ -134,17 +183,25 @@ function Step2WorkspaceGrid(props: {
 }
 
 export function SlaEscrowTab(props: SlaEscrowTabProps) {
-  const s = useSlaRunner(props.onEscrowSettled);
+  const reliability = useProviderReliabilityStats();
+  const handleStatsUpdated = useCallback(
+    (next: ProviderReliabilityUiStats | null) => {
+      if (next) reliability.setStats(next);
+      else void reliability.refresh();
+    },
+    [reliability]
+  );
+  const s = useSlaRunner(props.onEscrowSettled, handleStatsUpdated);
 
   return (
     <div className="space-y-5">
       <StepHeaderBanner
         title="2. Auto-Refund If Your API Crashes"
-        subtitle="When a client pays $1.00 for a heavy job, the money waits in a neutral vault. If your server works, you get paid. If it crashes, they get refunded automatically."
-        contextBanner="Now a client pays $1.00 for a heavy batch job. Pick whether your server succeeds or crashes—and watch what happens to the money automatically."
-        poweredBy={["Trustless Work"]}
+        subtitle="When a client pays $1.00 for a heavy job, the money waits in a neutral vault. If your server works, you get paid. If it crashes, they get refunded automatically — and every outcome is attested on our Soroban SLA registry."
+        contextBanner="Now a client pays $1.00 for a heavy batch job. Pick whether your server succeeds or crashes—and watch what happens to the money and on-chain provider reliability automatically."
+        poweredBy={["Trustless Work", "TingiSlaRegistry (Soroban Rust)"]}
       />
-      <Step2WorkspaceGrid tabProps={props} s={s} />
+      <Step2WorkspaceGrid tabProps={props} s={s} reliability={reliability} />
     </div>
   );
 }

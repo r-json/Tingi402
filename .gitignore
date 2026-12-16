@@ -6,6 +6,8 @@ node_modules/
 dist/
 .next/
 out/
+target/
+test_snapshots/
 *.tsbuildinfo
 
 # Environment variables & secrets (NEVER commit .env*)
