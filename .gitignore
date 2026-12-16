@@ -18,3 +18,4 @@ out/
 Thumbs.db
 coverage/
 .vercel/
+artifacts/

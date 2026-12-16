@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, initial-scale=1.0" />
+    <title>Tingi402 — Apple Keynote Kinetic Stage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --oled-black: #000000;
+        --burgundy: #7f1d3a;
+        --glacier: #7dd3fc;
+        --silver: #e2e8f0;
+        --orange: #fa5d19;
+        --emerald: #34d399;
+        --font-display:
+          "Inter", "HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        --font-mono: "JetBrains Mono", "Adwaita Mono", "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: var(--oled-black);
+        color: #ffffff;
+        font-family: var(--font-display);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .stage {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #000000;
+      }
+
+      /* Subtle architectural rim-light canvas */
+      .ambient-sweep {
+        position: absolute;
+        inset: -120px;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .rim-burgundy {
+        background: radial-gradient(
+          52% 46% at 24% 26%,
+          rgba(127, 29, 58, 0.42) 0%,
+          rgba(127, 29, 58, 0.1) 42%,
+          rgba(0, 0, 0, 0) 74%
+        );
+      }
+
+      .rim-cyan {
+        background: radial-gradient(
+          48% 44% at 78% 24%,
+          rgba(125, 211, 252, 0.24) 0%,
+          rgba(125, 211, 252, 0.05) 45%,
+          rgba(0, 0, 0, 0) 74%
+        );
+      }
+
+      .rim-orange {
+        background: radial-gradient(
+          56% 44% at 50% 62%,
+          rgba(250, 93, 25, 0.28) 0%,
+          rgba(127, 29, 58, 0.14) 44%,
+          rgba(0, 0, 0, 0) 76%
+        );
+      }
+
+      .rim-silver-beam {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          112deg,
+          transparent 26%,
+          rgba(226, 232, 240, 0.07) 48%,
+          rgba(255, 255, 255, 0.11) 50%,
+          rgba(226, 232, 240, 0.05) 53%,
+          transparent 72%
+        );
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      .hairline-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(226, 232, 240, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(226, 232, 240, 0.035) 1px, transparent 1px);
+        background-size: 80px 80px;
+        mask-image: radial-gradient(64% 64% at 50% 50%, #000 10%, transparent 90%);
+        -webkit-mask-image: radial-gradient(64% 64% at 50% 50%, #000 10%, transparent 90%);
+        pointer-events: none;
+      }
+
+      /* ============ ACT 01: COLD OPEN ============ */
+      .beat-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 72px;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .display-xl {
+        font-size: 88px;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.03;
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 74%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .display-lg {
+        font-size: 74px;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.06;
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 74%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .strike-wrap {
+        position: relative;
+        display: inline-block;
+      }
+
+      .strike-bar {
+        position: absolute;
+        left: -14px;
+        right: -14px;
+        top: 52%;
+        height: 7px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7f1d3a 0%, #fa5d19 55%, #fda4af 100%);
+        box-shadow: 0 0 28px rgba(250, 93, 25, 0.55);
+        transform-origin: left center;
+        transform: scaleX(0) rotate(-1.6deg);
+      }
+
+      .eyebrow-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(226, 232, 240, 0.16);
+        background: rgba(16, 16, 20, 0.72);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #cbd5e1;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--orange);
+        box-shadow: 0 0 12px rgba(250, 93, 25, 0.9);
+      }
+
+      .hero-title {
+        font-size: 96px;
+        font-weight: 800;
+        letter-spacing: -0.048em;
+        line-height: 1;
+        color: #ffffff;
+      }
+
+      .hero-accent {
+        background: linear-gradient(135deg, #ff854f 0%, #fa5d19 52%, #e11d48 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-sub {
+        margin-top: 22px;
+        font-size: 27px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: #cbd5e1;
+        max-width: 820px;
+        line-height: 1.35;
+      }
+
+      .horizon-line {
+        position: absolute;
+        left: 160px;
+        right: 160px;
+        bottom: 132px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(127, 29, 58, 0.75) 26%,
+          rgba(250, 93, 25, 0.95) 50%,
+          rgba(125, 211, 252, 0.7) 74%,
+          transparent 100%
+        );
+        opacity: 0;
+      }
+
+      /* ============ CHAPTER SLAMS (ACT 04 / 05) ============ */
+      .slam-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .slam-line {
+        font-size: 76px;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .tone-silver {
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 80%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tone-burgundy {
+        background: linear-gradient(135deg, #fda4af 0%, #fb7185 45%, #be123c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tone-cyan {
+        background: linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 55%, #38bdf8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tone-orange {
+        background: linear-gradient(135deg, #ffb088 0%, #fa5d19 60%, #ea580c 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tone-emerald {
+        background: linear-gradient(135deg, #d1fae5 0%, #34d399 60%, #10b981 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* ============ ACT 07: APPLE PRO MAX BENTO SPEC GRID ============ */
+      .bento-wrap {
+        position: relative;
+        z-index: 2;
+        width: 1280px;
+        height: 720px;
+        padding: 40px 64px 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .bento-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        opacity: 0;
+      }
+
+      .bento-kicker {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      .bento-kicker strong {
+        color: var(--orange);
+        font-weight: 700;
+      }
+
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: 196px 176px 118px;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .bento-tile {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: 24px 28px;
+        background: linear-gradient(160deg, rgba(24, 24, 30, 0.92) 0%, rgba(10, 10, 13, 0.96) 100%);
+        border: 1px solid rgba(226, 232, 240, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .bento-tile::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 5%,
+          var(--rim-color, rgba(226, 232, 240, 0.45)) 50%,
+          transparent 95%
+        );
+        opacity: 0.9;
+      }
+
+      .tile-sheen {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          115deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.08) 49%,
+          rgba(255, 255, 255, 0.14) 50%,
+          rgba(255, 255, 255, 0.04) 52%,
+          transparent 70%
+        );
+        transform: translateX(-110%);
+        pointer-events: none;
+      }
+
+      .tile-1 {
+        grid-column: span 2;
+        --rim-color: rgba(250, 93, 25, 0.85);
+        background:
+          radial-gradient(62% 95% at 88% 12%, rgba(127, 29, 58, 0.34) 0%, transparent 66%),
+          radial-gradient(50% 80% at 10% 95%, rgba(250, 93, 25, 0.16) 0%, transparent 65%),
+          linear-gradient(160deg, rgba(22, 20, 26, 0.95) 0%, rgba(9, 9, 12, 0.98) 100%);
+      }
+
+      .tile-2 {
+        --rim-color: rgba(250, 93, 25, 0.78);
+        background:
+          radial-gradient(80% 70% at 85% 15%, rgba(250, 93, 25, 0.2) 0%, transparent 72%),
+          linear-gradient(160deg, rgba(22, 22, 26, 0.94) 0%, rgba(10, 10, 12, 0.98) 100%);
+      }
+
+      .tile-3 {
+        --rim-color: rgba(125, 211, 252, 0.82);
+        background:
+          radial-gradient(85% 75% at 20% 10%, rgba(125, 211, 252, 0.18) 0%, transparent 72%),
+          linear-gradient(160deg, rgba(18, 22, 28, 0.94) 0%, rgba(9, 10, 13, 0.98) 100%);
+      }
+
+      .tile-4 {
+        --rim-color: rgba(244, 63, 94, 0.75);
+        background:
+          radial-gradient(85% 75% at 80% 10%, rgba(127, 29, 58, 0.32) 0%, transparent 72%),
+          linear-gradient(160deg, rgba(24, 18, 22, 0.94) 0%, rgba(10, 9, 12, 0.98) 100%);
+      }
+
+      .tile-5 {
+        --rim-color: rgba(52, 211, 153, 0.78);
+        background:
+          radial-gradient(85% 75% at 50% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 72%),
+          linear-gradient(160deg, rgba(18, 24, 23, 0.94) 0%, rgba(9, 11, 12, 0.98) 100%);
+      }
+
+      .tile-6 {
+        grid-column: span 3;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 32px;
+        --rim-color: rgba(226, 232, 240, 0.7);
+        background:
+          radial-gradient(40% 140% at 15% 50%, rgba(250, 93, 25, 0.18) 0%, transparent 70%),
+          radial-gradient(40% 140% at 85% 50%, rgba(125, 211, 252, 0.14) 0%, transparent 70%),
+          linear-gradient(160deg, rgba(22, 22, 27, 0.95) 0%, rgba(10, 10, 13, 0.99) 100%);
+      }
+
+      .tile-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      .tile-metric-xl {
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+        margin-top: 6px;
+      }
+
+      .tile-metric-stat {
+        font-size: 54px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tile-metric-md {
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+      }
+
+      .tile-caption {
+        font-size: 15px;
+        font-weight: 500;
+        color: #cbd5e1;
+        letter-spacing: -0.01em;
+      }
+
+      .stack-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .stack-chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(226, 232, 240, 0.14);
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #fa5d19 0%, #c2410c 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 22px;
+        color: #ffffff;
+        box-shadow: 0 8px 24px -6px rgba(250, 93, 25, 0.65);
+      }
+
+      .brand-name {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: #ffffff;
+        line-height: 1.05;
+      }
+
+      .brand-sub {
+        font-size: 14px;
+        color: #94a3b8;
+        margin-top: 3px;
+      }
+
+      .cta-pills {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .cta-primary {
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: var(--orange);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        box-shadow: 0 10px 30px -8px rgba(250, 93, 25, 0.75);
+      }
+
+      .cta-secondary {
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(226, 232, 240, 0.18);
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <div class="hairline-grid"></div>
+      <div class="ambient-sweep rim-burgundy" id="rimBurgundy"></div>
+      <div class="ambient-sweep rim-cyan" id="rimCyan"></div>
+      <div class="ambient-sweep rim-orange" id="rimOrange"></div>
+      <div class="rim-silver-beam" id="silverBeam"></div>
+
+      <!-- ACT 01: COLD OPEN -->
+      <div id="scene-01" class="hidden">
+        <div class="beat-layer" id="b1">
+          <div class="display-xl">You built a great API.</div>
+        </div>
+        <div class="beat-layer" id="b2">
+          <div class="display-xl">
+            <span class="strike-wrap">
+              Stripe
+              <span class="strike-bar" id="strikeBar"></span>
+            </span>
+            says no.
+          </div>
+        </div>
+        <div class="beat-layer" id="b3">
+          <div class="display-lg">Subscriptions kill conversions.</div>
+        </div>
+        <div class="beat-layer" id="b4">
+          <div class="eyebrow-pill" id="b4Eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>Powered by Stellar</span>
+          </div>
+          <div class="hero-title" id="b4Title">Meet Tingi<span class="hero-accent">402</span>.</div>
+          <div class="hero-sub" id="b4Sub">
+            Stripe for APIs. Built for everywhere Stripe isn&rsquo;t.
+          </div>
+        </div>
+        <div class="horizon-line" id="horizonLine"></div>
+      </div>
+
+      <!-- ACT 04 INTRO SLAM -->
+      <div id="scene-04-intro" class="beat-layer hidden" style="opacity: 1">
+        <div class="eyebrow-pill" id="s4Eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Act II · Soroban SLA Escrow</span>
+        </div>
+        <div class="slam-stack">
+          <div class="slam-line tone-silver" id="s4L1">Big job.</div>
+          <div class="slam-line tone-burgundy" id="s4L2">Server crashes.</div>
+          <div class="slam-line tone-emerald" id="s4L3">Zero drama.</div>
+        </div>
+      </div>
+
+      <!-- ACT 05 INTRO SLAM -->
+      <div id="scene-05-intro" class="beat-layer hidden" style="opacity: 1">
+        <div class="eyebrow-pill" id="s5Eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Act III · QRPh Cash-Out &amp; Guard</span>
+        </div>
+        <div class="slam-stack">
+          <div class="slam-line tone-silver" id="s5L1">Your earnings.</div>
+          <div class="slam-line tone-cyan" id="s5L2">In Pesos.</div>
+          <div class="slam-line tone-orange" id="s5L3">Protected.</div>
+        </div>
+      </div>
+
+      <!-- ACT 07: APPLE PRO MAX BENTO SPEC GRID -->
+      <div id="scene-07" class="bento-wrap hidden">
+        <div class="bento-header" id="bentoHeader">
+          <div class="bento-kicker"><strong>TINGI402</strong> · BUILT ON STELLAR</div>
+          <div class="bento-kicker">5-LINE SDK · LIVE ON TESTNET</div>
+        </div>
+        <div class="bento-grid">
+          <div class="bento-tile tile-1" id="tile1">
+            <div class="tile-sheen" id="sheen1"></div>
+            <div>
+              <div class="tile-eyebrow">Zero Custom Rust · 100% TypeScript</div>
+              <div class="tile-metric-xl tone-silver">5 Audited Stellar Tools</div>
+            </div>
+            <div class="stack-chips">
+              <span class="stack-chip">x402</span>
+              <span class="stack-chip">Trustless Work</span>
+              <span class="stack-chip">Reflector</span>
+              <span class="stack-chip">Cavos</span>
+              <span class="stack-chip">Gaian v2</span>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-2" id="tile2">
+            <div class="tile-sheen" id="sheen2"></div>
+            <div class="tile-eyebrow">Instant Settlement</div>
+            <div>
+              <div class="tile-metric-stat tone-orange">$0.01</div>
+              <div class="tile-caption" style="margin-top: 10px">Per-Call Micropayments</div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-3" id="tile3">
+            <div class="tile-sheen" id="sheen3"></div>
+            <div class="tile-eyebrow">OpenZeppelin Facilitator</div>
+            <div>
+              <div class="tile-metric-stat tone-cyan">0 XLM</div>
+              <div class="tile-caption" style="margin-top: 8px">Buyer Gas via Sponsored Auth</div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-4" id="tile4">
+            <div class="tile-sheen" id="sheen4"></div>
+            <div class="tile-eyebrow">Trustless Work</div>
+            <div>
+              <div class="tile-metric-md tone-burgundy">Auto-Refund</div>
+              <div class="tile-caption" style="margin-top: 8px">Soroban SLA Dispute Escrow</div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-5" id="tile5">
+            <div class="tile-sheen" id="sheen5"></div>
+            <div class="tile-eyebrow">Gaian v2 Firewall</div>
+            <div>
+              <div class="tile-metric-md tone-emerald">6/6 Guard</div>
+              <div class="tile-caption" style="margin-top: 8px">
+                Zero Blind-Signing XDR Firewall
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-tile tile-6" id="tile6">
+            <div class="tile-sheen" id="sheen6"></div>
+            <div class="brand-lockup">
+              <div class="brand-mark">T</div>
+              <div>
+                <div class="brand-name">Tingi402</div>
+                <div class="brand-sub">
+                  Stripe for APIs · Built for everywhere Stripe isn&rsquo;t
+                </div>
+              </div>
+            </div>
+            <div class="cta-pills">
+              <div class="cta-primary">tingi402.vercel.app</div>
+              <div class="cta-secondary">github.com/r-json/Tingi402</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const act = params.get("act") || "01";
+      const totalMs = Number(params.get("dur") || 16000);
+      const b2Ms = Number(params.get("b2") || 2300);
+      const b3Ms = Number(params.get("b3") || 5400);
+      const b4Ms = Number(params.get("b4") || 9500);
+
+      // Exact cubic-bezier(0.16, 1, 0.3, 1) evaluator (Apple exponential ease-out)
+      function cubicBezier(p1x, p1y, p2x, p2y) {
+        const cx = 3 * p1x;
+        const bx = 3 * (p2x - p1x) - cx;
+        const ax = 1 - cx - bx;
+        const cy = 3 * p1y;
+        const by = 3 * (p2y - p1y) - cy;
+        const ay = 1 - cy - by;
+        const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+        const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+        const sampleDX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+        return (x) => {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let t = x;
+          for (let i = 0; i < 6; i++) {
+            const dx = sampleX(t) - x;
+            if (Math.abs(dx) < 1e-5) break;
+            const d = sampleDX(t);
+            if (Math.abs(d) < 1e-6) break;
+            t -= dx / d;
+          }
+          return sampleY(Math.max(0, Math.min(1, t)));
+        };
+      }
+
+      const easeApple = cubicBezier(0.16, 1, 0.3, 1);
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const prog = (t, start, dur) => clamp01((t - start) / dur);
+
+      const $ = (id) => document.getElementById(id);
+      const rimBurgundy = $("rimBurgundy");
+      const rimCyan = $("rimCyan");
+      const rimOrange = $("rimOrange");
+      const silverBeam = $("silverBeam");
+
+      if (act === "01") $("scene-01").classList.remove("hidden");
+      if (act === "04-intro") $("scene-04-intro").classList.remove("hidden");
+      if (act === "05-intro") $("scene-05-intro").classList.remove("hidden");
+      if (act === "07") $("scene-07").classList.remove("hidden");
+
+      function animateBeat(el, t, enterMs, exitMs, scaleIn = 0.93) {
+        if (!el) return;
+        const enterP = easeApple(prog(t, enterMs, 560));
+        const exitP = exitMs !== null ? easeApple(prog(t, exitMs, 360)) : 0;
+        const opacity = enterP * (1 - exitP);
+        const y = (1 - enterP) * 34 - exitP * 22;
+        const scale = scaleIn + enterP * (1 - scaleIn) - exitP * 0.04;
+        el.style.opacity = opacity.toFixed(4);
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+
+      function renderAct01(t) {
+        const beamX = -55 + (t / Math.max(1, totalMs)) * 115;
+        silverBeam.style.transform = `translate3d(${beamX.toFixed(2)}%, 0, 0)`;
+        silverBeam.style.opacity = "0.85";
+
+        const pHero = easeApple(prog(t, b4Ms, 950));
+        const pStrike = easeApple(prog(t, b2Ms + 220, 440));
+        rimBurgundy.style.opacity = (0.45 + pStrike * 0.45 - pHero * 0.25).toFixed(3);
+        rimBurgundy.style.transform = `translate3d(${(t * 0.004).toFixed(1)}px, 0, 0)`;
+        rimCyan.style.opacity = (0.2 + pHero * 0.65).toFixed(3);
+        rimOrange.style.opacity = (pHero * 0.95).toFixed(3);
+        rimOrange.style.transform = `scale(${(0.88 + pHero * 0.16).toFixed(4)})`;
+
+        animateBeat($("b1"), t, 120, b2Ms - 140, 0.94);
+        animateBeat($("b2"), t, b2Ms, b3Ms - 140, 0.94);
+        $("strikeBar").style.transform = `scaleX(${pStrike.toFixed(4)}) rotate(-1.6deg)`;
+
+        animateBeat($("b3"), t, b3Ms, b4Ms - 180, 0.95);
+
+        // Beat 4: Hero Slam
+        const b4Wrap = $("b4");
+        b4Wrap.style.opacity = "1";
+        const pEyebrow = easeApple(prog(t, b4Ms + 80, 520));
+        const pTitle = easeApple(prog(t, b4Ms, 640));
+        const pSub = easeApple(prog(t, b4Ms + 340, 620));
+        const pHorizon = easeApple(prog(t, b4Ms + 220, 800));
+
+        $("b4Eyebrow").style.opacity = pEyebrow.toFixed(4);
+        $("b4Eyebrow").style.transform = `translate3d(0, ${((1 - pEyebrow) * 18).toFixed(2)}px, 0)`;
+
+        $("b4Title").style.opacity = pTitle.toFixed(4);
+        $("b4Title").style.transform =
+          `translate3d(0, ${((1 - pTitle) * 42).toFixed(2)}px, 0) scale(${(0.9 + pTitle * 0.1).toFixed(4)})`;
+
+        $("b4Sub").style.opacity = pSub.toFixed(4);
+        $("b4Sub").style.transform = `translate3d(0, ${((1 - pSub) * 24).toFixed(2)}px, 0)`;
+
+        $("horizonLine").style.opacity = (pHorizon * 0.9).toFixed(4);
+        $("horizonLine").style.transform = `scaleX(${(0.2 + pHorizon * 0.8).toFixed(4)})`;
+      }
+
+      function renderSlam(t, prefix, mode) {
+        const pSweep = clamp01(t / Math.max(1, totalMs));
+        silverBeam.style.transform = `translate3d(${(-48 + pSweep * 96).toFixed(2)}%, 0, 0)`;
+        silverBeam.style.opacity = "0.85";
+
+        if (mode === "burgundy") {
+          rimBurgundy.style.opacity = "0.95";
+          rimOrange.style.opacity = "0.55";
+          rimCyan.style.opacity = "0.18";
+        } else {
+          rimCyan.style.opacity = "0.92";
+          rimOrange.style.opacity = "0.35";
+          rimBurgundy.style.opacity = "0.25";
+        }
+
+        const pE = easeApple(prog(t, 40, 420));
+        $(`${prefix}Eyebrow`).style.opacity = pE.toFixed(4);
+        $(`${prefix}Eyebrow`).style.transform =
+          `translate3d(0, ${((1 - pE) * 16).toFixed(2)}px, 0)`;
+
+        const timings = [100, 460, 860];
+        timings.forEach((start, idx) => {
+          const el = $(`${prefix}L${idx + 1}`);
+          const p = easeApple(prog(t, start, 460));
+          el.style.opacity = p.toFixed(4);
+          el.style.transform = `translate3d(0, ${((1 - p) * 34).toFixed(2)}px, 0) scale(${(0.94 + p * 0.06).toFixed(4)})`;
+        });
+      }
+
+      function renderAct07(t) {
+        const pGlobal = clamp01(t / Math.max(1, totalMs));
+        rimBurgundy.style.opacity = "0.58";
+        rimCyan.style.opacity = "0.48";
+        rimOrange.style.opacity = (0.35 + pGlobal * 0.3).toFixed(3);
+        silverBeam.style.transform = `translate3d(${(-60 + pGlobal * 120).toFixed(2)}%, 0, 0)`;
+        silverBeam.style.opacity = "0.5";
+
+        const pHead = easeApple(prog(t, 60, 500));
+        $("bentoHeader").style.opacity = pHead.toFixed(4);
+        $("bentoHeader").style.transform = `translate3d(0, ${((1 - pHead) * 14).toFixed(2)}px, 0)`;
+
+        const tileStarts = [180, 560, 960, 1340, 1720, 2240];
+        tileStarts.forEach((start, idx) => {
+          const tile = $(`tile${idx + 1}`);
+          const sheen = $(`sheen${idx + 1}`);
+          const p = easeApple(prog(t, start, 640));
+          tile.style.opacity = p.toFixed(4);
+          tile.style.transform = `translate3d(0, ${((1 - p) * 34).toFixed(2)}px, 0) scale(${(0.95 + p * 0.05).toFixed(4)})`;
+
+          const pSheen = clamp01((t - (start + 320)) / 950);
+          const sheenX = -115 + pSheen * 235;
+          sheen.style.transform = `translateX(${sheenX.toFixed(1)}%)`;
+        });
+      }
+
+      window.__setTime = function (ms) {
+        if (act === "01") renderAct01(ms);
+        else if (act === "04-intro") renderSlam(ms, "s4", "burgundy");
+        else if (act === "05-intro") renderSlam(ms, "s5", "cyan");
+        else if (act === "07") renderAct07(ms);
+      };
+
+      // Live browser preview fallback when opened directly
+      if (!params.get("manual")) {
+        const t0 = performance.now();
+        function tick(now) {
+          window.__setTime((now - t0) % (totalMs + 600));
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      } else {
+        window.__setTime(0);
+      }
+    </script>
+  </body>
+</html>
