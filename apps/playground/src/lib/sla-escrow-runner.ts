@@ -4,7 +4,6 @@ import {
   createTrustlessWorkClient,
   DEFAULT_TRUSTLESS_WORK_DEV_URL,
   normalizeResponseHashHex,
-  resolveSlaRegistryContractId,
   stellarExpertContractUrl,
   trustlessWorkViewerUrl,
   type AnchorSlaOutcomeResult,
@@ -127,7 +126,7 @@ function buildFailedAnchorResult(input: {
   network: SlaRuntimeConfig["network"];
   reason: string;
 }): AnchorSlaOutcomeResult {
-  const registryId = resolveSlaRegistryContractId();
+  const registryId = getPlaygroundServerConfig().slaRegistryContractId ?? null;
   return {
     anchored: false,
     reason: input.reason,
@@ -155,6 +154,7 @@ async function anchorOutcomeSafe(input: {
   const outcome: SlaRegistryOutcome = input.apiResult.disputeEligible ? "Refunded" : "Released";
   const jobId = `sla_${input.contractId.slice(1, 10)}_${Date.now().toString(36)}`;
   const amountStroops = BigInt(Math.round(input.amountUsd * 10_000_000));
+  const registryContractId = getPlaygroundServerConfig().slaRegistryContractId;
   try {
     return await anchorSlaOutcome({
       jobId,
@@ -164,6 +164,7 @@ async function anchorOutcomeSafe(input: {
       responseHashHex: input.apiResult.outputSha256,
       outcome,
       amountStroops,
+      contractId: registryContractId,
       recorderSecret: input.cfg.arbiterSecret,
       network: input.cfg.network,
     });

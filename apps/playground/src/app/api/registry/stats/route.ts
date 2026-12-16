@@ -17,6 +17,7 @@ export async function GET(req: Request): Promise<Response> {
 
   try {
     const stats = await getProviderReliability(provider, {
+      contractId: cfg.slaRegistryContractId,
       rpcUrl: cfg.rpcUrl,
       network: cfg.network,
     });
