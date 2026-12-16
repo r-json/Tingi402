@@ -58,15 +58,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Rust toolchain (stable + clippy)
+      - name: Setup Rust toolchain (stable + clippy + rustfmt)
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy
+          components: clippy, rustfmt
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: contracts/sla-registry
+
+      - name: Check Rust formatting (cargo fmt)
+        working-directory: contracts/sla-registry
+        run: cargo fmt --check
 
       - name: Run Soroban contract unit tests
         working-directory: contracts/sla-registry

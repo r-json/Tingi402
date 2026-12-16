@@ -1,13 +1,18 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, Address, BytesN, Env,
-    String, Symbol,
+    contract, contracterror, contractevent, contractimpl, contractmeta, contracttype, Address,
+    BytesN, Env, String, Symbol,
 };
 
-const LIFETIME_THRESHOLD: u32 = 17_280;
-const LIFETIME_BUMP: u32 = 518_400;
+const DAY_IN_LEDGERS: u32 = 17_280;
+const LIFETIME_THRESHOLD: u32 = 30 * DAY_IN_LEDGERS;
+const LIFETIME_BUMP: u32 = 120 * DAY_IN_LEDGERS;
+const MAX_ESCROW_ID_LEN: u32 = 64;
 const BPS_SCALE: u64 = 10_000;
+
+contractmeta!(key = "binver", val = "1.1.0");
+contractmeta!(key = "source_repo", val = "github:r-json/Tingi402");
 
 #[contracttype]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -68,6 +73,8 @@ pub enum SlaError {
     Unauthorized = 3,
     DuplicateJobId = 4,
     InvalidAmount = 5,
+    ArithmeticOverflow = 6,
+    InvalidEscrowId = 7,
 }
 
 #[contractevent(topics = ["tingi_sla", "recorded"])]
@@ -87,16 +94,12 @@ pub struct TingiSlaRegistry;
 
 #[contractimpl]
 impl TingiSlaRegistry {
-    /// One-time initializer setting the authorized SLA outcome recorder/admin.
-    pub fn init(env: Env, admin: Address) -> Result<(), SlaError> {
-        if env.storage().instance().has(&DataKey::Admin) {
-            return Err(SlaError::AlreadyInitialized);
-        }
+    /// Atomic CAP-58 constructor setting the authorized SLA outcome recorder/admin at deploy time.
+    pub fn __constructor(env: Env, admin: Address) {
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage()
             .instance()
             .extend_ttl(LIFETIME_THRESHOLD, LIFETIME_BUMP);
-        Ok(())
     }
 
     /// Returns the configured admin/recorder address if initialized.
@@ -116,13 +119,12 @@ impl TingiSlaRegistry {
             .get(&DataKey::Admin)
             .ok_or(SlaError::NotInitialized)?;
 
-        recorder.require_auth();
         if recorder != admin {
             return Err(SlaError::Unauthorized);
         }
-        if record_input.amount_stroops <= 0 {
-            return Err(SlaError::InvalidAmount);
-        }
+        admin.require_auth();
+
+        validate_record_input(&record_input)?;
 
         let record_key = DataKey::Record(record_input.job_id.clone());
         if env.storage().persistent().has(&record_key) {
@@ -140,12 +142,12 @@ impl TingiSlaRegistry {
             ledger_ts: env.ledger().timestamp(),
         };
 
+        let stats = update_provider_stats(&env, &record)?;
+
         env.storage().persistent().set(&record_key, &record);
         env.storage()
             .persistent()
             .extend_ttl(&record_key, LIFETIME_THRESHOLD, LIFETIME_BUMP);
-
-        let stats = update_provider_stats(&env, &record);
         env.storage()
             .instance()
             .extend_ttl(LIFETIME_THRESHOLD, LIFETIME_BUMP);
@@ -184,7 +186,18 @@ impl TingiSlaRegistry {
     }
 }
 
-fn update_provider_stats(env: &Env, record: &SlaRecord) -> ProviderStats {
+fn validate_record_input(input: &RecordOutcomeInput) -> Result<(), SlaError> {
+    if input.amount_stroops <= 0 {
+        return Err(SlaError::InvalidAmount);
+    }
+    let escrow_len = input.escrow_id.len();
+    if escrow_len == 0 || escrow_len > MAX_ESCROW_ID_LEN {
+        return Err(SlaError::InvalidEscrowId);
+    }
+    Ok(())
+}
+
+fn update_provider_stats(env: &Env, record: &SlaRecord) -> Result<ProviderStats, SlaError> {
     let key = DataKey::Stats(record.provider.clone());
     let mut stats: ProviderStats = env
         .storage()
@@ -199,28 +212,46 @@ fn update_provider_stats(env: &Env, record: &SlaRecord) -> ProviderStats {
         });
 
     match record.outcome {
-        Outcome::Released => stats.released_count = stats.released_count.saturating_add(1),
-        Outcome::Refunded => stats.refunded_count = stats.refunded_count.saturating_add(1),
+        Outcome::Released => {
+            stats.released_count = stats
+                .released_count
+                .checked_add(1)
+                .ok_or(SlaError::ArithmeticOverflow)?;
+        }
+        Outcome::Refunded => {
+            stats.refunded_count = stats
+                .refunded_count
+                .checked_add(1)
+                .ok_or(SlaError::ArithmeticOverflow)?;
+        }
     }
     stats.total_volume_stroops = stats
         .total_volume_stroops
-        .saturating_add(record.amount_stroops);
-    stats.reliability_bps = compute_reliability_bps(stats.released_count, stats.refunded_count);
+        .checked_add(record.amount_stroops)
+        .ok_or(SlaError::ArithmeticOverflow)?;
+    stats.reliability_bps = compute_reliability_bps(stats.released_count, stats.refunded_count)?;
 
     env.storage().persistent().set(&key, &stats);
     env.storage()
         .persistent()
         .extend_ttl(&key, LIFETIME_THRESHOLD, LIFETIME_BUMP);
-    stats
+    Ok(stats)
 }
 
-fn compute_reliability_bps(released: u32, refunded: u32) -> u32 {
-    let total = u64::from(released).saturating_add(u64::from(refunded));
+fn compute_reliability_bps(released: u32, refunded: u32) -> Result<u32, SlaError> {
+    let total = u64::from(released)
+        .checked_add(u64::from(refunded))
+        .ok_or(SlaError::ArithmeticOverflow)?;
     if total == 0 {
-        return 0;
+        return Ok(0);
     }
-    let numerator = u64::from(released).saturating_mul(BPS_SCALE);
-    (numerator / total) as u32
+    let numerator = u64::from(released)
+        .checked_mul(BPS_SCALE)
+        .ok_or(SlaError::ArithmeticOverflow)?;
+    let bps = numerator
+        .checked_div(total)
+        .ok_or(SlaError::ArithmeticOverflow)?;
+    u32::try_from(bps).map_err(|_| SlaError::ArithmeticOverflow)
 }
 
 #[cfg(test)]

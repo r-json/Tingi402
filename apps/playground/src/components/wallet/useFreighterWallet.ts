@@ -12,7 +12,7 @@ function extractFreighterError(error: unknown): string | null {
     const msg = (error as { message?: unknown }).message;
     if (typeof msg === "string" && msg.trim()) return msg;
   }
-  return "Freighter wallet request failed.";
+  return "Varial (Freighter) wallet request failed.";
 }
 
 function withTimeout<T>(promise: Promise<T>, fallback: T, ms: number): Promise<T> {
@@ -47,7 +47,9 @@ async function resolveFreighterAddress(): Promise<string> {
   if (fallbackErr) throw new Error(fallbackErr);
   if (fallback.address && fallback.address.startsWith("G")) return fallback.address;
 
-  throw new Error("Freighter did not return a Stellar G... address. Unlock Freighter and retry.");
+  throw new Error(
+    "Varial (Freighter) did not return a Stellar G... address. Unlock wallet and retry."
+  );
 }
 
 export interface FreighterWalletState {
@@ -83,7 +85,7 @@ export function useFreighterWallet(): FreighterWalletState {
       setDetected(available);
       if (!available) {
         setError(
-          "Freighter extension not detected. Install or enable Freighter in your browser and reload, or use Sandbox / Cavos."
+          "Varial (formerly Freighter) extension not detected. Install or enable it and reload, or use Sandbox / Cavos."
         );
         return;
       }

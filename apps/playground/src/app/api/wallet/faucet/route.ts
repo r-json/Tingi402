@@ -8,6 +8,7 @@ const FRIENDBOT_URL = "https://friendbot.stellar.org";
 async function fundViaFriendbot(address: string): Promise<{ funded: boolean; note: string }> {
   const res = await fetch(`${FRIENDBOT_URL}/?addr=${encodeURIComponent(address)}`, {
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (res.ok) return { funded: true, note: "Funded 10,000 Testnet XLM via Stellar Friendbot." };
 
