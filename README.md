@@ -2,6 +2,17 @@
 
 <br />
 
+<a href="https://tingi402.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tingi402-logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/tingi402-logo-light.svg" />
+    <img src="docs/assets/tingi402-logo-light.svg" alt="Tingi402" height="52" />
+  </picture>
+</a>
+
+<br />
+<br />
+
 `Inspired by Philippine tingi · Pay only for what you use · APAC ↔ LatAm ↔ Türkiye`
 
 # Get paid `$0.01` every time someone calls your API
@@ -29,7 +40,7 @@ pnpm add @tingi402/middleware
 
 ---
 
-## 30-Second Judge Verification Table
+## Summary
 
 | Proof / Deliverable                                       | Verified Live Link / Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | :-------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
