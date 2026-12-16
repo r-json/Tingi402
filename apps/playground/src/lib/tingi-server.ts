@@ -40,6 +40,17 @@ function formatStroopsToDecimal(raw: bigint): string {
   return `${neg}${whole.toString()}.${frac}`;
 }
 
+const DEFAULT_TESTNET_SLA_REGISTRY_CONTRACT =
+  "CAO6OBG5ZYCT2PXKUUG3NGXPBNFISPC33OPXTCBDM44R7SYRUG4NFAPP";
+
+function resolvePlaygroundSlaRegistryId(isPubnet: boolean): string | undefined {
+  return (
+    readEnv("NEXT_PUBLIC_SLA_REGISTRY_CONTRACT_ID") ??
+    readEnv("SLA_REGISTRY_CONTRACT_ID") ??
+    (isPubnet ? undefined : DEFAULT_TESTNET_SLA_REGISTRY_CONTRACT)
+  );
+}
+
 function resolveNetworkDefaults(isPubnet: boolean) {
   return {
     network: (isPubnet ? "stellar:pubnet" : "stellar:testnet") as Tingi402Network,
@@ -49,6 +60,7 @@ function resolveNetworkDefaults(isPubnet: boolean) {
       : DEFAULT_X402_TESTNET_FACILITATOR_URL,
     usdcIssuer: isPubnet ? STELLAR_PUBNET_USDC_ISSUER : STELLAR_TESTNET_USDC_ISSUER,
     usdcSac: isPubnet ? STELLAR_PUBNET_USDC_SAC : STELLAR_TESTNET_USDC_SAC,
+    slaRegistryContractId: resolvePlaygroundSlaRegistryId(isPubnet),
   };
 }
 
@@ -67,6 +79,7 @@ export function getPlaygroundServerConfig() {
     demoClientSecret: readEnv("DEMO_CLIENT_SECRET"),
     usdcIssuer: defaults.usdcIssuer,
     usdcSac: defaults.usdcSac,
+    slaRegistryContractId: defaults.slaRegistryContractId,
   };
 }
 
