@@ -1,9 +1,14 @@
 import { Asset, MemoText, Transaction, TransactionBuilder } from "@stellar/stellar-sdk";
 import {
+  buildFailedDecodeAuditResult,
   buildReplayGaianStellarXdr,
+  formatAmountAuditDetail,
   GAIAN_STELLAR_CHAIN_ID,
+  parseAmountToStroops,
   SAMPLE_PH_QRPH_GCASH,
   tamperGaianXdrMemo,
+  validateGaianTxFee,
+  validatePathSendMax,
   type BuildReplayGaianXdrParams,
   type ExpectedGaianOrder,
   type GaianCheckName,
@@ -20,6 +25,7 @@ import {
 export {
   buildReplayGaianStellarXdr,
   GAIAN_STELLAR_CHAIN_ID,
+  parseAmountToStroops,
   SAMPLE_PH_QRPH_GCASH,
   tamperGaianXdrMemo,
   type BuildReplayGaianXdrParams,
@@ -35,17 +41,8 @@ interface ParsedOpDetails {
   destination: string | null;
   asset: Asset | null;
   amount: string | null;
-}
-
-const AMOUNT_RE = /^(\d+)(?:\.(\d{1,7}))?$/;
-
-export function parseAmountToStroops(raw: string): bigint | null {
-  const match = AMOUNT_RE.exec(raw.trim());
-  if (!match) return null;
-  const whole = BigInt(match[1]!);
-  const frac = BigInt((match[2] ?? "").padEnd(7, "0"));
-  const total = whole * 10_000_000n + frac;
-  return total > 0n ? total : null;
+  sendAsset?: Asset;
+  sendMax?: string;
 }
 
 function defaultUsdcIssuer(network: Tingi402Network): string {
@@ -89,6 +86,8 @@ function extractOpDetails(op: Transaction["operations"][number] | undefined): Pa
       destination: op.destination,
       asset: op.destAsset,
       amount: op.destAmount,
+      sendAsset: op.sendAsset,
+      sendMax: op.sendMax,
     };
   }
   return { type: op.type, source: op.source, destination: null, asset: null, amount: null };
@@ -152,18 +151,35 @@ function checkAsset(
   };
 }
 
-function checkAmount(op: ParsedOpDetails, expected: ExpectedGaianOrder): GaianCheckResult {
+function checkAmount(params: {
+  tx: Transaction;
+  op: ParsedOpDetails;
+  expected: ExpectedGaianOrder;
+  target: Asset;
+}): GaianCheckResult {
+  const { tx, op, expected, target } = params;
   const expStroops = parseAmountToStroops(expected.expectedAmount);
   const actStroops = op.amount ? parseAmountToStroops(op.amount) : null;
-  const passed = expStroops !== null && actStroops !== null && expStroops === actStroops;
+  const { feeOk, txFee, maxFee } = validateGaianTxFee(tx.fee, expected.maxFeeStroops);
+  const exactOk = expStroops !== null && actStroops === expStroops;
+  const sendMaxErr = exactOk
+    ? validatePathSendMax({
+        opType: op.type,
+        sendAsset: op.sendAsset,
+        sendMax: op.sendMax,
+        expected,
+        expStroops,
+        target,
+      })
+    : null;
+  const passed = exactOk && feeOk && sendMaxErr === null;
+  const amountLabel = op.amount ?? "(missing)";
   return {
     passed,
     label: "Amount Exact",
     expected: expected.expectedAmount,
-    actual: op.amount ?? "(missing)",
-    detail: passed
-      ? `Exact 7-decimal match (${actStroops?.toString()} stroops).`
-      : "Payment amount differs from order quote (1-stroop strict tolerance).",
+    actual: feeOk ? amountLabel : `${amountLabel} (fee=${txFee} stroops)`,
+    detail: formatAmountAuditDetail({ passed, feeOk, actStroops, txFee, maxFee, sendMaxErr }),
   };
 }
 
@@ -191,29 +207,31 @@ function checkMemo(tx: Transaction, expected: ExpectedGaianOrder): GaianCheckRes
 
 function describeTimeboundsFailure(params: {
   hasBounded: boolean;
-  nowSec: number;
-  minTime: number;
-  maxTime: number;
+  nowSec: bigint;
+  minTime: bigint;
+  maxTime: bigint;
 }): string {
   if (!params.hasBounded) return "Missing or unbounded timeBounds (maxTime=0 rejected).";
+  if (params.minTime > params.maxTime) return "Inverted timeBounds (minTime > maxTime rejected).";
   if (params.nowSec > params.maxTime) {
-    return `Order transaction expired ${params.nowSec - params.maxTime}s ago.`;
+    return `Order transaction expired ${(params.nowSec - params.maxTime).toString()}s ago.`;
   }
   if (params.nowSec < params.minTime) {
-    return `Transaction not valid yet (minTime is ${params.minTime - params.nowSec}s ahead).`;
+    return `Transaction not valid yet (minTime is ${(params.minTime - params.nowSec).toString()}s ahead).`;
   }
   return "Transaction expiry exceeds Gaian order expiry cap.";
 }
 
 function evaluateTimeWindow(tx: Transaction, expected: ExpectedGaianOrder) {
-  const nowSec = expected.nowEpochSec ?? Math.floor(Date.now() / 1000);
+  const nowSec = BigInt(expected.nowEpochSec ?? Math.floor(Date.now() / 1000));
   const tb = tx.timeBounds;
-  const minTime = tb ? Number(tb.minTime) : 0;
-  const maxTime = tb ? Number(tb.maxTime) : 0;
-  const hasBounded = Boolean(tb && Number.isFinite(maxTime) && maxTime > 0);
+  const minTime = tb ? BigInt(tb.minTime) : 0n;
+  const maxTime = tb ? BigInt(tb.maxTime) : 0n;
+  const hasBounded = Boolean(tb && maxTime > 0n);
   const capOk =
-    expected.maxOrderExpiresAtSec === undefined || maxTime <= expected.maxOrderExpiresAtSec;
-  const passed = hasBounded && nowSec >= minTime && nowSec <= maxTime && capOk;
+    expected.maxOrderExpiresAtSec === undefined || maxTime <= BigInt(expected.maxOrderExpiresAtSec);
+  const passed =
+    hasBounded && minTime <= maxTime && nowSec >= minTime && nowSec <= maxTime && capOk;
   return { nowSec, tb, minTime, maxTime, hasBounded, passed };
 }
 
@@ -223,39 +241,33 @@ function checkTimebounds(tx: Transaction, expected: ExpectedGaianOrder): GaianCh
   return {
     passed: w.passed,
     label: "Not Expired",
-    expected: `minTime <= ${w.nowSec} <= maxTime${capSuffix}`,
-    actual: w.tb ? `minTime=${w.minTime}, maxTime=${w.maxTime}` : "(no timeBounds)",
+    expected: `minTime <= ${w.nowSec.toString()} <= maxTime${capSuffix}`,
+    actual: w.tb
+      ? `minTime=${w.minTime.toString()}, maxTime=${w.maxTime.toString()}`
+      : "(no timeBounds)",
     detail: w.passed
-      ? `Valid bounded window (${w.maxTime - w.nowSec}s remaining before expiry).`
+      ? `Valid bounded window (${(w.maxTime - w.nowSec).toString()}s remaining before expiry).`
       : describeTimeboundsFailure(w),
   };
 }
 
-function failedDecodeResult(passphrase: string, reason: string): GaianXdrAuditResult {
-  const fail = (label: string): GaianCheckResult => ({
-    passed: false,
-    label,
-    expected: "Valid Stellar Transaction XDR",
-    actual: "Unparseable / unsupported envelope",
-    detail: reason,
-  });
-  const checks: Record<GaianCheckName, GaianCheckResult> = {
-    payerMatch: fail("Payer Match"),
-    depositAddressMatch: fail("Deposit Address Match"),
-    assetMatch: fail("Asset Match"),
-    amountExact: fail("Amount Exact"),
-    memoTextMatch: fail("MEMO_TEXT Match"),
-    notExpired: fail("Not Expired"),
-  };
+function evaluateAllSixChecks(
+  parsed: Transaction,
+  expected: ExpectedGaianOrder,
+  network: Tingi402Network
+): { op: ParsedOpDetails; checks: Record<GaianCheckName, GaianCheckResult> } {
+  const op = extractOpDetails(parsed.operations[0]);
+  const target = buildExpectedAsset(expected, network);
   return {
-    ok: false,
-    networkPassphrase: passphrase,
-    txHash: null,
-    operationCount: 0,
-    operationType: null,
-    checks,
-    failures: Object.keys(checks) as GaianCheckName[],
-    summary: `BLOCKED (blind-signing prevented): ${reason}`,
+    op,
+    checks: {
+      payerMatch: checkPayer(parsed, op.source, expected),
+      depositAddressMatch: checkDeposit(parsed, op, expected),
+      assetMatch: checkAsset(op, expected, network),
+      amountExact: checkAmount({ tx: parsed, op, expected, target }),
+      memoTextMatch: checkMemo(parsed, expected),
+      notExpired: checkTimebounds(parsed, expected),
+    },
   };
 }
 
@@ -275,21 +287,16 @@ export function verifyGaianStellarTx(
     parsed = TransactionBuilder.fromXDR(xdrBase64.trim(), passphrase);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return failedDecodeResult(passphrase, `Invalid Stellar XDR envelope: ${msg}`);
+    return buildFailedDecodeAuditResult(passphrase, `Invalid Stellar XDR envelope: ${msg}`);
   }
   if (!(parsed instanceof Transaction)) {
-    return failedDecodeResult(passphrase, "FeeBump outer envelope rejected; classic Tx required.");
+    return buildFailedDecodeAuditResult(
+      passphrase,
+      "FeeBump outer envelope rejected; classic Tx required."
+    );
   }
 
-  const op = extractOpDetails(parsed.operations[0]);
-  const checks: Record<GaianCheckName, GaianCheckResult> = {
-    payerMatch: checkPayer(parsed, op.source, expected),
-    depositAddressMatch: checkDeposit(parsed, op, expected),
-    assetMatch: checkAsset(op, expected, network),
-    amountExact: checkAmount(op, expected),
-    memoTextMatch: checkMemo(parsed, expected),
-    notExpired: checkTimebounds(parsed, expected),
-  };
+  const { op, checks } = evaluateAllSixChecks(parsed, expected, network);
   const failures = (Object.keys(checks) as GaianCheckName[]).filter((k) => !checks[k].passed);
   const ok = failures.length === 0;
 
