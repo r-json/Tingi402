@@ -66,6 +66,7 @@ export function tingi402(config: Tingi402Config, options?: WithTingi402Options):
 }
 
 export * from "./types.js";
+export * from "./retry-utils.js";
 export * from "./reflector.js";
 export * from "./receipt-parser.js";
 export * from "./sla-proof.js";
