@@ -64,7 +64,8 @@ export function LandingHero() {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#52525B] sm:text-[17px]">
             Built for developers in countries where Stripe doesn&apos;t work. Add a 5-line paywall
-            to any API, auto-refund crashed jobs, and cash out earnings to GCash or QRPh.
+            to any API, auto-refund crashed jobs, and cash out via local QR rails (QRPh, PIX,
+            PromptPay).
           </p>
           <CopyInstallPill />
         </motion.div>

@@ -42,7 +42,7 @@ const STELLAR_STACK = [
   { name: "Trustless Work", role: "$1.00 crash-refund escrow", icon: Lock },
   { name: "Reflector Oracle", role: "SEP-40 live XLM & corridor FX", icon: Activity },
   { name: "Cavos & Varial", role: "0-XLM OAuth & browser wallets", icon: Wallet },
-  { name: "Gaian v2", role: "QRPh / GCash PHP + 6/6 XDR guard", icon: QrCode },
+  { name: "Gaian v2", role: "PH/BR/CO/AR/TH QR + 6/6 XDR guard", icon: QrCode },
 ] as const;
 
 function DarkInstallFooter() {
@@ -181,7 +181,7 @@ function DarkClosingCta() {
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-neutral-400">
             Watch a customer pay $0.01 to unlock a Jollibee receipt, test an automatic $1.00 crash
-            refund, and block a tampered GCash payout—with zero wallet setup.
+            refund, and block a tampered local QR payout—with zero wallet setup.
           </p>
         </div>
         <Link

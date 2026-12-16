@@ -21,12 +21,12 @@ export function getSnippetFilename(mode: SnippetMode, target: SnippetTarget): st
 
 function buildCashoutSnippet(target: SnippetTarget): string {
   if (target === "cli") {
-    return `# Withdraw USDC earnings to GCash / QRPh
+    return `# Withdraw USDC earnings via Gaian v2 (PH, BR, CO, AR, TH)
 # Checks 6 safety rules before confirming
 pnpm tingi402 cashout \\
   --qr "00020101021127..." \\
   --amount 5.00 \\
-  --country PH`;
+  --country PH   # or BR, CO, AR, TH`;
   }
 
   return `import {

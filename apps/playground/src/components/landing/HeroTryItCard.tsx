@@ -36,9 +36,9 @@ const HERO_SCENARIOS: readonly HeroScenario[] = [
   },
   {
     step: 3,
-    pillLabel: "3. Cash Out to PHP",
-    endpointLabel: "Demo Payout: GCash / QRPh",
-    detail: "TINGI402 DEV SHOP · $5.00 USDC → ₱317.57 PHP",
+    pillLabel: "3. Cash Out Locally",
+    endpointLabel: "Demo Payout: QRPh · PIX · PromptPay",
+    detail: "PH · BR · CO · AR · TH · Live Gaian v2 FX & QR verification",
     priceBadge: "6 safety checks",
     outcomeLine: "Inspects 6 rules before confirming — blocks tampered Order IDs",
     icon: Banknote,

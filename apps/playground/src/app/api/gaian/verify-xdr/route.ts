@@ -5,6 +5,7 @@ import {
   verifyGaianStellarTx,
   type ExpectedGaianOrder,
 } from "@tingi402/middleware";
+import { getGaianCorridor } from "@/components/gaian/corridors";
 import {
   buildVerifiedReplayPayload,
   getGaianServerClient,
@@ -38,9 +39,11 @@ function handleDirectXdrAudit(xdr: string, expected: ExpectedGaianOrder, tamperM
 }
 
 function normalizeAuditRequest(body: VerifyXdrBody) {
+  const country = (body.country?.trim() || "PH").toUpperCase();
+  const corridor = getGaianCorridor(country);
   return {
-    qrString: (body.qrString?.trim() || SAMPLE_PH_QRPH_GCASH).trim(),
-    country: (body.country?.trim() || "PH").toUpperCase(),
+    qrString: (body.qrString?.trim() || corridor.sampleQr || SAMPLE_PH_QRPH_GCASH).trim(),
+    country,
     usdcAmount: normalizeUsdcAmount(body.usdcAmount ?? "5.00"),
     tamperMemo: Boolean(body.tamperMemo),
   };
@@ -60,30 +63,31 @@ function auditReplayBundle(params: { usdcAmount: string; country: string; tamper
 }
 
 function buildFallbackSampleQr(country: string) {
+  const corridor = getGaianCorridor(country);
   return {
     requestId: "offline-sample-fallback",
     qrInfo: {
       isValid: true,
-      encodedString: SAMPLE_PH_QRPH_GCASH,
-      country,
-      qrProvider: "qrph",
-      bankBin: "GXCHPHM2",
-      accountNumber: "09171234567",
-      beneficiaryName: "TINGI402 DEV SHOP",
-      bankName: "G-XCHANGE, INC. – TAGUIG CITY",
+      encodedString: corridor.sampleQr,
+      country: corridor.id,
+      qrProvider: corridor.railLabel.toLowerCase(),
+      bankBin: corridor.id === "PH" ? "GXCHPHM2" : "",
+      accountNumber: corridor.id === "PH" ? "09171234567" : "",
+      beneficiaryName: corridor.merchantLabel,
     },
   };
 }
 
 function buildFallbackRate(country: string) {
+  const corridor = getGaianCorridor(country);
   return {
     requestId: "offline-rate-fallback",
     matched: {
-      country,
-      fiatCurrency: "PHP",
+      country: corridor.id,
+      fiatCurrency: corridor.currency,
       settlementCurrency: "USDC",
-      routeId: 2,
-      exchangeRate: "63.25",
+      routeId: corridor.id === "PH" ? 2 : 5,
+      exchangeRate: corridor.fallbackRate.toFixed(4),
       capturedAt: new Date().toISOString(),
     },
   };
@@ -93,7 +97,8 @@ async function resolveQrAndRate(
   client: LiveGaianClient,
   req: ReturnType<typeof normalizeAuditRequest>
 ) {
-  const isBuiltInSample = req.qrString === SAMPLE_PH_QRPH_GCASH;
+  const corridor = getGaianCorridor(req.country);
+  const isBuiltInSample = req.qrString === corridor.sampleQr;
   const [parsed, fx] = await Promise.all([
     client
       .parseQr({ qrString: req.qrString, country: req.country })
@@ -110,7 +115,8 @@ async function resolveQrAndRate(
 async function runLiveGaianAudit(client: LiveGaianClient, body: VerifyXdrBody) {
   const req = normalizeAuditRequest(body);
   const { parsed, fx, upstreamDegraded } = await resolveQrAndRate(client, req);
-  const rateNum = fx.matched ? Number(fx.matched.exchangeRate) : 63.25;
+  const corridor = getGaianCorridor(req.country);
+  const rateNum = fx.matched ? Number(fx.matched.exchangeRate) : corridor.fallbackRate;
   const fiatAmount = Number((Number(req.usdcAmount) * rateNum).toFixed(2));
   const quoteOutcome = await client.attemptStellarQuote({
     qrString: req.qrString,

@@ -18,7 +18,7 @@
 # Get paid `$0.01` every time someone calls your API
 
 **Stripe for APIs — built for developers in countries where Stripe doesn't work.**  
-Add a 5-line paywall to any API, verify provider reliability on a custom Soroban Rust contract, auto-refund crashed jobs, and cash out earnings to GCash or QRPh.
+Add a 5-line paywall to any API, verify provider reliability on a custom Soroban Rust contract, auto-refund crashed jobs, and cash out earnings via local QR rails (QRPh, PIX, PromptPay).
 
 <br />
 
@@ -68,12 +68,12 @@ _Click above to watch the 2-minute live Stellar Testnet walkthrough on YouTube �
 
 In the Philippines, **_tingi_** means buying only the exact small amount you need instead of a whole bottle. Tingi402 brings _tingi_ pricing (`$0.01` per API call) to the web over standard HTTP `402` — pairing a 5-line TypeScript SDK with a **custom `#![no_std]` Soroban Rust SLA registry (`TingiSlaRegistry`)** and cross-border receipt corridors across **Manila (`PHP`) · Santiago (`CLP`) · Istanbul (`TRY`)**.
 
-| Without Tingi402                                                             | With Tingi402                                                                                    |
-| :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| Blocked from Stripe without a US LLC or foreign bank account                 | Wrap any Next.js or Express route in **5 lines of TypeScript**                                   |
-| Forced to charge `$20/mo` subscriptions nobody buys just to test an API once | Earn **`$0.01` per request globally** — no credit cards or caller gas fees (`0 XLM`)             |
-| Strangers & AI agents cannot verify API uptime before paying upfront         | Inspect **on-chain Soroban `ProviderStats`** + **Trustless Work escrow** auto-refunds `500` jobs |
-| Crypto earnings stay trapped in a wallet with blind-signing risk             | Cash out safely to **Philippine QRPh / GCash** with a **6-point safety guard**                   |
+| Without Tingi402                                                             | With Tingi402                                                                                                         |
+| :--------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| Blocked from Stripe without a US LLC or foreign bank account                 | Wrap any Next.js or Express route in **5 lines of TypeScript**                                                        |
+| Forced to charge `$20/mo` subscriptions nobody buys just to test an API once | Earn **`$0.01` per request globally** — no credit cards or caller gas fees (`0 XLM`)                                  |
+| Strangers & AI agents cannot verify API uptime before paying upfront         | Inspect **on-chain Soroban `ProviderStats`** + **Trustless Work escrow** auto-refunds `500` jobs                      |
+| Crypto earnings stay trapped in a wallet with blind-signing risk             | Cash out safely via **APAC & LatAm QR rails (`PHP`, `BRL` PIX, `COP`, `ARS`, `THB`)** with a **6-point safety guard** |
 
 ---
 
@@ -103,10 +103,10 @@ Lock `$1.00` in a neutral Trustless Work Soroban vault — **`200 OK`** releases
 
 <br />
 
-### 3. Cash Out Safely to GCash / QRPh · [Try Step 3 →](https://tingi402.vercel.app/console?step=3)
+### 3. Cash Out Safely to Local Currency (APAC & LatAm) · [Try Step 3 →](https://tingi402.vercel.app/console?step=3)
 
-Convert USDC to Philippine Pesos at live FX — guarded by **6 pre-sign checks** that block tampered Order IDs.  
-`Gaian v2` · `PH QRPh / GCash` · `6/6 Anti-Blind-Signing Guard`
+Convert USDC earnings via live **Gaian v2** rails across **Philippines (`PHP` · QRPh / GCash)**, **Brazil (`BRL` · PIX)**, **Colombia (`COP`)**, **Argentina (`ARS`)**, and **Thailand (`THB` · PromptPay)** — guarded by **6 pre-sign checks** that block tampered Order IDs. _(Chile `CLP` and Türkiye `TRY` off-ramps route via Stellar SEP-24/SEP-31 anchors since Gaian v2 does not yet list `CL`/`TR`.)_  
+`Gaian v2` · `PH · BR · CO · AR · TH` · `6/6 Anti-Blind-Signing Guard`
 
 <p align="center">
   <img src="docs/assets/step-3-cashout.gif" alt="Step 3: Live Gaian v2 QRPh cash-out passing 6/6 safety checks and blocking a 1-character tampered Order ID" width="100%" />
@@ -182,7 +182,7 @@ Other developer CLI commands:
 pnpm tingi402 status                                          # Balances + live Reflector XLM/USD
 pnpm tingi402 init --dir ./my-paid-api                        # Scaffold .env + 5-line route
 pnpm tingi402 call --url https://tingi402.vercel.app/api/demo/receipt-ocr --max-usd 0.05
-pnpm tingi402 cashout --amount 5.00                           # Live Gaian v2 QRPh + 6/6 XDR check
+pnpm tingi402 cashout --amount 5.00                           # Live Gaian v2 local QR + 6/6 XDR check
 pnpm tingi402 cashout --amount 5.00 --tamper                  # Proves 1-char tamper block (exit 1)
 ```
 
@@ -230,7 +230,7 @@ flowchart LR
     Ref["Reflector SEP-40 Pulse Oracle (Stellar RPC)"]
     TW["Trustless Work Single-Release Escrow (Soroban)"]
     SLA["TingiSlaRegistry Custom Soroban Rust Contract"]
-    Gaian["Gaian v2 API (PH QRPh / GCash · Chain 148)"]
+    Gaian["Gaian v2 API (PH · BR · CO · AR · TH · Chain 148)"]
     Guard["6-Point Anti-Blind-Signing XDR Verifier"]
 
     Dev --> Wallet --> Play --> MW
@@ -244,14 +244,14 @@ flowchart LR
     Guard -->|"6/6 Pass Only"| Wallet
 ```
 
-| Layer                     | Tool / Contract                                              | Role in Tingi402                                                                                                      |
-| :------------------------ | :----------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| **On-Chain SLA Registry** | `TingiSlaRegistry` (`contracts/sla-registry`, `#![no_std]`)  | Custom Soroban Rust contract (`v1.1.0`, CAP-58 `__constructor`, 120d TTLs, checked math) storing SLA hashes & `bps`   |
-| **Instant Micropayments** | `@x402/stellar` + OpenZeppelin Channels x402 Facilitator     | HTTP `402` challenge → Soroban `SignAuthEntry` → gasless USDC SAC settlement (`areFeesSponsored: true`, `0 XLM` gas)  |
-| **Async API SLA Escrow**  | `@trustless-work/escrow` (`3.0.5`)                           | Non-custodial Single-Release Soroban escrow (`200 OK` SHA-256 release OR `500` crash auto-refund)                     |
-| **On-Chain Oracle & FX**  | Reflector SEP-40 Pulse (Stellar RPC) + Corridor FX Reference | On-chain `XLM/USD`, `BRL/USD`, `MXN/USD` with `resolution()` staleness check + live `PHP` (Gaian v2) & `CLP`/`TRY` FX |
-| **Wallet & Signers**      | Cavos (`@cavos/kit@0.6.2`) + Varial (Freighter) + Sandbox    | Embedded Google/GitHub/Email 0-XLM accounts, SDF's Varial (formerly Freighter) extension, and 1-click Testnet sandbox |
-| **Local QR Cash-Out**     | Gaian v2 (`@gaian-network/sdk@2.0.0`) + 6-Point XDR Verifier | Live PH QRPh / GCash `parseQr` + live `USDC → PHP` FX + 22-vector anti-blind-signing firewall (incl. fee/path guards) |
+| Layer                     | Tool / Contract                                              | Role in Tingi402                                                                                                               |
+| :------------------------ | :----------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| **On-Chain SLA Registry** | `TingiSlaRegistry` (`contracts/sla-registry`, `#![no_std]`)  | Custom Soroban Rust contract (`v1.1.0`, CAP-58 `__constructor`, 120d TTLs, checked math) storing SLA hashes & `bps`            |
+| **Instant Micropayments** | `@x402/stellar` + OpenZeppelin Channels x402 Facilitator     | HTTP `402` challenge → Soroban `SignAuthEntry` → gasless USDC SAC settlement (`areFeesSponsored: true`, `0 XLM` gas)           |
+| **Async API SLA Escrow**  | `@trustless-work/escrow` (`3.0.5`)                           | Non-custodial Single-Release Soroban escrow (`200 OK` SHA-256 release OR `500` crash auto-refund)                              |
+| **On-Chain Oracle & FX**  | Reflector SEP-40 Pulse (Stellar RPC) + Corridor FX Reference | On-chain `XLM/USD`, `BRL/USD`, `MXN/USD` with `resolution()` staleness check + live `PHP` (Gaian v2) & `CLP`/`TRY` FX          |
+| **Wallet & Signers**      | Cavos (`@cavos/kit@0.6.2`) + Varial (Freighter) + Sandbox    | Embedded Google/GitHub/Email 0-XLM accounts, SDF's Varial (formerly Freighter) extension, and 1-click Testnet sandbox          |
+| **Local QR Cash-Out**     | Gaian v2 (`@gaian-network/sdk@2.0.0`) + 6-Point XDR Verifier | Live `parseQr` + FX across `PH` (QRPh/GCash), `BR` (PIX), `CO`, `AR`, `TH` (PromptPay) + 22-vector anti-blind-signing firewall |
 
 <details>
 <summary><strong>Verified Live Stellar Testnet Proofs (16+ Confirmed On-Chain Transactions)</strong></summary>
@@ -294,7 +294,7 @@ flowchart LR
 
 #### 5. Live Gaian v2 API & 6-Point Anti-Blind-Signing Guard
 
-- Live `GET /api/v2/exchange-rate?country=PH&settlementCurrency=USDC` (`routeId: 7`) & `POST /api/v2/parseQr` (`qrProvider: "qrph"`, `bankBin: "INSTAPAY_QR_P2P"`, `accountNumber: "gcash"`).
+- Live `GET /api/v2/exchange-rate` and `POST /api/v2/parseQr` verified across **Philippines (`PH` · `qrph`)**, **Brazil (`BR` · `pix`)**, **Colombia (`CO` · `COP`)**, **Argentina (`AR` · `ARS`)**, and **Thailand (`TH` · `thaiqr` PromptPay)**.
 - Backed by **22 adversarial Vitest tests** (`gaian-verifier.test.ts` + `sdf-audit-hardening.test.ts`) rejecting 1-character memo mutations, excessive XLM fee burns, `pathPaymentStrictReceive` `sendMax` drains, muxed `M...` spoofing, Soroban `invokeHostFunction` injection, spoofed issuers, `±1` stroop edits, swapped deposit addresses, multi-op injections, expired timebounds, and FeeBump envelopes.
 
 </details>

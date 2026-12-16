@@ -13,7 +13,11 @@ export async function POST(req: Request): Promise<Response> {
 
   if (!qrString) {
     return Response.json(
-      { ok: false, error: "missing_qr_string", message: "Provide a PH QRPh / GCash QR string." },
+      {
+        ok: false,
+        error: "missing_qr_string",
+        message: "Provide an EMVCo QR string (PH QRPh, BR PIX, CO, AR, or TH PromptPay).",
+      },
       { status: 400 }
     );
   }

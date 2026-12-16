@@ -119,7 +119,7 @@ function Step2NextBar({ onNextStep }: { onNextStep: () => void }) {
           Final Step in ReceiptAI
         </div>
         <div className="mt-0.5 text-sm font-semibold text-[#0A0A0A]">
-          Ready to cash out your API earnings into Philippine Pesos?
+          Ready to cash out your API earnings into local currency (PHP, BRL, COP, ARS, THB)?
         </div>
       </div>
       <button

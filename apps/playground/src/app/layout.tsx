@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Tingi402 — Stripe for APIs Where Stripe Doesn't Work",
   description:
-    "Get paid $0.01 every time someone calls your API. Built for developers in countries where Stripe doesn't work—add a 5-line paywall, auto-refund crashed jobs, and cash out to GCash or QRPh.",
+    "Get paid $0.01 every time someone calls your API. Built for developers in countries where Stripe doesn't work—add a 5-line paywall, auto-refund crashed jobs, and cash out via local QR rails (QRPh, PIX, PromptPay).",
 };
 
 export default function RootLayout({

@@ -98,7 +98,7 @@ function SafetyOutcomeBanner({
           <span>Safe to Confirm (6/6 Safety Rules Passed)</span>
         </div>
         <p className="mt-1 pl-7 text-xs leading-relaxed text-emerald-800">
-          Every payout detail matches your Philippine QR quote. Nothing was altered—safe to approve.
+          Every payout detail matches your local QR quote. Nothing was altered—safe to approve.
         </p>
       </div>
     );

@@ -11,7 +11,7 @@ const WITH_ITEMS = [
   "Wrap any route in 5 lines of TypeScript",
   "Earn $0.01 per request globally — no credit cards or caller gas fees",
   "Built-in escrow refunds crashed jobs automatically",
-  "Cash out safely to local QRPh / GCash with 6 hack checks",
+  "Cash out safely via local QR rails (QRPh, PIX, PromptPay) with 6 XDR checks",
 ] as const;
 
 const PERSONAS = [

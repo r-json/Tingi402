@@ -63,16 +63,16 @@ const STAGE_TABS: readonly StageTabConfig[] = [
   },
   {
     id: "step-3",
-    tabLabel: "Step 3: Cash Out to PHP",
-    heading: "3. Cash Out Earnings to GCash / QRPh",
+    tabLabel: "Step 3: Cash Out Locally",
+    heading: "3. Cash Out Earnings Locally (APAC & LatAm)",
     description:
-      "Convert your API earnings into Philippine Pesos—and test how Tingi402 catches and blocks a tampered payout before you confirm.",
+      "Convert your USDC API earnings into PHP (QRPh/GCash), BRL (PIX), COP, ARS, or THB (PromptPay) via live Gaian v2—and test how Tingi402 catches and blocks a tampered payout before signing.",
     bullets: [
-      "Live USDC-to-PHP conversion rate for Philippine QRPh & GCash",
+      "Live Gaian v2 FX & QR parsing across APAC (PH, TH) and LatAm (BR, CO, AR)",
       "Checks 6 safety rules before your wallet ever confirms a payout",
       "Catches even a 1-character Order ID hack and blocks the transfer",
     ],
-    poweredBy: "Powered by Gaian v2 + 6-Point Safety Check",
+    poweredBy: "Powered by Gaian v2 (APAC & LatAm) + 6-Point Safety Check",
     ctaLabel: "Launch Step 3 in Console",
     ctaHref: "/console?step=3",
     icon: Banknote,
@@ -191,7 +191,7 @@ export function HowItWorksSection() {
             How It Works · ReceiptAI (Built in Manila)
           </div>
           <h2 className="mt-2.5 text-3xl font-bold tracking-[-0.035em] text-[#0A0A0A] sm:text-4xl">
-            From 1-cent API call to Philippine Pesos in 3 steps.
+            From 1-cent API call to local currency in 3 steps.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#52525B]">
             Follow one complete indie API business end-to-end. Click any step below to preview how

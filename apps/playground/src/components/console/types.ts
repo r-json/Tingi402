@@ -63,8 +63,8 @@ export const STORY_STEPS: readonly StoryStepMeta[] = [
   {
     id: "cashout",
     stepNumber: 3,
-    shortTitle: "Step 3: Cash Out to PHP",
-    tagline: "Withdraw to QRPh & block a simulated hack",
+    shortTitle: "Step 3: Cash Out Locally",
+    tagline: "Withdraw via Gaian v2 (APAC & LatAm) & block hacks",
     priceUsd: "5.00",
   },
 ] as const;
