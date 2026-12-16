@@ -8,8 +8,16 @@ export interface RawProofSection {
   defaultOpen?: boolean;
 }
 
+export interface RawProofHeaderBadge {
+  label: string;
+  detail?: string;
+  href?: string;
+  linkText?: string;
+}
+
 export interface RawProofBundle {
   summary: string;
+  headerBadge?: RawProofHeaderBadge;
   sections: RawProofSection[];
 }
 

@@ -26,6 +26,7 @@ export interface ReflectorOraclePayload {
     priceUsd: number;
     unitsPerUsd: number | null;
     contractId: string;
+    source?: string;
     updatedAtIso: string;
   }>;
   message?: string;
@@ -88,12 +89,31 @@ export interface PaidExecutionState {
     ok: boolean;
     service: string;
     parsed: {
+      corridor?: "PH" | "CL" | "TR";
+      city?: string;
       merchant: string;
       branch: string;
+      taxIdLabel?: string;
+      taxId?: string;
+      receiptDocLabel?: string;
+      receiptDocNumber?: string;
       birTin: string;
       orNumber: string;
       currency: string;
-      items: Array<{ name: string; qty: number; unitPricePhp: number; lineTotalPhp: number }>;
+      currencySymbol?: string;
+      taxLabel?: string;
+      taxRatePct?: number;
+      items: Array<{
+        name: string;
+        qty: number;
+        unitPrice?: number;
+        lineTotal?: number;
+        unitPricePhp: number;
+        lineTotalPhp: number;
+      }>;
+      subtotalLocal?: number;
+      taxAmountLocal?: number;
+      totalLocal?: number;
       vatableSalesPhp: number;
       vat12Php: number;
       totalPhp: number;
@@ -108,7 +128,7 @@ export interface PaidExecutionState {
 export const SAMPLE_RECEIPTS = [
   {
     id: "jollibee",
-    label: "Jollibee BGC",
+    label: "Jollibee BGC · PH",
     text: [
       "JOLLIBEE FOODS CORPORATION",
       "Bonifacio High Street Branch, Taguig",
@@ -121,7 +141,7 @@ export const SAMPLE_RECEIPTS = [
   },
   {
     id: "mercury",
-    label: "Mercury Drug",
+    label: "Mercury Drug · PH",
     text: [
       "MERCURY DRUG CORPORATION",
       "Ayala Avenue Makati Branch",
@@ -133,16 +153,31 @@ export const SAMPLE_RECEIPTS = [
     ].join("\n"),
   },
   {
-    id: "7eleven",
-    label: "7-Eleven",
+    id: "colmado",
+    label: "Café Colmado · CL",
     text: [
-      "PHILIPPINE SEVEN CORPORATION",
-      "Emerald Ave Ortigas Branch",
-      "TIN: 000-390-189-022 VAT",
-      "OR NO: OR-2026-10944",
-      "1x City Blends Brewed Coffee PHP 49.00",
-      "2x Pork Siopao Jumbo PHP 98.00",
-      "TOTAL PHP 147.00",
+      "CAFÉ COLMADO LASTARRIA SPA",
+      "Merced 346, Barrio Lastarria, Santiago",
+      "RUT: 76.482.910-4",
+      "BOLETA ELECTRONICA NO: BOL-2026-84120",
+      "1x Café Cortado Doble CLP 3,400",
+      "1x Empanada de Pino Artesanal CLP 2,900",
+      "1x Media Luna Mantequilla CLP 1,800",
+      "TOTAL CLP 8,100",
+    ].join("\n"),
+  },
+  {
+    id: "gulluoglu",
+    label: "Karaköy Güllüoğlu · TR",
+    text: [
+      "KARAKÖY GÜLLÜOĞLU BAKERY",
+      "Kemankeş Karamustafapaşa, Beyoğlu, Istanbul",
+      "VKN: 491-028-3746",
+      "FIS NO: FIS-2026-59204",
+      "1x Fıstıklı Baklava (250g) TRY 420.00",
+      "2x Türk Çayı Bardak TRY 90.00",
+      "1x Sade Su Böreği Porsiyon TRY 180.00",
+      "TOTAL TRY 690.00",
     ].join("\n"),
   },
 ] as const;

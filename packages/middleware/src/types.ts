@@ -63,6 +63,10 @@ export const DEFAULT_REFLECTOR_TESTNET_DEX_CONTRACT =
 
 export const STELLAR_EXPERT_TESTNET_TX_BASE = "https://stellar.expert/explorer/testnet/tx";
 export const STELLAR_EXPERT_PUBNET_TX_BASE = "https://stellar.expert/explorer/public/tx";
+export const STELLAR_EXPERT_TESTNET_CONTRACT_BASE =
+  "https://stellar.expert/explorer/testnet/contract";
+export const STELLAR_EXPERT_PUBNET_CONTRACT_BASE =
+  "https://stellar.expert/explorer/public/contract";
 
 // ---------------------------------------------------------------------------
 // Zod Schemas & Validation
@@ -208,6 +212,17 @@ export function stellarExpertTxUrl(
       ? STELLAR_EXPERT_PUBNET_TX_BASE
       : STELLAR_EXPERT_TESTNET_TX_BASE;
   return `${base}/${txHash}`;
+}
+
+export function stellarExpertContractUrl(
+  contractId: string,
+  network: Tingi402Network = STELLAR_TESTNET_CAIP2
+): string {
+  const base =
+    network === STELLAR_PUBNET_CAIP2
+      ? STELLAR_EXPERT_PUBNET_CONTRACT_BASE
+      : STELLAR_EXPERT_TESTNET_CONTRACT_BASE;
+  return `${base}/${contractId}`;
 }
 
 export function getDefaultUsdcContract(network: Tingi402Network): string {

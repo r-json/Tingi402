@@ -1,0 +1,33 @@
+{
+  "contractName": "TingiSlaRegistry",
+  "contractId": "CCTXRUC63EJRLU2P3SQNH62CQMCSPMEIVRJABB6FFHQPSREFZI5C7OCS",
+  "contractExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CCTXRUC63EJRLU2P3SQNH62CQMCSPMEIVRJABB6FFHQPSREFZI5C7OCS",
+  "wasmHash": "429c68f7199155cce1cc712f055f01ff134ae9e6ab54653a0a908a351f02abfd",
+  "wasmSizeBytes": 7539,
+  "network": "stellar:testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "deployedAt": "2026-12-16T09:52:00Z",
+  "admin": "GBAEVQ2QSDKYVPI4ZUPW37MKK7BNCQQHHNT2YF6YOWFDLZFYCTQOV6VN",
+  "provider": "GBPLBGLHRDLWGA4XXIQOHCQXP23EN4IPJBCOTZ7KRDJXM5Y7YKPIL3SG",
+  "txHash": "8d7037f8d7551ec4c3864f313db8325fb31d330f0286a61899a918295f79f50d",
+  "uploadTxHash": "197b8a637ab3325f8252bdb588c9c715abe1b66cc4a397c95dcc65829c306947",
+  "initTxHash": "073486f9f169a3b870c64ebbdea8c61d0c2c8b9aaa003ba33aad395db7eb18e7",
+  "verificationInvocations": {
+    "released": {
+      "jobId": "sla_release_proof_1",
+      "escrowId": "CALVWHKBNQJTZNGIVE2YQNRREKTR54BRK6DH4WW3B4DOJE3SO4OHAYUC",
+      "outcome": "Released",
+      "amountStroops": "10000000",
+      "txHash": "6c405549b468e79257bb3f9e6f4d3286a0243a739d83e8314ef1048fc080af2f",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/6c405549b468e79257bb3f9e6f4d3286a0243a739d83e8314ef1048fc080af2f"
+    },
+    "refunded": {
+      "jobId": "sla_refund_proof_1",
+      "escrowId": "CDYFFZKL74VLI44VKKNPKVXBNRMJ7CT2M3GZV2I4D5SZWLRJBL2PTIJ6",
+      "outcome": "Refunded",
+      "amountStroops": "10000000",
+      "txHash": "e09c087678d9d3480fcc4f8446a912bb28a321dde96fa2379404cad084fc279a",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/e09c087678d9d3480fcc4f8446a912bb28a321dde96fa2379404cad084fc279a"
+    }
+  }
+}
